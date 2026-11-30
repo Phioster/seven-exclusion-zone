@@ -185,7 +185,7 @@ func test_ambush_strike_is_capped_and_never_heavy_bleeding() -> void:
 func test_effect_text_shows_values_and_risk() -> void:
 	var t := InventarPanel.wirkung_text(db().item("rohes_fleisch"))
 	assert_true(t.contains("Hunger +25"))
-	assert_true(t.contains("50 %") and t.contains("⚠"))
+	assert_true(t.contains("50 %") and t.contains("! "))
 	assert_true(InventarPanel.wirkung_text(db().item("jodtabletten")).contains("Strahlung −30"))
 	assert_true(InventarPanel.wirkung_text(db().item("druckverband")).contains("Starke Blutung"))
 	assert_eq(InventarPanel.wirkung_text(db().item("schrott")), "")
@@ -321,3 +321,30 @@ func test_useless_item_in_fight_gives_message() -> void:
 	await frames(1)
 	assert_eq(int((m.raid as Raid).kampf.runde), 0)
 	assert_true((_n(m, "auto_meldung") as Label).text.contains("nichts bringen"))
+
+# ---------- Schrift ----------
+
+func _dateien(ordner: String, endung: String, out: Array) -> void:
+	for f in DirAccess.get_files_at(ordner):
+		if f.ends_with(endung):
+			out.append(ordner + "/" + f)
+	for d in DirAccess.get_directories_at(ordner):
+		_dateien(ordner + "/" + d, endung, out)
+
+## Jedes Zeichen, das im Spiel vorkommen kann, muss die Schrift auch zeichnen koennen.
+## Sonst erscheint auf dem Handy ein Kaestchen mit Zahlen.
+func test_font_can_draw_every_character_used() -> void:
+	var schrift := ThemeDB.fallback_font
+	var dateien := []
+	for o in ["res://scenes", "res://core", "res://autoload"]:
+		_dateien(o, ".gd", dateien)
+	_dateien("res://data", ".json", dateien)
+	assert_true(dateien.size() > 20)
+	var fehlend := {}
+	for pfad in dateien:
+		var text := FileAccess.get_file_as_string(pfad)
+		for i in text.length():
+			var cp := text.unicode_at(i)
+			if cp > 127 and not schrift.has_char(cp):
+				fehlend[String.chr(cp)] = pfad
+	assert_eq(fehlend.size(), 0, "Zeichen ohne Schriftbild: %s" % str(fehlend))

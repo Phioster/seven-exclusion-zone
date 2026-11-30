@@ -160,7 +160,7 @@ func test_risky_option_shows_risk_and_inactive_is_disabled() -> void:
 	m.aktuell.aktualisiere()
 	await frames(1)
 	assert_true(_k(m, "opt_dietrich").disabled)
-	assert_true(_k(m, "opt_aufbrechen").text.contains("⚠"))
+	assert_true(_k(m, "opt_aufbrechen").text.contains("! "))
 	assert_false(_k(m, "opt_lassen").disabled)
 
 func test_loot_window_take_full_and_partial_messages() -> void:
@@ -211,7 +211,7 @@ func test_loot_window_separates_found_from_own() -> void:
 	var angelegt := _n(m, "kopf_angelegt") as Label
 	assert_true(gefunden.text.contains("Gefunden") and gefunden.text.contains("mitnehmen"))
 	assert_true(meins.text.contains("Dein Rucksack"))
-	assert_true(_k(m, "beute_0").text.begins_with("＋"))
+	assert_true(_k(m, "beute_0").text.begins_with("+"))
 	assert_true(gefunden.get_index() < _k(m, "beute_0").get_index())
 	assert_true(_k(m, "beute_1").get_index() < meins.get_index())
 	assert_true(meins.get_index() < _k(m, "inv_0").get_index())

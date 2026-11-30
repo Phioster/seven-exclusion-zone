@@ -76,9 +76,9 @@ func _ready() -> void:
 	var ruck := UI.knopf("Rucksack", "rucksack")
 	ruck.pressed.connect(func() -> void: _oeffne_inventar("raid"))
 	z.add_child(ruck)
-	var zahn := UI.knopf("⚙", "einstellungen")
+	var zahn := UI.knopf("Menü", "einstellungen")
 	zahn.size_flags_horizontal = Control.SIZE_SHRINK_END
-	zahn.custom_minimum_size.x = 96
+	zahn.custom_minimum_size.x = 116
 	zahn.pressed.connect(_zeige_einstellungen)
 	z.add_child(zahn)
 	v.add_child(z)
@@ -187,7 +187,7 @@ func _baue_ereignis() -> void:
 	for opt in o.get("optionen", []):
 		var text := str(opt.text)
 		if str(opt.get("risiko", "")) != "":
-			text += "\n⚠ " + str(opt.risiko)
+			text += "\n! " + str(opt.risiko)
 		var b := UI.knopf(text, "opt_%s" % opt.id)
 		b.disabled = not bool(opt.aktiv)
 		if str(opt.get("risiko", "")) != "" and bool(opt.aktiv):

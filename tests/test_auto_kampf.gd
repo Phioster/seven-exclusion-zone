@@ -167,3 +167,38 @@ func test_no_death_in_auto_mode_mass() -> void:
 				break
 	assert_true(siege > 200, "Siege: %d" % siege)
 	assert_true(stopps > 200, "Stopps: %d" % stopps)
+
+## Wie fuehlt sich Auto an? Frischer Charakter, uebliche Gegner, Standard-Schwelle 40 %.
+## Gezaehlt wird, wie oft Auto den Kampf allein gewinnt und warum es sonst anhaelt.
+func test_auto_feel_statistics() -> void:
+	var pakete := ["streuner", "sanitaeter", "soldat", "pluenderer", "jaeger", "mechaniker", "schmuggler", "forscher"]
+	var w := Rng.new(7)
+	var siege := 0
+	var runden_summe := 0
+	var gruende := {}
+	var kaempfe := 2000
+	for seed in kaempfe:
+		var c := Charakter.neu("T", pakete[seed % 8], false)
+		var r := SchrittRegeln.start(c, 7, seed)
+		var gruppe := []
+		for i in (2 if w.chance(0.3) else 1):
+			gruppe.append("infizierter" if w.chance(0.05) else w.pick(["hund", "pluenderer", "einzelgaenger"]))
+		Kampf.beginne(r, c, gruppe)
+		r.kampf.auto = true
+		for runde in 200:
+			if r.kampf.is_empty():
+				break
+			var res := AutoKampf.runde(r, c, 40)
+			assert_false(c.werte.tot(), "Seed %d" % seed)
+			if str(res.stopp) != "":
+				gruende[str(res.stopp)] = int(gruende.get(str(res.stopp), 0)) + 1
+				runden_summe += runde
+				break
+			if str(res.ergebnis) == "sieg":
+				siege += 1
+				break
+	print("  Auto: %d %% der Kaempfe ohne Unterbrechung gewonnen" % int(100.0 * siege / kaempfe))
+	for g in gruende:
+		print("  Auto-Stopp %s: %d %%" % [g, int(100.0 * gruende[g] / kaempfe)])
+	print("  Auto-Stopp im Schnitt nach %0.1f Runden" % (float(runden_summe) / maxi(kaempfe - siege, 1)))
+	assert_true(siege * 2 > kaempfe, "Auto gewinnt weniger als die Haelfte allein: %d" % siege)

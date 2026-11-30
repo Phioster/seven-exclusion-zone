@@ -100,7 +100,7 @@ static func wirkung_text(d: Dictionary) -> String:
 	if not heilt.is_empty():
 		teile.append("heilt: " + ", ".join(heilt))
 	if float(w.get("risiko_krank", 0.0)) > 0.0:
-		teile.append("⚠ %d %% Krankheitsrisiko" % int(float(w.risiko_krank) * 100))
+		teile.append("! %d %% Krankheitsrisiko" % int(float(w.risiko_krank) * 100))
 	return " · ".join(teile)
 
 func _reihe(text: String, name: String, bei: Callable, aktiv := true, farbe := Color(0, 0, 0, 0)) -> void:
@@ -132,7 +132,7 @@ func zeige() -> void:
 		var beute: Array = r().offen.beute
 		_abschnitt("Gefunden – antippen zum mitnehmen", "kopf_gefunden", UI.GRUEN.lightened(0.3))
 		for i in beute.size():
-			_reihe("＋ " + zeile_text(ItemStack.from_dict(beute[i])), "beute_%d" % i, _nimm.bind(i), true, UI.GRUEN)
+			_reihe("+ " + zeile_text(ItemStack.from_dict(beute[i])), "beute_%d" % i, _nimm.bind(i), true, UI.GRUEN)
 		if beute.is_empty():
 			_abschnitt("Hier liegt nichts mehr.")
 		if _alles != null:
@@ -141,7 +141,7 @@ func zeige() -> void:
 	if modus == "lager":
 		_abschnitt("Im Lager %d/%d – antippen holt es in den Rucksack" % [c().lager.size(), Charakter.LAGER_PLAETZE], "kopf_lager", UI.BLAU.lightened(0.3))
 		for i in c().lager.size():
-			_reihe("＋ " + zeile_text(c().lager[i]), "lager_%d" % i, _aus_lager.bind(i), true, UI.BLAU)
+			_reihe("+ " + zeile_text(c().lager[i]), "lager_%d" % i, _aus_lager.bind(i), true, UI.BLAU)
 		if c().lager.is_empty():
 			_abschnitt("Das Lager ist leer.")
 		_liste.add_child(HSeparator.new())
