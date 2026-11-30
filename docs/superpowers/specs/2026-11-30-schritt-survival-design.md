@@ -247,3 +247,7 @@ Die Welt, alle Namen, Schauplätze, Gruppen, Gegner, Beute-Schwerpunkte, Questid
 - Pech-Schutz: Mit jedem durchsuchten passenden Ort steigt die Chance; spätestens nach der in der Quest genannten Zahl kommt der Gegenstand sicher.
 - Quest-Arten: Gegenstände besorgen, einen bestimmten Gegner in einer Sektion erledigen, eine Tiefe erreichen, einen Ort finden, jemandem etwas bringen.
 - Hintergrund und Geschichte des Spielers fließen in Quest-Texte, Orte, Figuren und Fundstücke (Notizen, Tagebücher) ein.
+
+### 9.4 Basis und Spielfigur (vom Spieler bestätigt)
+- **Basis:** ein Kellerunterschlupf in einem Backsteinhaus am Rand von Kaiserfeld, noch vor der eigentlichen Sektion. Von dort bricht man in jede Sektion auf.
+- **Spielfigur:** hat keine feste Vorgeschichte. Das Startpaket ist die Vorgeschichte; jedes Paket bekommt dafür zwei, drei Sätze Text.
