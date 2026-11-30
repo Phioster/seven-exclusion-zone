@@ -1,0 +1,38 @@
+extends SceneTree
+## Kopfloser Testlaeufer: godot --headless --path . -s tests/run_tests.gd
+
+const SUITES := [
+	"res://tests/test_smoke.gd",
+	"res://tests/test_project_settings.gd",
+]
+
+func _initialize() -> void:
+	_run()
+
+func _run() -> void:
+	await process_frame
+	var total := 0
+	var failed := 0
+	for path in SUITES:
+		var script: GDScript = load(path)
+		if script == null or not script.can_instantiate():
+			print("SUITE KAPUTT: ", path)
+			failed += 1
+			continue
+		var t: TestCase = script.new()
+		t.tree = self
+		for m in script.get_script_method_list():
+			var name: String = m.name
+			if not name.begins_with("test_"):
+				continue
+			total += 1
+			t.current = name
+			var before := t.fails.size()
+			await t.call(name)
+			await t.cleanup()
+			if t.fails.size() > before:
+				failed += 1
+				for i in range(before, t.fails.size()):
+					print("FAIL ", path.get_file(), " ", t.fails[i])
+	print("%d Tests, %d fehlgeschlagen" % [total, failed])
+	quit(0 if failed == 0 else 1)
