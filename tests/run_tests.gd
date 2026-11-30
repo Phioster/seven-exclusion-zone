@@ -4,6 +4,8 @@ extends SceneTree
 const SUITES := [
 	"res://tests/test_smoke.gd",
 	"res://tests/test_project_settings.gd",
+	"res://tests/test_rng.gd",
+	"res://tests/test_database.gd",
 ]
 
 func _initialize() -> void:
