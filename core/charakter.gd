@@ -68,6 +68,22 @@ func heil_faktor() -> float:
 func aktualisiere_boni() -> void:
 	inventar.bonus_tragkraft = float(level() - 1) + (-4.0 if hat("tragkraft_minus") else 0.0)
 
+## Benutzt Essen, Trinken oder Medizin aus dem Rucksack. Gibt den Namen zurueck, oder "" wenn es nichts braechte.
+func benutze(index: int, rng: Rng) -> String:
+	if index < 0 or index >= inventar.stapel.size():
+		return ""
+	var s := inventar.stapel[index]
+	var d := s.data()
+	if not ["essen", "trinken", "med"].has(d.get("kat", "")):
+		return ""
+	var faktor := heil_faktor() if d.kat == "med" else 1.0
+	if not werte.wirkung(d.get("wirkung", {}), faktor, rng):
+		return ""
+	s.n -= 1
+	if s.n <= 0:
+		inventar.stapel.remove_at(index)
+	return str(d.name)
+
 func uhrzeit() -> String:
 	var m := minuten % 1440
 	return "%02d:%02d" % [m / 60, m % 60]

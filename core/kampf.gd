@@ -195,30 +195,30 @@ static func _schlage(r: Raid, c: Charakter, arg: int) -> void:
 	else:
 		_log(r, "Dein Schlag geht daneben.")
 
-static func _lade_nach(r: Raid, c: Charakter) -> void:
+## Laedt die Waffe aus dem Rucksack nach. false, wenn nichts zu laden ist.
+static func lade(c: Charakter) -> bool:
 	var w := c.inventar.waffe
+	if w == null:
+		return false
 	var kaliber := str(w.data().get("kaliber", ""))
 	var k := mini(int(w.data().get("magazin", 0)) - w.geladen, c.inventar.count_of(kaliber))
+	if k <= 0:
+		return false
 	var weg := c.inventar.remove(kaliber, k)
 	w.geladen += weg.x + weg.y
 	w.geladen_gefunden += weg.x
-	_log(r, "Du lädst nach.")
+	return true
+
+static func _lade_nach(r: Raid, c: Charakter) -> void:
+	if lade(c):
+		_log(r, "Du lädst nach.")
 
 ## Benutzt ein Item aus dem Rucksack. false, wenn es nichts bringen wuerde.
 static func benutze_item(r: Raid, c: Charakter, index: int) -> bool:
-	if index < 0 or index >= c.inventar.stapel.size():
+	var name := c.benutze(index, r.rng)
+	if name == "":
 		return false
-	var s := c.inventar.stapel[index]
-	var d := s.data()
-	if not ["essen", "trinken", "med"].has(d.get("kat", "")):
-		return false
-	var faktor := c.heil_faktor() if d.kat == "med" else 1.0
-	if not c.werte.wirkung(d.get("wirkung", {}), faktor, r.rng):
-		return false
-	s.n -= 1
-	if s.n <= 0:
-		c.inventar.stapel.remove_at(index)
-	r.schreibe("Du benutzt: %s." % d.name)
+	r.schreibe("Du benutzt: %s." % name)
 	return true
 
 ## Zug aller lebenden Gegner. gewaehlt=false (Ueberfall) laesst mindestens 1 Leben.
