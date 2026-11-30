@@ -56,7 +56,7 @@ Der Spieler hat Godot gewählt.
 ## 5. Das Spiel
 
 ### 5.1 Welt
-Eine eigene Sperrzone nach einem Unglück. Darin: Banditen, Mutanten, Infizierte, Anomalien, Strahlung, Artefakte, andere Überlebende. Namen und Hintergrund sind frei erfunden.
+Eine abgeriegelte fiktive deutsche Industrieregion, sieben Sektionen vom Rand (07) bis zum Zentrum (01). Einzelheiten in Abschnitt 9 und in `docs/welt/sektionen.md`.
 
 ### 5.2 Charaktere
 - Beim Start: Auswahlbildschirm mit **bis zu 3 Charakteren**. Jeder hat Namen, eigenen Spielstand, eigene Basis.
@@ -215,38 +215,35 @@ Jeder Abschnitt bekommt einen eigenen Plan und endet mit einer installierbaren V
 
 ## 9. Sektionen, Orte und Quests
 
-**Die Geschichte, die Namen und der Hintergrund kommen vom Spieler.** Alles, was hier an Namen steht, ist nur ein Platzhalter-Vorschlag.
-
 ### 9.1 Sieben Sektionen
-Die Sperrzone besteht aus sieben Sektionen, von Sektion 7 am Rand bis Sektion 1 im Zentrum. Jede Sektion ist ein Gebiet, das man in der Basis auswählt, mit Nummer, Name, Thema und Gefahrenstufe. Je kleiner die Nummer, desto gefährlicher und desto besser die Beute. Sektion 1 zu erreichen ist das Endziel.
+Die Welt, alle Namen, Schauplätze, Gruppen, Gegner, Beute-Schwerpunkte, Questideen und besonderen Ereignisse stehen in **`docs/welt/sektionen.md`** (vom Spieler verfasst). Dieses Dokument ist die Quelle; bei Widerspruch zum Entwurf gilt für Inhalte die Weltbeschreibung, für Spielmechanik der Entwurf.
 
-| Sektion | Platzhalter-Name | Platzhalter-Thema |
-|---|---|---|
-| 7 | Die Ödmark | Felder und verlassene Höfe, der Einstieg |
-| 6 | Kaltwasser | überfluteter Vorort |
-| 5 | Stellwerk | Güterbahnhof und Industrie, Banditenland |
-| 4 | Dornwald | Wald mit vielen Mutanten |
-| 3 | Graustadt | tote Stadt mit Infizierten |
-| 2 | Der Gürtel | militärischer Sperrring, beste Ausrüstung |
-| 1 | Der Kern | Zentrum und Endziel |
+| Sektion | Name | Hauptthema | Gefahr |
+|---|---|---|---|
+| 07 | Kaiserfeld | Arbeitersiedlungen und Felder | 1/7 |
+| 06 | Kaltwasser | Überflutete Vororte | 2/7 |
+| 05 | Stellwerk | Eisenbahn und Industrie | 3/7 |
+| 04 | Dornwald | Wald und Militäranlagen | 4/7 |
+| 03 | Graustadt | Verlassene Stadt | 5/7 |
+| 02 | Der Gürtel | Militärischer Sperrring | 6/7 |
+| 01 | Der Kern | Stadtzentrum und Forschungsanlagen, Endziel | 7/7 |
+
+**Folgen für die Mechanik**
+- Die Welt ist eine fiktive deutsche Industrieregion im Stil des Ruhrgebiets, zwölf Jahre nach einem unbekannten industriellen Zwischenfall. Gegenstände, Gebäude und Namen sind deutsch bzw. mitteleuropäisch.
+- Menschen sind der Normalfall und nicht automatisch feindlich. Mutanten und Infizierte sind außen eine echte Ausnahme und werden nach innen häufiger. Gleiches gilt für Anomalien und Strahlung: in Kaiserfeld selten und schwach.
+- Nicht jede Begegnung ist ein Kampf, auch nicht in inneren Sektionen.
+- Abschnitt 1 baut nur Sektion 07 Kaiserfeld: sechs Schauplätze (Arbeitersiedlung, Alter Zechenhof, Dorfkern, Kleingartenanlage, Alter Bahnhof, Feldmark); Gegner sind verwilderte Hunde, Plünderer und aggressive Einzelgänger, sehr selten ein Infizierter; die sechs besonderen Ereignisse aus der Weltbeschreibung.
+- Sektionen, Schauplätze, Gegner, Gruppen, Ereignisse und Beutetabellen sind getrennte Daten, damit jede Sektion später einzeln erweitert und ausbalanciert werden kann.
+- Die Geschichte wird in Fragmenten über Fundstücke (Briefe, Dokumente, Funksprüche) erzählt. Dafür gibt es eine Gegenstandsart „Dokument“ mit lesbarem Text.
 
 ### 9.2 Orte
-- Orte sind kleine Schauplätze, auf die man beim Laufen zufällig stößt (zum Beispiel Bauernhof, Tankstelle, Scheune, Funkmast). Sie sind eine weitere Ereignisart beim Schritt.
+- Orte sind kleine Schauplätze, auf die man beim Laufen zufällig stößt (in Kaiserfeld zum Beispiel Arbeitersiedlung, Dorfkern oder Alter Bahnhof). Sie sind eine weitere Ereignisart beim Schritt.
 - Bei einem Ort entscheidet man: durchsuchen (kostet ein paar Schritte Zeit, ohne die Tiefe zu ändern) oder weitergehen.
-- Jede Art von Ort hat typische Beute (Tankstelle: Werkzeug, Benzin; Arztpraxis: Meds) und eigene mögliche Gefahren.
-- Jede Sektion hat ihre eigenen Arten von Orten. Abschnitt 1 baut Sektion 7 mit fünf bis sechs Arten.
+- Jede Art von Ort hat typische Beute (Zechenhof: Werkzeug und Metall; Kleingartenanlage: Essen und Gerät) und eigene mögliche Gefahren.
+- Jede Sektion hat ihre eigenen Arten von Orten. Abschnitt 1 baut Sektion 07 mit ihren sechs Schauplätzen.
 
 ### 9.3 Quests
 - Eine Quest nennt immer, **wo** man suchen muss: Sektion und, wenn nötig, Art des Ortes. Beispiel: „Bring mir 3 Sicherungen. Die findest du in Werkstätten in Sektion 5.“
 - Pech-Schutz: Mit jedem durchsuchten passenden Ort steigt die Chance; spätestens nach der in der Quest genannten Zahl kommt der Gegenstand sicher.
 - Quest-Arten: Gegenstände besorgen, einen bestimmten Gegner in einer Sektion erledigen, eine Tiefe erreichen, einen Ort finden, jemandem etwas bringen.
 - Hintergrund und Geschichte des Spielers fließen in Quest-Texte, Orte, Figuren und Fundstücke (Notizen, Tagebücher) ein.
-
-### 9.4 Was der Spieler für die Geschichte liefern kann
-Hilfreich, aber nichts davon ist Pflicht:
-- Was ist passiert, und wann? Warum heißt es „Seven“?
-- Namen und Themen der sieben Sektionen.
-- Wer lebt in der Zone? Gruppen, Händler, Gegnerarten und ihre Namen.
-- Wer ist die Spielfigur, und warum geht sie hinein?
-- Was liegt im Zentrum (Sektion 1)?
-- Wie heißen Artefakte, Anomalien und die Währung?
