@@ -1,0 +1,50 @@
+{
+ "nr": 7,
+ "name": "Kaiserfeld",
+ "untertitel": "The Outer Settlements",
+ "gefahr": 1,
+ "orte": [
+  "arbeitersiedlung",
+  "zechenhof",
+  "dorfkern",
+  "kleingarten",
+  "bahnhof",
+  "feldmark"
+ ],
+ "gewichte": {
+  "nichts": 46,
+  "fund": 12,
+  "versteck": 6,
+  "ort": 12,
+  "gegner": 10,
+  "ueberlebender": 6,
+  "anomalie": 1,
+  "strahlung": 1,
+  "besonders": 6
+ },
+ "rueckweg": {
+  "nichts": 80,
+  "ueberlebender": 4,
+  "gegner_faktor": 0.5
+ },
+ "gegner": {
+  "hund": 45,
+  "pluenderer": 35,
+  "einzelgaenger": 18,
+  "infizierter": 2
+ },
+ "tiefe_gegner_plus": 0.4,
+ "tiefe_gegner_max": 10,
+ "nacht_gegner_faktor": 1.5,
+ "kleinfund_chance": 0.12,
+ "pech_plus": 2,
+ "pech_max": 20,
+ "wetter": {
+  "klar": 60,
+  "regen": 28,
+  "kaelte": 12
+ },
+ "wetter_wechsel": 0.04,
+ "qualitaet_pro_tiefe": 0.02,
+ "qualitaet_max": 0.6
+}

@@ -1,0 +1,56 @@
+{
+ "nichts_tag": [
+  "Du gehst an einer Reihe roter Backsteinhäuser vorbei. In keinem Fenster brennt Licht.",
+  "Ein Fahrrad lehnt an einer Bushaltestelle, als käme gleich jemand zurück.",
+  "Der Wind treibt Laub über den Garagenhof."
+ ],
+ "nichts_nacht": [
+  "Es ist dunkel. Irgendwo schlägt ein Fensterladen.",
+  "Du hörst nur deine eigenen Schritte auf dem Pflaster."
+ ],
+ "nichts_regen": [
+  "Regen tropft aus einer kaputten Dachrinne.",
+  "Die Straße glänzt nass. Deine Jacke wird schwer."
+ ],
+ "rueckweg": [
+  "Du gehst den Weg zurück, den du gekommen bist.",
+  "Die Straße kommt dir bekannt vor. Du bist auf dem Heimweg."
+ ],
+ "kleinfund": [
+  "Am Straßenrand liegt etwas Brauchbares: {item}.",
+  "In einem Blumenkübel findest du {item}."
+ ],
+ "kleinfund_voll": [
+  "Du siehst {item}, aber du hast keinen Platz mehr."
+ ],
+ "wetter_klar": [
+  "Der Himmel reißt auf."
+ ],
+ "wetter_regen": [
+  "Es fängt an zu regnen."
+ ],
+ "wetter_kaelte": [
+  "Ein kalter Wind kommt auf. Die Temperatur fällt."
+ ],
+ "start": [
+  "Du verlässt den Kellerunterschlupf und gehst nach Kaiserfeld hinein."
+ ],
+ "heim": [
+  "Du erreichst den Kellerunterschlupf und ziehst die Tür hinter dir zu."
+ ],
+ "tot_werte": [
+  "Deine Kräfte verlassen dich. Du brichst zusammen."
+ ],
+ "umkehr": [
+  "Du kehrst um."
+ ],
+ "weiter_rein": [
+  "Du drehst wieder um und gehst tiefer hinein."
+ ],
+ "rast": [
+  "Du suchst dir eine geschützte Ecke und ruhst dich eine Stunde aus."
+ ],
+ "rast_abbruch": [
+  "Du schreckst hoch."
+ ]
+}

@@ -1,0 +1,56 @@
+class_name Raid
+extends RefCounted
+## Zustand eines laufenden Raids. Komplett speicherbar.
+
+const LOG_MAX := 50
+const HART_XP_FAKTOR := 1.25
+
+var sektion := 7
+var tiefe := 0
+var max_tiefe := 0
+var rueckweg := false
+var wetter := "klar"
+var pech := 0
+var nach_kampf := false
+var offen := {}     ## anstehendes Ereignis; leer = keins
+var kampf := {}     ## laufender Kampf; leer = keiner
+var xp := 0
+var log: Array[String] = []
+var rng := Rng.new(0)
+var beendet := ""   ## "" | "heim" | "tot"
+
+func schreibe(zeile: String) -> void:
+	if zeile == "":
+		return
+	log.append(zeile)
+	while log.size() > LOG_MAX:
+		log.remove_at(0)
+
+func xp_plus(n: int, c: Charakter) -> void:
+	xp += int(round(n * (HART_XP_FAKTOR if c.hart else 1.0)))
+
+func daten() -> Dictionary:
+	return Daten.sektion(sektion)
+
+func to_dict() -> Dictionary:
+	return {"sektion": sektion, "tiefe": tiefe, "max_tiefe": max_tiefe, "rueckweg": rueckweg, "wetter": wetter,
+		"pech": pech, "nach_kampf": nach_kampf, "offen": offen.duplicate(true), "kampf": kampf.duplicate(true),
+		"xp": xp, "log": log.duplicate(), "rng": rng.to_dict(), "beendet": beendet}
+
+static func from_dict(d: Dictionary) -> Raid:
+	var r := Raid.new()
+	r.sektion = int(d.get("sektion", 7))
+	r.tiefe = int(d.get("tiefe", 0))
+	r.max_tiefe = int(d.get("max_tiefe", 0))
+	r.rueckweg = bool(d.get("rueckweg", false))
+	r.wetter = str(d.get("wetter", "klar"))
+	r.pech = int(d.get("pech", 0))
+	r.nach_kampf = bool(d.get("nach_kampf", false))
+	r.offen = (d.get("offen", {}) as Dictionary).duplicate(true)
+	r.kampf = (d.get("kampf", {}) as Dictionary).duplicate(true)
+	r.xp = int(d.get("xp", 0))
+	for z in d.get("log", []):
+		r.log.append(str(z))
+	r.rng = Rng.from_dict(d.get("rng", {}))
+	r.beendet = str(d.get("beendet", ""))
+	return r
