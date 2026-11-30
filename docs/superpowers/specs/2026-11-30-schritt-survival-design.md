@@ -1,6 +1,6 @@
-# Ashen Mile (Arbeitstitel) – Entwurf
+# SEVEN: EXCLUSION ZONE – Entwurf
 
-Stand: 30.11.2026. Der Name ist ein Arbeitstitel und englisch; alles andere im Spiel ist deutsch.
+Stand: 30.11.2026. Der Name ist englisch; alles andere im Spiel ist deutsch. Unter dem App-Symbol steht „SEVEN“.
 
 ## 1. Absicht
 
@@ -189,7 +189,7 @@ Jeder Abschnitt bekommt einen eigenen Plan und endet mit einer installierbaren V
 - Ein Charakter aus Abschnitt 1 muss in allen späteren Versionen weiter ladbar sein. Umstellungen alter Spielstände und Tests dafür gehören von Anfang an dazu.
 
 **Projekt**
-- Neues Repo `ashen-mile`, Paketname `org.phioster.ashenmile`, neuer Signier-Schlüssel in `~/.ashenmile-release`. Paketname und Schlüssel ändern sich danach nie mehr. Ob das Repo öffentlich ist, entscheidet der Spieler.
+- Neues Repo `seven-exclusion-zone` (öffentlich, vom Spieler bestätigt), Paketname `org.phioster.sevenzone`, neuer Signier-Schlüssel in `~/.sevenzone-release`. Paketname und Schlüssel ändern sich danach nie mehr.
 
 **Rückweg**
 - Jeder Rückweg-Schritt wird getippt. Ein Rückweg-Schritt senkt die Tiefe um 2; bei Tiefe 0 ist man in der Basis.
@@ -210,5 +210,43 @@ Jeder Abschnitt bekommt einen eigenen Plan und endet mit einer installierbaren V
 - Energie sinkt pro Schritt, schneller bei Überladung, und in jeder Kampfrunde. Wenig Energie senkt Treffer- und Fluchtchance. Bei 0 gilt „Erschöpfung“: Man muss rasten, bevor man weitergehen kann.
 - Wetter ist einfach: klar, Regen oder Kälteeinbruch, wechselt ein paar Mal am Tag und wirkt nur auf die Wärme.
 
-**Gebiete und Ziel (ab Abschnitt 2)**
-- Weitere Gebiete werden über das Level freigeschaltet, später zusätzlich über Quests. Ein Endziel (das Zentrum der Zone erreichen) wird in Abschnitt 2 festgelegt.
+**Sektionen und Ziel**
+- Siehe Abschnitt 9. Weitere Sektionen werden über das Level freigeschaltet, später zusätzlich über Quests.
+
+## 9. Sektionen, Orte und Quests
+
+**Die Geschichte, die Namen und der Hintergrund kommen vom Spieler.** Alles, was hier an Namen steht, ist nur ein Platzhalter-Vorschlag.
+
+### 9.1 Sieben Sektionen
+Die Sperrzone besteht aus sieben Sektionen, von Sektion 7 am Rand bis Sektion 1 im Zentrum. Jede Sektion ist ein Gebiet, das man in der Basis auswählt, mit Nummer, Name, Thema und Gefahrenstufe. Je kleiner die Nummer, desto gefährlicher und desto besser die Beute. Sektion 1 zu erreichen ist das Endziel.
+
+| Sektion | Platzhalter-Name | Platzhalter-Thema |
+|---|---|---|
+| 7 | Die Ödmark | Felder und verlassene Höfe, der Einstieg |
+| 6 | Kaltwasser | überfluteter Vorort |
+| 5 | Stellwerk | Güterbahnhof und Industrie, Banditenland |
+| 4 | Dornwald | Wald mit vielen Mutanten |
+| 3 | Graustadt | tote Stadt mit Infizierten |
+| 2 | Der Gürtel | militärischer Sperrring, beste Ausrüstung |
+| 1 | Der Kern | Zentrum und Endziel |
+
+### 9.2 Orte
+- Orte sind kleine Schauplätze, auf die man beim Laufen zufällig stößt (zum Beispiel Bauernhof, Tankstelle, Scheune, Funkmast). Sie sind eine weitere Ereignisart beim Schritt.
+- Bei einem Ort entscheidet man: durchsuchen (kostet ein paar Schritte Zeit, ohne die Tiefe zu ändern) oder weitergehen.
+- Jede Art von Ort hat typische Beute (Tankstelle: Werkzeug, Benzin; Arztpraxis: Meds) und eigene mögliche Gefahren.
+- Jede Sektion hat ihre eigenen Arten von Orten. Abschnitt 1 baut Sektion 7 mit fünf bis sechs Arten.
+
+### 9.3 Quests
+- Eine Quest nennt immer, **wo** man suchen muss: Sektion und, wenn nötig, Art des Ortes. Beispiel: „Bring mir 3 Sicherungen. Die findest du in Werkstätten in Sektion 5.“
+- Pech-Schutz: Mit jedem durchsuchten passenden Ort steigt die Chance; spätestens nach der in der Quest genannten Zahl kommt der Gegenstand sicher.
+- Quest-Arten: Gegenstände besorgen, einen bestimmten Gegner in einer Sektion erledigen, eine Tiefe erreichen, einen Ort finden, jemandem etwas bringen.
+- Hintergrund und Geschichte des Spielers fließen in Quest-Texte, Orte, Figuren und Fundstücke (Notizen, Tagebücher) ein.
+
+### 9.4 Was der Spieler für die Geschichte liefern kann
+Hilfreich, aber nichts davon ist Pflicht:
+- Was ist passiert, und wann? Warum heißt es „Seven“?
+- Namen und Themen der sieben Sektionen.
+- Wer lebt in der Zone? Gruppen, Händler, Gegnerarten und ihre Namen.
+- Wer ist die Spielfigur, und warum geht sie hinein?
+- Was liegt im Zentrum (Sektion 1)?
+- Wie heißen Artefakte, Anomalien und die Währung?
