@@ -75,26 +75,43 @@ Aufbau (Bild oben, Werte, Text, Knöpfe) hat der Spieler gesehen und nicht beans
 - Schauplatz 180×100 → 720×400. Figur und Gegner 48×64 (große Gegner bis 64×64). Gegenstand 32×32.
 - Ablage nach Kennung: `assets/orte/<id>.png`, `assets/gegner/<id>.png`, `assets/items/<id>.png`,
   `assets/figuren/<paket>.png`, `assets/ui/…`, `assets/effekte/…`. Dazu je Sektion ein Wegbild
-  `assets/orte/weg_<nr>.png` für Schritte ohne Schauplatz und `assets/orte/basis.png` für den Keller.
+  `assets/orte/weg_<nr>.png` (zweistellig wie die Sektionsdateien: 05, 06, 07) für Schritte ohne Schauplatz und `assets/orte/basis.png` für den Keller.
 - Ein Nachschlage-Dienst `Bilder` liefert zur Kennung das Bild; fehlt eines, kommt ein neutrales
   Ersatzbild, damit neue Daten das Spiel nie abstürzen lassen. Ein Test meldet jedes fehlende Bild.
 
 ### 6.2 Raid-Bildschirm
-- Oben die Bühne (720×400): Hintergrund, Figur links von hinten, bis zu drei Gegner rechts.
-  Bei mehr als drei Gegnern steht die Zahl daneben. Besiegte Gegner verschwinden.
-- Darunter unverändert: Werte, Protokolltext, Knöpfe. Die Bühne ersetzt die bisherige Kopfzeile
-  nicht, Sektion, Schauplatz und Tiefe stehen als Schrift auf dem oberen Bildrand.
-- **Licht:** Farbschicht nach Uhrzeit in vier Stufen (Tag, Dämmerung, Nacht, Morgen), weich überblendet.
-- **Wetter:** Nebel als zwei langsam ziehende Schichten, Regen als fallende Striche, klar ohne Schicht.
-  Hohe Strahlung legt ein leichtes Rauschen und einen grünlichen Stich über das Bild.
+- Oben die Bühne (720×400), randlos über die volle Breite (außerhalb des 24er-Rands der übrigen
+  Oberfläche; auf breiteren Geräten mittig, die Seiten in der dunkelsten Palettenfarbe).
+- Hintergrund, Figur links von hinten, bis zu drei Gegner rechts (mehr gibt es im Spiel nicht),
+  gestaffelt und leicht überlappend. Welche Gegner 64 breit sind, steht in einer Tabelle im Bilder-Dienst.
+  Besiegte Gegner verschwinden.
+- **Welches Bild gilt:** Der Raid bekommt ein reines Anzeigefeld für den aktuellen Schauplatz. Es wird
+  beim Betreten eines Schauplatzes gesetzt, bleibt für Beute und Kampf an diesem Ort bestehen und wird
+  beim nächsten Schritt geleert; dann gilt das Wegbild der Sektion. Das Feld wird mitgespeichert und
+  beeinflusst keine Regel.
+- Darunter Werte, Protokolltext, Knöpfe. Die sechs Werte-Balken stehen zweispaltig, damit das
+  Protokoll etwa so viele Zeilen behält wie heute (Richtwert: mindestens 9 Zeilen auf 720×1280).
+  Sektion, Schauplatz und Tiefe stehen als Schrift auf dem oberen Bildrand.
+- **Kampf:** Das Kampffenster wird umgebaut. Es deckt die Bühne nicht mehr ab und dunkelt sie nicht ab.
+  Die Lebensbalken der Gegner sitzen über ihren Bildern auf der Bühne, das Antippen eines Gegners wählt
+  das Ziel. Unter der Bühne stehen eigener Zustand, Waffe, ein kurzes Kampfprotokoll und die bisherigen
+  Knöpfe. Ereignis- und Beute-Fenster lassen die Bühne ebenfalls frei. Das ist ein eigener Schritt im Plan.
+- **Licht:** Farbschicht nach Uhrzeit in vier Stufen, weich überblendet. „Nacht“ folgt genau
+  `SchrittRegeln.ist_nacht` (21 bis 6 Uhr); Morgen 6 bis 8 Uhr und Dämmerung 19 bis 21 Uhr liegen im Tag.
+- **Wetter (alle vier Arten des Spiels):** klar ohne Schicht; Regen als fallende Striche; Nebel als zwei
+  langsam ziehende Schichten; Kälte als kalter Blaustich mit Reif an den Bildrändern.
+- **Strahlung:** Ab dem Wert, ab dem der Zustand „Strahlenkrank“ gilt (60), liegt ein leichtes Rauschen
+  und ein grünlicher Stich über dem Bild.
 - **Bewegung:** Bei jedem Schritt blendet die Bühne kurz über (höchstens 0,2 Sekunden); im Auto-Kampf
   und bei schnellem Tippen wird übersprungen. Ein Treffer lässt das getroffene Bild kurz aufblitzen.
-- In den Einstellungen lässt sich „Bewegte Effekte“ abschalten (Nebel und Regen stehen dann still).
+- In den Einstellungen kommt ein neuer Schalter „Bewegte Effekte“ (Nebel und Regen stehen sonst still).
 
 ### 6.3 Inventar als Raster
 - Fächer 128×128 mit Bild, Menge unten rechts, Zustand als schmaler Balken, Raidfund als kleine Ecke.
-  Fünf Fächer pro Zeile. Die Zahl der Fächer entspricht den Plätzen des Rucksacks, leere bleiben sichtbar.
-- Antippen öffnet unten ein Feld mit Name, Beschreibung, Gewicht und den bisherigen Aktionen.
+  Fünf Fächer pro Zeile. Die Zahl der Fächer entspricht den Plätzen des Rucksacks (8 bis 28), leere
+  bleiben sichtbar. Raster dürfen rollen; das Lagerraster wächst mit, wenn mehr als 30 Stapel darin liegen.
+- Antippen öffnet unten ein Feld mit Name, Beschreibung, Gewicht, bei Waffen Magazinstand und Aufsätzen,
+  und den bisherigen Aktionen. Im Kampf zeigt das Raster wie heute nur Essen, Trinken und Medizin.
 - Ausrüstung: Figur in der Mitte, drumherum die Plätze (Waffe, Nahkampf, Kopf, Körper, Rucksack).
 - **Beute-Fenster:** oben „Gefunden“ als eigenes Raster mit grünem Rand, darunter getrennt „Dein Rucksack“.
   Antippen nimmt mit, wie heute. **Lager:** zwei Raster untereinander, Lager blau gerahmt.
@@ -102,8 +119,10 @@ Aufbau (Bild oben, Werte, Text, Knöpfe) hat der Spieler gesehen und nicht beans
 - Gewicht und Plätze stehen als Balken über dem Raster.
 
 ### 6.4 Charakter-Erstellung
-- Oben die acht Pakete als Reihe kleiner Figuren. Das gewählte Paket: links die Figur groß, rechts
-  Name, Kurztext und Vor- und Nachteile, darunter die Tasche als Raster mit den Start-Gegenständen.
+- Oben die acht Pakete als zwei Reihen zu vier kleinen Figuren (Pixelgröße 2). Das gewählte Paket:
+  links die Figur groß, rechts Name, Kurztext und Vor- und Nachteile, darunter die Tasche als Raster
+  mit kleineren Fächern (96, sieben pro Zeile). Sie zeigt wie heute alles, was das Paket mitbringt,
+  auch Angelegtes und Aufsätze (bis zu 14 Bilder).
 - Alles passt ohne Rollen auf einen Bildschirm ab 720×1280.
 
 ### 6.5 Übrige Bildschirme
@@ -133,6 +152,7 @@ Einzelne abgelehnte Bilder werden neu erzeugt, ohne den Stapel aufzuhalten.
 - Simulationen und alle bisherigen Regel-Tests bleiben unverändert grün.
 
 ## 7. Dem Umsetzer überlassen
+- Genaue Höhenaufteilung des Raid- und des Kampfbildschirms; sie wird über Bildschirmfotos freigegeben.
 - Technik der Farbschicht und der Wetterschichten (Shader oder einfache Überlagerung).
 - Genaue Beschreibungen für die Bilderzeugung je Kennung.
 - Reihenfolge der Bildschirme im Plan; empfohlen: Bilder-Dienst, Bühne, Raster, Erstellung, Rest, Thema.
