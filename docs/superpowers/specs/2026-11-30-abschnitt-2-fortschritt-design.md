@@ -114,9 +114,9 @@ Kein Handel, kein Schlafen und kein Lagern gibt Erfahrung (Anti-Ziel: risikolose
 - Resteverwerter: Bei einem Materialfund 15 % / 30 % Chance auf ein zusätzliches Stück.
 - Platzsparend: Das Gesamtgewicht des Getragenen zählt 5 % / 10 % weniger.
 - Guter Kontakt: Die Händler brauchen 10 % / 20 % weniger Raid-Zeit bis zum Auffüllen.
-- Ortskenntnis (Vorschlag, da es keine Fundchance an Orten gibt – Durchsuchen findet immer etwas):
+- Ortskenntnis (vom Spieler bestätigt; es gibt keine Fundchance an Orten, Durchsuchen findet immer etwas):
   10 % / 20 % Chance auf einen zusätzlichen Beutewurf beim Durchsuchen eines Schauplatzes.
-- Wetterfest (Vorschlag, da Wärme auf einen Zielwert zuläuft): Der Abzug durch Kälte, Regen und Nacht auf den
+- Wetterfest (vom Spieler bestätigt; Wärme läuft auf einen Zielwert zu): Der Abzug durch Kälte, Regen und Nacht auf den
   Zielwert der Wärme ist 15 % / 30 % kleiner.
 - Wachsam Stufe 2 nimmt dem Überfall den Erstschlag, nicht die Begegnung (Regel 4.3: keine absolute Sicherheit).
 
