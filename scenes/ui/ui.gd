@@ -1,0 +1,202 @@
+class_name UI
+extends RefCounted
+## Bausteine fuer alle Bildschirme. Alles ist fuer einen Daumen im Hochformat gebaut.
+
+const KNOPF_HOEHE := 96
+const KNOPF_KLEIN := 72
+const ABSTAND := 16
+const RAND := 24
+const SCHRIFT := 28
+const SCHRIFT_KLEIN := 24
+const SCHRIFT_TITEL := 44
+
+const HINTERGRUND := Color("14171a")
+const FLAECHE := Color("1f2428")
+const FLAECHE_HELL := Color("2b3136")
+const TEXT := Color("d8d4c8")
+const TEXT_MATT := Color("8f8c82")
+const ROT := Color("b3392f")
+const GELB := Color("d9a520")
+const TUERKIS := Color("3fb8a8")
+const GRUEN := Color("6f8a5a")
+const BLAU := Color("5a7f9a")
+const ORANGE := Color("c9772e")
+
+static var _thema: Theme
+
+static func _box(farbe: Color, rand := 14, kante := Color(0, 0, 0, 0)) -> StyleBoxFlat:
+	var b := StyleBoxFlat.new()
+	b.bg_color = farbe
+	b.set_corner_radius_all(6)
+	b.set_content_margin_all(rand)
+	if kante.a > 0.0:
+		b.set_border_width_all(2)
+		b.border_color = kante
+	return b
+
+static func thema() -> Theme:
+	if _thema != null:
+		return _thema
+	var t := Theme.new()
+	t.default_font_size = SCHRIFT
+	t.set_color("font_color", "Label", TEXT)
+	for zustand in ["normal", "hover", "focus"]:
+		t.set_stylebox(zustand, "Button", _box(FLAECHE_HELL, 14, Color("3a4248")))
+	t.set_stylebox("pressed", "Button", _box(Color("3a4248"), 14, GELB))
+	t.set_stylebox("disabled", "Button", _box(Color("1a1d20"), 14, Color("24282c")))
+	t.set_color("font_color", "Button", TEXT)
+	t.set_color("font_pressed_color", "Button", TEXT)
+	t.set_color("font_hover_color", "Button", TEXT)
+	t.set_color("font_focus_color", "Button", TEXT)
+	t.set_color("font_disabled_color", "Button", TEXT_MATT)
+	t.set_stylebox("panel", "PanelContainer", _box(FLAECHE, 18))
+	t.set_stylebox("normal", "LineEdit", _box(Color("101214"), 16, Color("3a4248")))
+	t.set_stylebox("focus", "LineEdit", _box(Color("101214"), 16, GELB))
+	t.set_color("font_color", "LineEdit", TEXT)
+	t.set_stylebox("background", "ProgressBar", _box(Color("101214"), 0))
+	t.set_constant("separation", "VBoxContainer", ABSTAND)
+	t.set_constant("separation", "HBoxContainer", ABSTAND)
+	_thema = t
+	return t
+
+static func knopf(text: String, name := "", gross := true) -> Button:
+	var b := Button.new()
+	b.text = text
+	if name != "":
+		b.name = name
+	b.custom_minimum_size = Vector2(0, KNOPF_HOEHE if gross else KNOPF_KLEIN)
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.focus_mode = Control.FOCUS_NONE
+	b.clip_text = false
+	if gross:
+		b.add_to_group("gross")
+	return b
+
+static func faerbe(b: Button, farbe: Color) -> Button:
+	for zustand in ["normal", "hover", "focus"]:
+		b.add_theme_stylebox_override(zustand, _box(farbe.darkened(0.45), 14, farbe))
+	b.add_theme_stylebox_override("pressed", _box(farbe.darkened(0.25), 14, farbe.lightened(0.3)))
+	return b
+
+static func label(text: String, groesse := SCHRIFT, farbe := TEXT) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_size_override("font_size", groesse)
+	l.add_theme_color_override("font_color", farbe)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return l
+
+static func spalte(abstand := ABSTAND) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", abstand)
+	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return v
+
+static func zeile(abstand := ABSTAND) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", abstand)
+	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	return h
+
+static func flaeche(inhalt: Control = null, farbe := FLAECHE) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", _box(farbe, 18))
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if inhalt != null:
+		p.add_child(inhalt)
+	return p
+
+static func rollen(inhalt: Control) -> ScrollContainer:
+	var s := ScrollContainer.new()
+	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	s.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s.add_child(inhalt)
+	return s
+
+static func fuelle(c: Control) -> Control:
+	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return c
+
+## Hintergrund plus Rand; gibt die Spalte zurueck, in die der Bildschirm seinen Inhalt legt.
+## Der Rand beachtet Aussparungen des Displays (Kamera, runde Ecken).
+static func grund(bildschirm: Control) -> VBoxContainer:
+	fuelle(bildschirm)
+	var bg := ColorRect.new()
+	bg.color = HINTERGRUND
+	bildschirm.add_child(fuelle(bg))
+	var m := MarginContainer.new()
+	var oben := RAND
+	var unten := RAND
+	if OS.has_feature("mobile"):
+		var sicher := DisplayServer.get_display_safe_area()
+		var fenster := DisplayServer.window_get_size()
+		if fenster.y > 0 and sicher.size.y > 0:
+			var faktor := bildschirm.get_viewport_rect().size.y / float(fenster.y)
+			oben += int(sicher.position.y * faktor)
+			unten += int(maxi(fenster.y - sicher.end.y, 0) * faktor)
+	m.add_theme_constant_override("margin_left", RAND)
+	m.add_theme_constant_override("margin_right", RAND)
+	m.add_theme_constant_override("margin_top", oben)
+	m.add_theme_constant_override("margin_bottom", unten)
+	bildschirm.add_child(fuelle(m))
+	var v := spalte()
+	m.add_child(v)
+	return v
+
+static func leere(n: Node) -> void:
+	for k in n.get_children():
+		n.remove_child(k)
+		k.queue_free()
+
+## Fenster ueber dem Bildschirm: abgedunkelter Hintergrund, Inhalt unten (Daumenbereich).
+static func ueberlagerung(eltern: Control, name: String) -> VBoxContainer:
+	var o := Control.new()
+	o.name = name
+	eltern.add_child(fuelle(o))
+	var dunkel := ColorRect.new()
+	dunkel.color = Color(0, 0, 0, 0.72)
+	dunkel.mouse_filter = Control.MOUSE_FILTER_STOP
+	o.add_child(fuelle(dunkel))
+	var m := MarginContainer.new()
+	for seite in ["left", "right", "top", "bottom"]:
+		m.add_theme_constant_override("margin_" + seite, RAND)
+	o.add_child(fuelle(m))
+	var aussen := spalte()
+	aussen.alignment = BoxContainer.ALIGNMENT_END
+	m.add_child(aussen)
+	var v := spalte()
+	var p := flaeche(v)
+	p.size_flags_vertical = Control.SIZE_SHRINK_END
+	aussen.add_child(p)
+	return v
+
+static func schliesse(eltern: Control, name: String) -> void:
+	var o := eltern.get_node_or_null(name)
+	if o != null:
+		eltern.remove_child(o)
+		o.queue_free()
+
+## Rueckfrage mit zwei Knoepfen. Der Knopf "ja" ruft bei_ja auf.
+static func frage(eltern: Control, text: String, ja: String, nein: String, bei_ja: Callable) -> void:
+	schliesse(eltern, "Frage")
+	var v := ueberlagerung(eltern, "Frage")
+	v.add_child(label(text))
+	var j := faerbe(knopf(ja, "ja"), ROT)
+	j.pressed.connect(func() -> void:
+		schliesse(eltern, "Frage")
+		bei_ja.call())
+	v.add_child(j)
+	var n := knopf(nein, "nein")
+	n.pressed.connect(func() -> void: schliesse(eltern, "Frage"))
+	v.add_child(n)
+
+static func hinweis(eltern: Control, text: String) -> void:
+	schliesse(eltern, "Hinweis")
+	var v := ueberlagerung(eltern, "Hinweis")
+	v.add_child(label(text))
+	var ok := knopf("OK", "ok")
+	ok.pressed.connect(func() -> void: schliesse(eltern, "Hinweis"))
+	v.add_child(ok)

@@ -1,0 +1,174 @@
+extends TestCase
+
+const ORDNER := "user://test_ui"
+
+func _main(groesse := Vector2(720, 1280)) -> Control:
+	var sm := tree.root.get_node("SaveManager")
+	sm.ordner = ORDNER
+	var host := Control.new()
+	host.size = groesse
+	spawn(host)
+	var m: Control = load("res://scenes/main.tscn").instantiate()
+	host.add_child(m)
+	await frames(2)
+	return m
+
+func _leeren() -> void:
+	if DirAccess.dir_exists_absolute(ORDNER):
+		for f in DirAccess.get_files_at(ORDNER):
+			DirAccess.remove_absolute(ORDNER + "/" + f)
+
+func _k(m: Node, name: String) -> Button:
+	return m.find_child(name, true, false) as Button
+
+func test_start_shows_three_free_slots() -> void:
+	_leeren()
+	var m := await _main()
+	assert_eq(m.aktuell_name, "auswahl")
+	for i in 3:
+		assert_true(_k(m, "slot_%d" % i) != null)
+		assert_true(_k(m, "slot_%d" % i).text.contains("Neuer Charakter"))
+	assert_true(_k(m, "loeschen_0") == null)
+
+func test_layout_fits_common_screens() -> void:
+	_leeren()
+	for groesse in [Vector2(720, 1280), Vector2(720, 1600), Vector2(720, 1680)]:
+		var m := await _main(groesse)
+		assert_eq(pruefe_layout(m, groesse), "", "Auswahl %s" % groesse)
+		_k(m, "slot_1").pressed.emit()
+		await frames(2)
+		assert_eq(m.aktuell_name, "erstellen")
+		assert_eq(pruefe_layout(m, groesse), "", "Erstellen %s" % groesse)
+		await cleanup()
+
+func test_create_character_saves_and_goes_to_base() -> void:
+	_leeren()
+	var m := await _main()
+	_k(m, "slot_1").pressed.emit()
+	await frames(1)
+	(m.find_child("name_feld", true, false) as LineEdit).text = "  Erna  "
+	_k(m, "paket_soldat").pressed.emit()
+	assert_true((m.find_child("detail", true, false) as Label).text.contains("Sperrring"))
+	(m.find_child("hart", true, false) as CheckButton).button_pressed = true
+	_k(m, "anlegen").pressed.emit()
+	await frames(1)
+	assert_eq(m.aktuell_name, "basis")
+	assert_eq(m.slot, 1)
+	assert_eq((m.charakter as Charakter).name, "Erna")
+	assert_eq((m.charakter as Charakter).paket, "soldat")
+	assert_true((m.charakter as Charakter).hart)
+	var s: Dictionary = tree.root.get_node("SaveManager").slots()[1]
+	assert_eq(s.status, "ok")
+	assert_eq(s.name, "Erna")
+
+func test_all_eight_packages_selectable_with_description() -> void:
+	_leeren()
+	var m := await _main()
+	_k(m, "slot_0").pressed.emit()
+	await frames(1)
+	var detail := m.find_child("detail", true, false) as Label
+	for p in db().tabelle("pakete"):
+		_k(m, "paket_%s" % p.id).pressed.emit()
+		assert_true(detail.text.contains(str(p.name)), p.id)
+		assert_true(detail.text.contains("Ausrüstung"), p.id)
+		assert_true(_k(m, "paket_%s" % p.id).button_pressed, p.id)
+	_k(m, "paket_mechaniker").pressed.emit()
+	assert_true(detail.text.contains("späteren Version"))
+	_k(m, "paket_streuner").pressed.emit()
+	assert_false(detail.text.contains("späteren Version"))
+
+func test_back_from_create() -> void:
+	_leeren()
+	var m := await _main()
+	_k(m, "slot_0").pressed.emit()
+	await frames(1)
+	_k(m, "zurueck").pressed.emit()
+	await frames(1)
+	assert_eq(m.aktuell_name, "auswahl")
+
+func test_existing_slot_shows_info_and_delete_asks() -> void:
+	_leeren()
+	var sm := tree.root.get_node("SaveManager")
+	sm.ordner = ORDNER
+	sm.speichere(0, Charakter.neu("Karl", "jaeger", false), null)
+	var m := await _main()
+	assert_true(_k(m, "slot_0").text.contains("Karl"))
+	assert_true(_k(m, "slot_0").text.contains("Level 1"))
+	_k(m, "loeschen_0").pressed.emit()
+	await frames(1)
+	assert_eq(sm.slots()[0].status, "ok", "erst nach Rueckfrage")
+	assert_true(m.find_child("Frage", true, false) != null)
+	_k(m, "nein").pressed.emit()
+	await frames(1)
+	assert_eq(sm.slots()[0].status, "ok")
+	_k(m, "loeschen_0").pressed.emit()
+	await frames(1)
+	_k(m, "ja").pressed.emit()
+	await frames(2)
+	assert_eq(sm.slots()[0].status, "frei")
+	assert_true(_k(m, "slot_0").text.contains("Neuer Charakter"))
+
+func test_load_slot_goes_to_base_or_running_raid() -> void:
+	_leeren()
+	var sm := tree.root.get_node("SaveManager")
+	sm.ordner = ORDNER
+	var c := Charakter.neu("Karl", "jaeger", false)
+	sm.speichere(0, c, null)
+	var c2 := Charakter.neu("Rita", "streuner", false)
+	sm.speichere(1, c2, SchrittRegeln.start(c2, 7, 5))
+	var m := await _main()
+	_k(m, "slot_0").pressed.emit()
+	await frames(1)
+	assert_eq(m.aktuell_name, "basis")
+	m.zur_auswahl()
+	await frames(1)
+	assert_true(_k(m, "slot_1").text.contains("im Raid"))
+	_k(m, "slot_1").pressed.emit()
+	await frames(1)
+	assert_eq(m.aktuell_name, "raid")
+	assert_true(m.raid != null)
+
+func test_finished_raid_in_save_is_resolved_once_on_load() -> void:
+	_leeren()
+	var sm := tree.root.get_node("SaveManager")
+	sm.ordner = ORDNER
+	var c := Charakter.neu("Rita", "streuner", false)
+	var r := SchrittRegeln.start(c, 7, 5)
+	r.xp = 40
+	r.beendet = "tot"
+	sm.speichere(2, c, r)
+	var m := await _main()
+	_k(m, "slot_2").pressed.emit()
+	await frames(1)
+	assert_eq(m.aktuell_name, "ergebnis")
+	assert_eq((m.charakter as Charakter).xp, 20)
+	assert_true(m.raid == null)
+	var e: Dictionary = sm.lade(2)
+	assert_true(e.raid == null, "Ergebnis und 'kein Raid' in einem Speichervorgang")
+	assert_eq((e.charakter as Charakter).xp, 20)
+
+func test_damaged_slot_needs_confirmation() -> void:
+	_leeren()
+	var sm := tree.root.get_node("SaveManager")
+	sm.ordner = ORDNER
+	DirAccess.make_dir_recursive_absolute(ORDNER)
+	var f := FileAccess.open(ORDNER + "/slot_0.json", FileAccess.WRITE)
+	f.store_string("kaputt")
+	f.close()
+	var m := await _main()
+	assert_true(_k(m, "slot_0").text.contains("beschädigt"))
+	_k(m, "slot_0").pressed.emit()
+	await frames(1)
+	assert_eq(m.aktuell_name, "auswahl")
+	_k(m, "ja").pressed.emit()
+	await frames(2)
+	assert_true(_k(m, "slot_0").text.contains("Neuer Charakter"))
+
+func test_pause_notification_saves() -> void:
+	_leeren()
+	var sm := tree.root.get_node("SaveManager")
+	var m := await _main()
+	m.neuer_charakter(0, "Karl", "streuner", false)
+	(m.charakter as Charakter).xp = 123
+	m.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	assert_eq((sm.lade(0).charakter as Charakter).xp, 123)

@@ -50,5 +50,34 @@ func cleanup() -> void:
 	_spawned.clear()
 	await tree.process_frame
 
+## Prueft, dass alle sichtbaren Knoepfe im Bild liegen und grosse Knoepfe gross genug sind.
+## Gibt "" zurueck, wenn alles passt, sonst die Beschreibung des ersten Fehlers.
+func pruefe_layout(wurzel: Control, groesse: Vector2) -> String:
+	var bild := Rect2(wurzel.global_position, groesse).grow(1.0)
+	var stapel: Array[Node] = [wurzel]
+	var anzahl := 0
+	while not stapel.is_empty():
+		var n: Node = stapel.pop_back()
+		for k in n.get_children():
+			stapel.append(k)
+		if not (n is Button) or not (n as Button).is_visible_in_tree():
+			continue
+		var b := n as Button
+		var im_rollbereich := false
+		var p := b.get_parent()
+		while p != null and p != wurzel:
+			if p is ScrollContainer:
+				im_rollbereich = true
+			p = p.get_parent()
+		anzahl += 1
+		var r := b.get_global_rect()
+		if not im_rollbereich and not bild.encloses(r):
+			return "%s liegt ausserhalb: %s" % [b.name, r]
+		if b.is_in_group("gross") and r.size.y < 95.0:
+			return "%s ist zu niedrig: %s" % [b.name, r.size.y]
+		if r.size.x < 60.0:
+			return "%s ist zu schmal: %s" % [b.name, r.size.x]
+	return "" if anzahl > 0 else "keine Knoepfe gefunden"
+
 func db() -> Node:
 	return tree.root.get_node("Database")
