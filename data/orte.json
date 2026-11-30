@@ -1,0 +1,73 @@
+[
+ {
+  "id": "arbeitersiedlung",
+  "name": "Arbeitersiedlung",
+  "text": "Rote Backsteinhäuser reihen sich aneinander. Garagen, Vorgärten, Hinterhöfe – alles still.",
+  "beute_tabelle": "ort_arbeitersiedlung",
+  "begegnung_chance": 0.15,
+  "gegner": {
+   "pluenderer": 60,
+   "hund": 30,
+   "einzelgaenger": 10
+  }
+ },
+ {
+  "id": "zechenhof",
+  "name": "Alter Zechenhof",
+  "text": "Ein kleines Zechengelände mit Werkstatt und Verwaltungsbau. Der Förderturm rostet vor sich hin.",
+  "beute_tabelle": "ort_zechenhof",
+  "begegnung_chance": 0.2,
+  "gegner": {
+   "pluenderer": 50,
+   "einzelgaenger": 40,
+   "hund": 10
+  }
+ },
+ {
+  "id": "dorfkern",
+  "name": "Dorfkern",
+  "text": "Bäckerei, Lebensmittelladen, Kneipe, Bushaltestelle. Die Schaufenster sind blind vor Staub.",
+  "beute_tabelle": "ort_dorfkern",
+  "begegnung_chance": 0.18,
+  "gegner": {
+   "pluenderer": 70,
+   "einzelgaenger": 20,
+   "hund": 10
+  }
+ },
+ {
+  "id": "kleingarten",
+  "name": "Kleingartenanlage",
+  "text": "Gartenhäuser, Gewächshäuser, verwilderte Beete. Zwischen den Hecken steht das Gras kniehoch.",
+  "beute_tabelle": "ort_kleingarten",
+  "begegnung_chance": 0.12,
+  "gegner": {
+   "hund": 70,
+   "einzelgaenger": 30
+  }
+ },
+ {
+  "id": "bahnhof",
+  "name": "Alter Bahnhof",
+  "text": "Ein kleiner Haltepunkt mit Stellwerk und Bahnübergang. Die Schranke steht offen.",
+  "beute_tabelle": "ort_bahnhof",
+  "begegnung_chance": 0.15,
+  "gegner": {
+   "pluenderer": 50,
+   "hund": 30,
+   "einzelgaenger": 20
+  }
+ },
+ {
+  "id": "feldmark",
+  "name": "Feldmark",
+  "text": "Ein Bauernhof mit Scheune zwischen brachen Feldern. Ein Feldweg führt zu einem kleinen Waldstück.",
+  "beute_tabelle": "ort_feldmark",
+  "begegnung_chance": 0.15,
+  "gegner": {
+   "hund": 70,
+   "einzelgaenger": 25,
+   "infizierter": 5
+  }
+ }
+]

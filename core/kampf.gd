@@ -272,6 +272,8 @@ static func _sieg(r: Raid, c: Charakter) -> void:
 		r.xp_plus(int(d.get("xp", 0)), c)
 		var extra := 1 if (c.hat("jagd_plus") and g.id == "hund") else 0
 		beute.append_array(Beute.wuerfle(str(d.get("beute_tabelle", "")), r.rng, q, extra))
+	for sd in r.kampf.get("danach", []):
+		beute.append(ItemStack.from_dict(sd))
 	r.kampf = {}
 	r.nach_kampf = true
 	r.schreibe("Der Kampf ist vorbei.")

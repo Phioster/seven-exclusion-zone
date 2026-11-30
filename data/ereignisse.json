@@ -1,0 +1,528 @@
+{
+ "besonders": [
+  {
+   "id": "rauch",
+   "sektion": 7,
+   "titel": "Rauch aus einem Schornstein",
+   "text": "Aus dem Schornstein eines Backsteinhauses steigt dünner Rauch. Hinter der Gardine bewegt sich etwas.",
+   "optionen": [
+    {
+     "id": "anklopfen",
+     "text": "Anklopfen",
+     "risiko": "Du weißt nicht, wer dort wohnt",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 50,
+       "text": "Eine alte Frau öffnet einen Spalt. Sie mustert dich lange, dann reicht sie dir etwas durch die Tür.",
+       "wirkung": {
+        "items": [
+         [
+          "kaffee",
+          1
+         ]
+        ],
+        "karma": 1,
+        "xp": 3
+       }
+      },
+      {
+       "gewicht": 30,
+       "text": "Niemand öffnet. Der Rauch steigt weiter.",
+       "wirkung": {
+        "xp": 1
+       }
+      },
+      {
+       "gewicht": 20,
+       "text": "Die Tür fliegt auf. „Verschwinde von meinem Grundstück!“",
+       "wirkung": {
+        "kampf": [
+         "einzelgaenger"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "weiter",
+     "text": "Weitergehen",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Du lässt das Haus hinter dir.",
+       "wirkung": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "verletzter",
+   "sektion": 7,
+   "titel": "Ein Verletzter",
+   "text": "Ein Mann sitzt an einer Hauswand und hält sich das Bein. „Hast du was zum Verbinden? Bitte.“",
+   "optionen": [
+    {
+     "id": "helfen",
+     "text": "Verband geben",
+     "risiko": "",
+     "braucht": [
+      "verband",
+      1
+     ],
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 60,
+       "text": "Du verbindest sein Bein. Er drückt dir zum Dank seine Uhr in die Hand.",
+       "wirkung": {
+        "nimm": true,
+        "items": [
+         [
+          "armbanduhr",
+          1
+         ]
+        ],
+        "karma": 3,
+        "xp": 5
+       }
+      },
+      {
+       "gewicht": 40,
+       "text": "Du verbindest sein Bein. „Das hier hab ich am Zaun gefunden. Vielleicht kannst du es brauchen.“",
+       "wirkung": {
+        "nimm": true,
+        "items": [
+         [
+          "dok_evakuierung",
+          1
+         ]
+        ],
+        "karma": 3,
+        "xp": 5
+       }
+      }
+     ]
+    },
+    {
+     "id": "vorbei",
+     "text": "Vorbeigehen",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Du gehst weiter. Er ruft dir nicht nach.",
+       "wirkung": {
+        "karma": -1
+       }
+      }
+     ]
+    },
+    {
+     "id": "ausrauben",
+     "text": "Ausrauben",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Er wehrt sich nicht. Du nimmst, was er bei sich hat.",
+       "wirkung": {
+        "beute_tabelle": "fund",
+        "karma": -5
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hund_muell",
+   "sektion": 7,
+   "titel": "Ein Hund am Müllcontainer",
+   "text": "Ein abgemagerter Hund durchwühlt einen umgekippten Müllcontainer. Er hat dich noch nicht bemerkt.",
+   "optionen": [
+    {
+     "id": "verscheuchen",
+     "text": "Verscheuchen",
+     "risiko": "Er könnte angreifen",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 50,
+       "text": "Der Hund zieht den Schwanz ein und verschwindet. Im Müll liegt noch etwas Brauchbares.",
+       "wirkung": {
+        "beute_tabelle": "kleinfund",
+        "xp": 1
+       }
+      },
+      {
+       "gewicht": 50,
+       "text": "Der Hund fährt herum und fletscht die Zähne.",
+       "wirkung": {
+        "kampf": [
+         "hund"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "fuettern",
+     "text": "Dosenwurst hinwerfen",
+     "risiko": "",
+     "braucht": [
+      "dosenwurst",
+      1
+     ],
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Der Hund schnappt sich die Wurst und trollt sich. Du siehst im Container nach.",
+       "wirkung": {
+        "nimm": true,
+        "beute_tabelle": "kleinfund",
+        "karma": 1,
+        "xp": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "umgehen",
+     "text": "Bogen machen (10 Minuten)",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 1,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Du machst einen weiten Bogen um den Container.",
+       "wirkung": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "streit",
+   "sektion": 7,
+   "titel": "Streit um einen Rucksack",
+   "text": "Zwei Plünderer zerren an einem Rucksack und schreien sich an. Sie sind ganz mit sich beschäftigt.",
+   "optionen": [
+    {
+     "id": "abwarten",
+     "text": "Abwarten (20 Minuten)",
+     "risiko": "Sie könnten dich bemerken",
+     "braucht": null,
+     "zeit": 2,
+     "ergebnisse": [
+      {
+       "gewicht": 50,
+       "text": "Einer schlägt zu, beide rennen davon. Der Rucksack bleibt liegen.",
+       "wirkung": {
+        "beute_tabelle": "versteck",
+        "xp": 3
+       }
+      },
+      {
+       "gewicht": 30,
+       "text": "Sie einigen sich und ziehen mit dem Rucksack ab.",
+       "wirkung": {
+        "xp": 1
+       }
+      },
+      {
+       "gewicht": 20,
+       "text": "Einer der beiden entdeckt dich. „Was glotzt du so?“",
+       "wirkung": {
+        "kampf": [
+         "pluenderer"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "eingreifen",
+     "text": "Eingreifen",
+     "risiko": "Kampf gegen zwei",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Du trittst aus der Deckung. Jetzt haben sie einen gemeinsamen Feind.",
+       "wirkung": {
+        "kampf": [
+         "pluenderer",
+         "pluenderer"
+        ],
+        "danach_tabelle": "versteck"
+       }
+      }
+     ]
+    },
+    {
+     "id": "weiter",
+     "text": "Weitergehen",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Du schleichst dich vorbei.",
+       "wirkung": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "briefkasten",
+   "sektion": 7,
+   "titel": "Ein alter Briefkasten",
+   "text": "Ein Briefkasten, halb vom Efeu überwachsen. Die Klappe steht einen Spalt offen.",
+   "optionen": [
+    {
+     "id": "oeffnen",
+     "text": "Öffnen",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Zwischen Werbeprospekten steckt ein Brief, der nie abgeholt wurde.",
+       "wirkung": {
+        "items": [
+         [
+          "dok_brief",
+          1
+         ]
+        ],
+        "xp": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "weiter",
+     "text": "Weitergehen",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Du lässt den Briefkasten in Ruhe.",
+       "wirkung": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mechaniker",
+   "sektion": 7,
+   "titel": "Der Mechaniker",
+   "text": "Vor einer Garage schraubt ein Mann an einem Moped. Er sieht auf: „Hast du Schrott? Ich geb dir was dafür.“",
+   "optionen": [
+    {
+     "id": "tauschen",
+     "text": "3 Schrott geben",
+     "risiko": "",
+     "braucht": [
+      "schrott",
+      3
+     ],
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 40,
+       "text": "Er wühlt in einer Kiste. „Hier. Die halten noch.“",
+       "wirkung": {
+        "nimm": true,
+        "items": [
+         [
+          "batterie",
+          2
+         ]
+        ],
+        "xp": 2
+       }
+      },
+      {
+       "gewicht": 30,
+       "text": "„Damit kommst du durch die meisten Türen.“",
+       "wirkung": {
+        "nimm": true,
+        "items": [
+         [
+          "dietrich",
+          2
+         ]
+        ],
+        "xp": 2
+       }
+      },
+      {
+       "gewicht": 30,
+       "text": "Er schiebt dir ein Päckchen Patronen hin. „Frag nicht.“",
+       "wirkung": {
+        "nimm": true,
+        "items": [
+         [
+          "muni_9mm",
+          8
+         ]
+        ],
+        "xp": 2
+       }
+      }
+     ]
+    },
+    {
+     "id": "weiter",
+     "text": "Weitergehen",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "„Dann eben nicht“, sagt er und schraubt weiter.",
+       "wirkung": {}
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "ueberlebender": {
+  "tausch": [
+   {
+    "gibt": [
+     "wasser",
+     1
+    ],
+    "will": [
+     "dosenbohnen",
+     1
+    ]
+   },
+   {
+    "gibt": [
+     "dosenbohnen",
+     1
+    ],
+    "will": [
+     "wasser",
+     1
+    ]
+   },
+   {
+    "gibt": [
+     "verband",
+     2
+    ],
+    "will": [
+     "dosenwurst",
+     1
+    ]
+   },
+   {
+    "gibt": [
+     "muni_9mm",
+     6
+    ],
+    "will": [
+     "verband",
+     1
+    ]
+   },
+   {
+    "gibt": [
+     "schmerzmittel",
+     1
+    ],
+    "will": [
+     "schrott",
+     2
+    ]
+   },
+   {
+    "gibt": [
+     "graubrot",
+     1
+    ],
+    "will": [
+     "stoff",
+     2
+    ]
+   },
+   {
+    "gibt": [
+     "dietrich",
+     1
+    ],
+    "will": [
+     "batterie",
+     1
+    ]
+   },
+   {
+    "gibt": [
+     "muni_schrot",
+     3
+    ],
+    "will": [
+     "wasser",
+     1
+    ]
+   }
+  ],
+  "bitten": [
+   [
+    "wasser",
+    1
+   ],
+   [
+    "verband",
+    1
+   ],
+   [
+    "dosenbohnen",
+    1
+   ],
+   [
+    "zwieback",
+    1
+   ],
+   [
+    "schmerzmittel",
+    1
+   ]
+  ],
+  "texte": [
+   "Ein Mann mit einem Handkarren kommt dir entgegen. Er hebt die leeren Hände.",
+   "Eine Frau sitzt auf einer Gartenmauer und flickt einen Schuh. Sie nickt dir zu.",
+   "Ein Schrottsammler schleppt einen Sack über die Straße. Er bleibt stehen und wartet ab.",
+   "Ein alter Mann lehnt am Zaun seines Vorgartens. „Lange keinen Fremden mehr gesehen.“"
+  ],
+  "feindlich": [
+   "Der Fremde zieht ohne ein Wort eine Waffe."
+  ]
+ }
+}

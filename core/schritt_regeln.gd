@@ -137,13 +137,14 @@ static func weiter(r: Raid, c: Charakter) -> void:
 		r.beendet = "heim"
 		return
 	var typ := str(r.rng.pick_weighted(gewichte(r, c)))
+	var friedlich := r.nach_kampf
 	r.nach_kampf = false
 	if typ == "nichts" or typ == "<null>":
 		_nichts(r, c)
 		return
 	if ["fund", "versteck", "ort"].has(typ):
 		r.pech = 0
-	EreignisRegeln.beginne(typ, r, c)
+	EreignisRegeln.beginne(typ, r, c, friedlich)
 
 static func _nichts(r: Raid, c: Charakter) -> void:
 	var d := r.daten()

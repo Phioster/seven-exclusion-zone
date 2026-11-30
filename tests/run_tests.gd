@@ -12,6 +12,7 @@ const SUITES := [
 	"res://tests/test_beute.gd",
 	"res://tests/test_schritt.gd",
 	"res://tests/test_kampf.gd",
+	"res://tests/test_ereignisse.gd",
 ]
 
 func _initialize() -> void:

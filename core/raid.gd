@@ -48,9 +48,22 @@ static func from_dict(d: Dictionary) -> Raid:
 	r.nach_kampf = bool(d.get("nach_kampf", false))
 	r.offen = (d.get("offen", {}) as Dictionary).duplicate(true)
 	r.kampf = (d.get("kampf", {}) as Dictionary).duplicate(true)
+	# JSON macht aus Ganzzahlen Fliesskommazahlen: Stapel und Zaehler wieder sauber machen.
+	if r.offen.has("beute"):
+		r.offen.beute = _stapel_liste(r.offen.beute)
+	if r.kampf.has("danach"):
+		r.kampf.danach = _stapel_liste(r.kampf.danach)
+	if r.kampf.has("runde"):
+		r.kampf.runde = int(r.kampf.runde)
 	r.xp = int(d.get("xp", 0))
 	for z in d.get("log", []):
 		r.log.append(str(z))
 	r.rng = Rng.from_dict(d.get("rng", {}))
 	r.beendet = str(d.get("beendet", ""))
 	return r
+
+static func _stapel_liste(liste: Array) -> Array:
+	var out := []
+	for sd in liste:
+		out.append(ItemStack.from_dict(sd).to_dict())
+	return out
