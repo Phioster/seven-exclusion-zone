@@ -53,15 +53,16 @@ func kann_gehen() -> bool:
 func frei() -> int:
 	return plaetze() - stapel.size()
 
-func count_of(id: String) -> int:
+## nur_herkunft: "" zaehlt alles, sonst nur Stapel mit dieser Herkunft (z. B. "fund").
+func count_of(id: String, nur_herkunft := "") -> int:
 	var c := 0
 	for s in stapel:
-		if s.id == id:
+		if s.id == id and (nur_herkunft == "" or s.herkunft == nur_herkunft):
 			c += s.n
 	return c
 
 ## Gibt zurueck, wie viele NICHT passten.
-func add(id: String, n: int, gebracht := false, zustand := 100.0) -> int:
+func add(id: String, n: int, gebracht := false, zustand := 100.0, herkunft := "") -> int:
 	var d := Daten.item(id)
 	if d.is_empty():
 		return n
@@ -71,7 +72,7 @@ func add(id: String, n: int, gebracht := false, zustand := 100.0) -> int:
 		for s in stapel:
 			if rest <= 0:
 				break
-			if s.id == id and s.n < smax:
+			if s.id == id and s.herkunft == herkunft and s.n < smax:
 				var k := mini(rest, smax - s.n)
 				s.n += k
 				if gebracht:
@@ -79,7 +80,9 @@ func add(id: String, n: int, gebracht := false, zustand := 100.0) -> int:
 				rest -= k
 	while rest > 0 and frei() > 0:
 		var k := mini(rest, smax)
-		stapel.append(ItemStack.make(id, k, gebracht, zustand))
+		var neu := ItemStack.make(id, k, gebracht, zustand)
+		neu.herkunft = herkunft
+		stapel.append(neu)
 		rest -= k
 	return rest
 
@@ -102,8 +105,8 @@ func add_stack(s: ItemStack) -> bool:
 func nimm_von(s: ItemStack) -> int:
 	var mit_vorher := s.mit
 	var fund := s.n - mit_vorher
-	var mit_genommen := mit_vorher - add(s.id, mit_vorher, true, s.zustand)
-	var fund_genommen := fund - add(s.id, fund, false, s.zustand)
+	var mit_genommen := mit_vorher - add(s.id, mit_vorher, true, s.zustand, s.herkunft)
+	var fund_genommen := fund - add(s.id, fund, false, s.zustand, s.herkunft)
 	s.mit = mit_vorher - mit_genommen
 	s.n = (mit_vorher - mit_genommen) + (fund - fund_genommen)
 	return mit_genommen + fund_genommen
@@ -118,7 +121,7 @@ func verdichte() -> void:
 			var j := i + 1
 			while j < stapel.size() and a.n < smax:
 				var b := stapel[j]
-				if b.id == a.id:
+				if b.id == a.id and b.herkunft == a.herkunft:
 					var k := mini(smax - a.n, b.n)
 					var mit_k := mini(maxi(b.mit - (b.n - k), 0), k)   # Gefundenes wandert zuerst
 					b.n -= k
@@ -137,12 +140,14 @@ func kopie_ohne_wirkung() -> Inventar:
 func remove(id: String, n: int) -> Vector2i:
 	var out := Vector2i.ZERO
 	var rest := n
-	for gebracht in [false, true]:
+	# Unmarkiertes geht vor Raidfunden weg, damit die fuer Auftraege bleiben.
+	for durchgang in [[false, false], [true, false], [false, true], [true, true]]:
+		var gebracht: bool = durchgang[0]
 		for i in range(stapel.size() - 1, -1, -1):
 			if rest <= 0:
 				break
 			var s := stapel[i]
-			if s.id != id:
+			if s.id != id or (s.herkunft != "") != durchgang[1]:
 				continue
 			var k := mini(rest, s.mit if gebracht else s.n - s.mit)
 			if k <= 0:

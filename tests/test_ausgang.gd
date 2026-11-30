@@ -182,3 +182,18 @@ func test_return_reports_only_found_share_of_mixed_stack() -> void:
 	assert_eq(c.inventar.count_of("verband"), 5)
 	for s in c.inventar.stapel:
 		assert_eq(s.mit, 0)
+
+func test_found_mark_stays_after_return_and_in_stash() -> void:
+	var a := _neu()
+	var c: Charakter = a[1]
+	c.inventar.add("schrott", 2, false, 100.0, "fund")
+	Ausgang.heimkehr(c, a[0])
+	var i := c.inventar.stapel.size() - 1
+	assert_eq(c.inventar.stapel[i].herkunft, "fund")
+	c.lager.append(ItemStack.make("schrott", 1))
+	assert_true(LagerAktionen.ins_lager(c, i))
+	assert_eq(c.lager.size(), 2, "Raidfund und Unmarkiertes liegen im Lager getrennt")
+	assert_eq(c.lager[1].herkunft, "fund")
+	assert_eq(c.lager[1].n, 2)
+	assert_eq(LagerAktionen.ins_inventar(c, 1), 2)
+	assert_eq(c.inventar.stapel[c.inventar.stapel.size() - 1].herkunft, "fund")

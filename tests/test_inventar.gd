@@ -218,3 +218,69 @@ func test_roundtrip() -> void:
 	assert_eq(back.waffe.geladen, 5)
 	assert_eq(back.waffe.mods.get("muendung"), "schalldaempfer")
 	assert_almost_eq(back.gewicht(), inv.gewicht())
+
+# ---------- Herkunft: im Raid gefunden ----------
+
+func test_found_mark_skips_meds_and_ammo() -> void:
+	assert_eq(ItemStack.make("schrott").als_fund().herkunft, "fund")
+	assert_eq(ItemStack.make("pistole_9mm").als_fund().herkunft, "fund")
+	assert_eq(ItemStack.make("dosenbohnen").als_fund().herkunft, "fund")
+	assert_eq(ItemStack.make("verband").als_fund().herkunft, "")
+	assert_eq(ItemStack.make("muni_9mm").als_fund().herkunft, "")
+
+func test_rolled_loot_is_marked_as_found() -> void:
+	var rng := Rng.new(5)
+	var gesehen := 0
+	for i in 60:
+		for s in Beute.wuerfle("kleinfund", rng):
+			var kat := str(s.data().get("kat", ""))
+			assert_eq(s.herkunft, "" if ["med", "munition"].has(kat) else "fund", s.id)
+			gesehen += 1
+	assert_true(gesehen > 20)
+
+func test_found_and_plain_items_do_not_share_a_stack() -> void:
+	var inv := Inventar.new()
+	inv.add("schrott", 1)
+	inv.add("schrott", 1, false, 100.0, "fund")
+	assert_eq(inv.stapel.size(), 2)
+	inv.add("schrott", 2, false, 100.0, "fund")
+	assert_eq(inv.stapel.size(), 2)
+	assert_eq(inv.stapel[1].n, 3)
+	assert_eq(inv.stapel[1].herkunft, "fund")
+	assert_eq(inv.count_of("schrott"), 4)
+	assert_eq(inv.count_of("schrott", "fund"), 3)
+
+func test_take_from_keeps_found_mark() -> void:
+	var inv := Inventar.new()
+	inv.add("schrott", 1)
+	var s := ItemStack.make("schrott", 2).als_fund()
+	assert_eq(inv.nimm_von(s), 2)
+	assert_eq(inv.stapel.size(), 2)
+	assert_eq(inv.stapel[1].herkunft, "fund")
+
+## Bezahlen und Verbrauchen nimmt zuerst das Unmarkierte, damit Raidfunde fuer Auftraege bleiben.
+func test_remove_spends_plain_before_found() -> void:
+	var inv := Inventar.new()
+	inv.add("schrott", 1, false, 100.0, "fund")
+	inv.add("schrott", 1)
+	inv.remove("schrott", 1)
+	assert_eq(inv.stapel.size(), 1)
+	assert_eq(inv.stapel[0].herkunft, "fund")
+
+func test_found_mark_survives_save_and_old_saves_have_none() -> void:
+	var s := ItemStack.make("schrott", 2).als_fund()
+	assert_eq(ItemStack.from_dict(JSON.parse_string(JSON.stringify(s.to_dict()))).herkunft, "fund")
+	assert_eq(ItemStack.from_dict({"id": "schrott", "n": 2, "b": false}).herkunft, "")
+
+func test_merge_on_load_keeps_found_apart() -> void:
+	var inv := Inventar.new()
+	inv.stapel.append(ItemStack.make("schrott", 1))
+	inv.stapel.append(ItemStack.make("schrott", 1).als_fund())
+	inv.stapel.append(ItemStack.make("schrott", 1))
+	inv.verdichte()
+	assert_eq(inv.stapel.size(), 2)
+	assert_eq(inv.stapel[0].n, 2)
+
+func test_row_text_shows_found_mark() -> void:
+	assert_true(InventarPanel.zeile_text(ItemStack.make("schrott").als_fund()).contains("Raidfund"))
+	assert_false(InventarPanel.zeile_text(ItemStack.make("schrott")).contains("Raidfund"))

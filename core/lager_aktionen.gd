@@ -24,19 +24,21 @@ static func _lager_nimmt(c: Charakter, s: ItemStack) -> bool:
 	if smax > 1:
 		var frei := 0
 		for l in c.lager:
-			if l.id == s.id:
+			if l.id == s.id and l.herkunft == s.herkunft:
 				frei += smax - l.n
 		var neue := int(ceil(maxf(rest - frei, 0) / float(smax)))
 		if c.lager.size() + neue > Charakter.LAGER_PLAETZE:
 			return false
 		for l in c.lager:
-			if l.id == s.id and l.n < smax and rest > 0:
+			if l.id == s.id and l.herkunft == s.herkunft and l.n < smax and rest > 0:
 				var k := mini(rest, smax - l.n)
 				l.n += k
 				rest -= k
 		while rest > 0:
 			var k := mini(rest, smax)
-			c.lager.append(ItemStack.make(s.id, k))
+			var neu := ItemStack.make(s.id, k)
+			neu.herkunft = s.herkunft
+			c.lager.append(neu)
 			rest -= k
 		return true
 	if c.lager.size() >= Charakter.LAGER_PLAETZE:
@@ -65,7 +67,7 @@ static func ins_inventar(c: Charakter, lager_index: int) -> int:
 	var s := c.lager[lager_index]
 	var genommen := 0
 	if int(s.data().get("stapel", 1)) > 1:
-		var rest := c.inventar.add(s.id, s.n, false, s.zustand)
+		var rest := c.inventar.add(s.id, s.n, false, s.zustand, s.herkunft)
 		genommen = s.n - rest
 		s.n = rest
 	elif c.inventar.add_stack(s.kopie()):

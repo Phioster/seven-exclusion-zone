@@ -154,7 +154,7 @@ static func _nichts(r: Raid, c: Charakter) -> void:
 	if r.rng.chance(float(d.get("kleinfund_chance", 0.0))):
 		var s := Beute.kleinfund(r.rng)
 		if s != null:
-			var rest := c.inventar.add(s.id, s.n, false, s.zustand)
+			var rest := c.inventar.add(s.id, s.n, false, s.zustand, s.herkunft)
 			if rest < s.n:
 				s.n -= rest
 				r.schreibe(Texte.zufall("kleinfund", r.rng, {"item": Texte.stapel_name(s)}))

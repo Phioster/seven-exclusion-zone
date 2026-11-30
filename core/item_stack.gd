@@ -17,6 +17,9 @@ var gebracht: bool:
 		return n > 0 and mit >= n
 	set(v):
 		mit = n if v else 0
+## Woher der Gegenstand stammt: "" (unbekannt/gekauft/Startpaket), "fund" (im Raid gefunden),
+## spaeter "bau" (selbst hergestellt). Auftraege koennen das verlangen.
+var herkunft := ""
 var geladen := 0            ## Patronen im Magazin
 var geladen_gefunden := 0   ## davon im Raid gefunden
 var mods := {}              ## Platz -> Item-ID
@@ -28,6 +31,15 @@ static func make(item_id: String, anzahl := 1, ist_gebracht := false, z := 100.0
 	s.gebracht = ist_gebracht
 	s.zustand = z
 	return s
+
+## Verbrauchsgueter, bei denen die Herkunft keine Rolle spielt und die deshalb immer zusammen stapeln.
+const OHNE_HERKUNFT := ["med", "munition"]
+
+## Markiert den Stapel als im Raid gefunden (ausser Medizin und Munition). Gibt sich selbst zurueck.
+func als_fund() -> ItemStack:
+	if not OHNE_HERKUNFT.has(str(data().get("kat", ""))):
+		herkunft = "fund"
+	return self
 
 func data() -> Dictionary:
 	return Daten.item(id)
@@ -45,7 +57,7 @@ func kopie() -> ItemStack:
 	return ItemStack.from_dict(to_dict())
 
 func to_dict() -> Dictionary:
-	return {"id": id, "n": n, "z": zustand, "b": gebracht, "nb": mit, "l": geladen, "lf": geladen_gefunden, "m": mods.duplicate()}
+	return {"id": id, "n": n, "z": zustand, "b": gebracht, "nb": mit, "h": herkunft, "l": geladen, "lf": geladen_gefunden, "m": mods.duplicate()}
 
 static func from_dict(d: Dictionary) -> ItemStack:
 	var s := ItemStack.new()
@@ -56,6 +68,7 @@ static func from_dict(d: Dictionary) -> ItemStack:
 		s.mit = clampi(int(d.nb), 0, s.n)
 	else:
 		s.gebracht = bool(d.get("b", false))
+	s.herkunft = str(d.get("h", ""))
 	s.geladen = int(d.get("l", 0))
 	s.geladen_gefunden = int(d.get("lf", 0))
 	var m: Dictionary = d.get("m", {})

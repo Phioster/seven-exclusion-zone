@@ -74,6 +74,8 @@ static func zeile_text(s: ItemStack) -> String:
 		extra.append("Zustand %d %%" % int(s.zustand))
 	if kat == "waffe" and int(d.get("magazin", 0)) > 0:
 		extra.append("%d/%d" % [s.geladen, int(d.magazin)])
+	if s.herkunft == "fund":
+		extra.append("Raidfund")
 	for m in s.mods.values():
 		extra.append(str(Daten.item(str(m)).get("name", m)))
 	return "%s\n%s" % [t, " · ".join(extra)]

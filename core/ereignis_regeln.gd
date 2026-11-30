@@ -391,7 +391,7 @@ static func _waehle_besonders(r: Raid, c: Charakter, option_id: String) -> void:
 			return
 	var beute: Array[ItemStack] = []
 	for it in w.get("items", []):
-		beute.append(ItemStack.make(str(it[0]), int(it[1]), false))
+		beute.append(ItemStack.make(str(it[0]), int(it[1]), false).als_fund())
 	if w.has("beute_tabelle"):
 		beute.append_array(Beute.wuerfle(str(w.beute_tabelle), r.rng, SchrittRegeln.qualitaet(r, c)))
 	if w.has("kampf"):

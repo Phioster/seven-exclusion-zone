@@ -33,7 +33,7 @@ static func wuerfle(tabelle_id: String, rng: Rng, qualitaet := 0.0, extra_wuerfe
 	return out
 
 static func _stapel(id: String, n: int, rng: Rng) -> ItemStack:
-	var s := ItemStack.make(id, n, false)
+	var s := ItemStack.make(id, n, false).als_fund()
 	if ["waffe", "ruestung"].has(Daten.item(id).get("kat", "")):
 		s.zustand = snappedf(rng.randf_range(ZUSTAND_MIN, ZUSTAND_MAX), 0.1)
 	return s
