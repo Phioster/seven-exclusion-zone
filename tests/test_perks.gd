@@ -402,7 +402,7 @@ func test_jaegerblick_tracks_only_for_animals() -> void:
 func test_tracks_options_and_save() -> void:
 	var c := _c({"jaegerblick": 2})
 	var r := SchrittRegeln.start(c, 7, 1)
-	EreignisRegeln.spuren(r, ["hund", "hund"])
+	EreignisRegeln.spuren(r, c, ["hund", "hund"])
 	var e := Spielstand.entpacke(JSON.parse_string(JSON.stringify(Spielstand.packe(c, r))))
 	assert_true(bool(e.ok), str(e.grund))
 	var r2: Raid = e.raid

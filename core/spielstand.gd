@@ -15,6 +15,18 @@ static func _v1_nach_v2(d: Dictionary) -> Dictionary:
 			if not c.get(feld) is Dictionary:
 				c[feld] = {}
 		c.entdeckt["sektion:7"] = true
+		# Bargeld war frueher 5 wert, jetzt 1: die Menge wird angepasst, die Herkunft entfaellt.
+		var stapel: Array = []
+		if c.get("inventar") is Dictionary and c.inventar.get("stapel") is Array:
+			stapel.append_array(c.inventar.stapel)
+		if c.get("lager") is Array:
+			stapel.append_array(c.lager)
+		for sd in stapel:
+			if sd is Dictionary and str(sd.get("id", "")) == "bargeld":
+				sd["n"] = int(sd.get("n", 0)) * 5
+				sd["h"] = ""
+				if sd.has("nb"):
+					sd["nb"] = int(sd.nb) * 5
 		if not c.has("raid_minuten"):
 			c["raid_minuten"] = 0
 	return d

@@ -70,6 +70,8 @@ func zurueck() -> void:
 			return
 	if aktuell_name == "erstellen":
 		zeige("auswahl")
+	elif aktuell_name == "perks" or aktuell_name == "handel":
+		zeige("basis")
 
 ## Laedt einen Speicherplatz und springt dorthin, wo der Spieler aufgehoert hat.
 func lade_slot(i: int) -> bool:

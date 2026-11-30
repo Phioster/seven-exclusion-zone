@@ -348,3 +348,120 @@ func test_font_can_draw_every_character_used() -> void:
 			if cp > 127 and not schrift.has_char(cp):
 				fehlend[String.chr(cp)] = pfad
 	assert_eq(fehlend.size(), 0, "Zeichen ohne Schriftbild: %s" % str(fehlend))
+
+# ---------- Schlusspruefung Abschnitt 2 ----------
+
+func _c2(perks := {}, paket := "streuner", level := 12) -> Charakter:
+	var c := Charakter.neu("T", paket, false)
+	c.xp = Erfahrung.fuer_level(level)
+	c.perks = perks.duplicate()
+	c.aktualisiere_boni()
+	return c
+
+## Zwei angebrochene Stapel derselben Sache und kein freier Platz: der Kauf darf nicht Geld nehmen und nichts liefern.
+func test_purchase_with_mergeable_partial_stacks_and_full_backpack_fails_cleanly() -> void:
+	var c := _c2()
+	c.inventar.stapel.clear()
+	c.inventar.stapel.append(ItemStack.make("dosenbohnen", 1))
+	c.inventar.stapel.append(ItemStack.make("dosenbohnen", 1))
+	c.inventar.add("bargeld", 500)
+	while c.inventar.frei() > 0:
+		c.inventar.stapel.append(ItemStack.make("werkzeugkasten"))
+	var vorher := JSON.stringify(c.to_dict())
+	assert_eq(Handel.kaufe(c, "waffenmeister", "brecheisen"), "Kein Platz im Rucksack")
+	assert_eq(JSON.stringify(c.to_dict()), vorher)
+
+func test_purchase_never_loses_money_without_goods() -> void:
+	for seed in 60:
+		var w := Rng.new(seed)
+		var c := _c2()
+		c.inventar.stapel.clear()
+		for i in w.randi_range(0, 3):
+			c.inventar.stapel.append(ItemStack.make("verband", w.randi_range(1, 3)))
+		c.inventar.add("bargeld", 300)
+		while c.inventar.frei() > w.randi_range(0, 1):
+			c.inventar.stapel.append(ItemStack.make("werkzeugkasten"))
+		var geld := Handel.geld(c)
+		var hatte := c.inventar.count_of("brecheisen")
+		var grund := Handel.kaufe(c, "waffenmeister", "brecheisen")
+		if grund == "":
+			assert_eq(c.inventar.count_of("brecheisen"), hatte + 1, "Seed %d" % seed)
+			assert_true(Handel.geld(c) < geld)
+		else:
+			assert_eq(Handel.geld(c), geld, "Seed %d: %s" % [seed, grund])
+
+func test_tracks_avoid_option_warns_when_the_step_would_kill() -> void:
+	var c := _c2({"jaegerblick": 2})
+	var r := SchrittRegeln.start(c, 7, 1)
+	c.werte.setze("blutung_schwer")
+	c.werte.leben = 2.0
+	EreignisRegeln.spuren(r, c, ["hund"])
+	var o: Dictionary = (r.offen.optionen as Array).filter(func(x: Dictionary) -> bool: return x.id == "ausweichen")[0]
+	assert_true(str(o.risiko).contains("nicht überleben"), str(o.risiko))
+	c.werte.heile("blutung_schwer")
+	c.werte.leben = 80.0
+	EreignisRegeln.erneuere(r, c)
+	o = (r.offen.optionen as Array).filter(func(x: Dictionary) -> bool: return x.id == "ausweichen")[0]
+	assert_eq(str(o.risiko), "", "nach dem Verbinden ist die Warnung weg")
+
+## Altes Bargeld war 5 wert, neues 1: beim Umstellen wird die Menge angepasst.
+func test_v1_cash_keeps_its_worth() -> void:
+	var c := Charakter.neu("Alt", "streuner", false)
+	var cd := c.to_dict()
+	for feld in ["perks", "entdeckt", "haendler", "raid_minuten"]:
+		cd.erase(feld)
+	cd.inventar.stapel.append({"id": "bargeld", "n": 30, "z": 100.0, "b": true, "l": 0, "lf": 0, "m": {}})
+	cd.inventar.stapel.append({"id": "bargeld", "n": 4, "z": 100.0, "b": false, "h": "fund", "l": 0, "lf": 0, "m": {}})
+	cd.lager.append({"id": "bargeld", "n": 10, "z": 100.0, "b": false, "l": 0, "lf": 0, "m": {}})
+	var e := Spielstand.entpacke(JSON.parse_string(JSON.stringify({"version": 1, "charakter": cd, "raid": null})))
+	assert_true(bool(e.ok), str(e.grund))
+	var neu: Charakter = e.charakter
+	assert_eq(Handel.geld(neu), (30 + 4 + 10) * 5)
+	var stapel := 0
+	for s in neu.inventar.stapel:
+		if s.id == "bargeld":
+			stapel += 1
+			assert_eq(s.herkunft, "")
+	assert_eq(stapel, 1, "ein Geldstapel im Rucksack")
+	var e2 := Spielstand.entpacke(JSON.parse_string(JSON.stringify(Spielstand.packe(neu, null))))
+	assert_eq(Handel.geld(e2.charakter), 220, "ein Stand der Version 2 wird nicht noch einmal umgerechnet")
+
+func test_resteverwerter_rolls_once_for_cache_with_fight() -> void:
+	var c := _c2({"resteverwerter": 2})
+	for seed in 200:
+		var r := SchrittRegeln.start(c, 7, seed)
+		var liste: Array[ItemStack] = [ItemStack.make("schrott", 1)]
+		EreignisRegeln._kampf_mit_beute(r, c, ["hund"], liste)
+		assert_eq(int(r.kampf.danach[0].n), 1, "die Beute wurde schon beim Würfeln behandelt")
+		r.kampf = {}
+
+func test_krankheitsresistent_also_against_wound_infection() -> void:
+	var krank := {false: 0, true: 0}
+	for mit in [false, true]:
+		for seed in 2500:
+			var c := _c2({"krankheitsresistent": 2} if mit else {})
+			var r := SchrittRegeln.start(c, 7, seed)
+			Kampf.beginne(r, c, ["infizierter"])
+			Kampf.gegner_zug(r, c, true)
+			if c.werte.hat("krank"):
+				krank[mit] += 1
+	assert_true(int(krank[false]) > 150, str(krank))
+	assert_between(float(krank[true]) / int(krank[false]), 0.55, 0.85)
+
+func test_selling_a_loaded_weapon_returns_the_rounds() -> void:
+	var c := _c2()
+	var w := ItemStack.make("pistole_9mm")
+	w.geladen = 5
+	c.inventar.stapel.append(w)
+	var vorher := c.inventar.count_of("muni_9mm")
+	assert_true(Handel.verkaufe(c, "waffenmeister", c.inventar.stapel.size() - 1) > 0)
+	assert_eq(c.inventar.count_of("muni_9mm"), vorher + 5)
+
+func test_back_gesture_leaves_perk_and_trader_screens() -> void:
+	var m := await _main()
+	for ziel in [["perks", {}], ["handel", {"haendler": "arzt"}]]:
+		m.zeige(str(ziel[0]), ziel[1])
+		await frames(2)
+		m.zurueck()
+		await frames(2)
+		assert_eq(m.aktuell_name, "basis", str(ziel[0]))

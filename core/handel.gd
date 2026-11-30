@@ -54,16 +54,27 @@ static func zahle(c: Charakter, betrag: int) -> bool:
 
 ## Legt Geld in den Rucksack; was dort keinen Platz findet, kommt ins Lager.
 static func gib(c: Charakter, betrag: int) -> void:
-	if betrag <= 0:
+	_lege_ab(c, GELD, betrag)
+
+## In den Rucksack, der Rest ins Lager (dort ohne Platzgrenze: beim Handel geht nie etwas verloren).
+static func _lege_ab(c: Charakter, id: String, menge: int) -> void:
+	if menge <= 0:
 		return
-	var rest := c.inventar.add(GELD, betrag)
+	var rest := c.inventar.add(id, menge)
 	if rest <= 0:
 		return
+	var smax := int(Daten.item(id).get("stapel", 1))
 	for s in c.lager:
-		if s.id == GELD:
-			s.n += rest
+		if rest <= 0:
 			return
-	c.lager.append(ItemStack.make(GELD, rest))
+		if s.id == id and s.herkunft == "" and s.n < smax:
+			var k := mini(rest, smax - s.n)
+			s.n += k
+			rest -= k
+	while rest > 0:
+		var k := mini(rest, smax)
+		c.lager.append(ItemStack.make(id, k))
+		rest -= k
 
 # ---------- Preise ----------
 
@@ -140,13 +151,18 @@ static func kaufe(c: Charakter, haendler_id: String, id: String) -> String:
 	var preis := kaufpreis(c, id) * pack
 	if geld(c) < preis:
 		return "Zu wenig Geld"
-	# Erst pruefen, ob die Ware passt, nachdem das Geld aus dem Rucksack weg ist.
-	var probe := Charakter.from_dict(c.to_dict())
-	zahle(probe, preis)
-	if not probe.inventar.add_stack(ItemStack.make(id, pack)):
-		return "Kein Platz im Rucksack"
+	# Bezahlen und einpacken am echten Rucksack (das Geld kann dabei einen Platz frei machen).
+	# Passt die Ware nicht, wird alles genau so zurueckgestellt, wie es war.
+	var rucksack_vorher := c.inventar.to_dict()
+	var lager_vorher: Array[ItemStack] = []
+	for s in c.lager:
+		lager_vorher.append(s.kopie())
 	zahle(c, preis)
-	c.inventar.add_stack(ItemStack.make(id, pack))
+	if not c.inventar.add_stack(ItemStack.make(id, pack)):
+		c.inventar = Inventar.from_dict(rucksack_vorher)
+		c.lager = lager_vorher
+		c.aktualisiere_boni()
+		return "Kein Platz im Rucksack"
 	if not c.haendler.get("bestand") is Dictionary:
 		c.haendler["bestand"] = {}
 	if not c.haendler.bestand.get(haendler_id) is Dictionary:
@@ -163,9 +179,14 @@ static func verkaufe(c: Charakter, haendler_id: String, inv_index: int, menge :=
 	var preis := verkaufspreis(c, haendler_id, s, menge)
 	if preis <= 0:
 		return 0
+	var patronen := s.geladen if s.n - menge <= 0 else 0
+	var kaliber := str(s.data().get("kaliber", ""))
 	s.n -= menge
 	if s.n <= 0:
 		c.inventar.stapel.remove_at(inv_index)
+	# Eine geladene Waffe wird entladen verkauft; die Patronen bleiben beim Spieler.
+	if patronen > 0 and kaliber != "":
+		_lege_ab(c, kaliber, patronen)
 	gib(c, preis)
 	return preis
 

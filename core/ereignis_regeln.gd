@@ -77,7 +77,6 @@ static func _beute_oder_schluss(r: Raid, titel: String, text: String, beute: Arr
 		r.offen = beute_fenster(titel, text, beute)
 
 static func _kampf_mit_beute(r: Raid, c: Charakter, gegner: Array, danach: Array[ItemStack], ueberfall := false) -> void:
-	Beute.reste(danach, c, r.rng)
 	Kampf.beginne(r, c, gegner, ueberfall)
 	var liste := []
 	for s in danach:
@@ -129,7 +128,7 @@ static func beginne(typ: String, r: Raid, c: Charakter, friedlich := false) -> v
 			var gruppe := _gegner_aus(r.daten().get("gegner", {}), r)
 			var blick := Boni.summe(c, "tiere_bemerken")
 			if blick > 0.0 and _nur_tiere(gruppe) and r.rng.chance(blick):
-				spuren(r, gruppe)
+				spuren(r, c, gruppe)
 			else:
 				# Manche Gegner lauern: der Kampf beginnt dann als Ueberfall (Perk "Wachsam" hilft).
 				var lauer := 0.0
@@ -269,12 +268,12 @@ static func _waehle_ort(r: Raid, c: Charakter, id: String) -> void:
 	var kenntnis := Boni.summe(c, "ort_extra")
 	var extra := 1 if kenntnis > 0.0 and r.rng.chance(kenntnis) else 0
 	var beute := Beute.wuerfle(str(o.get("beute_tabelle", "")), r.rng, SchrittRegeln.qualitaet(r, c), extra)
+	Beute.reste(beute, c, r.rng)
 	if r.rng.chance(float(o.get("begegnung_chance", 0.0))):
 		r.schreibe("Du bist hier nicht allein.")
 		_kampf_mit_beute(r, c, _gegner_aus(o.get("gegner", {}), r), beute)
 	else:
 		r.schreibe("Du durchsuchst alles gründlich.")
-		Beute.reste(beute, c, r.rng)
 		_beute_oder_schluss(r, str(o.get("name", "Ort")), "Das hast du gefunden.", beute)
 
 # ---------- Spuren (Perk "Jaegerblick") ----------
@@ -286,11 +285,11 @@ static func _nur_tiere(gruppe: Array) -> bool:
 	return not gruppe.is_empty()
 
 ## Der Spieler hat Tiere bemerkt, bevor sie ihn bemerken.
-static func spuren(r: Raid, gruppe: Array) -> void:
+static func spuren(r: Raid, c: Charakter, gruppe: Array) -> void:
 	r.schreibe("Du bemerkst frische Spuren.")
 	r.offen = _ereignis("spuren", "Frische Spuren",
 		"Abdrücke im Schlamm, ganz frisch. Hinter der nächsten Ecke scharrt etwas. Noch hat es dich nicht bemerkt.", [
-		_opt("ausweichen", "Ausweichen (10 Minuten)"),
+		_opt("ausweichen", "Ausweichen (10 Minuten)", _zeit_risiko(r, c, 1)),
 		_opt("anschleichen", "Anschleichen und zuerst zuschlagen", "Kampf")], {"gegner": gruppe.duplicate()})
 
 static func _waehle_spuren(r: Raid, c: Charakter, id: String) -> void:
@@ -496,6 +495,8 @@ static func erneuere(r: Raid, c: Charakter) -> void:
 				_setze(r, "tauschen", "aktiv", c.inventar.count_of(str(t.will[0])) >= int(t.will[1]))
 			if daten.has("bitte"):
 				_setze(r, "helfen", "aktiv", c.inventar.count_of(str(daten.bitte[0])) >= int(daten.bitte[1]))
+		"spuren":
+			_setze(r, "ausweichen", "risiko", _zeit_risiko(r, c, 1))
 		"anomalie":
 			_setze(r, "umgehen", "risiko", _zeit_risiko(r, c, ANOMALIE_SCHRITTE))
 		"strahlung":

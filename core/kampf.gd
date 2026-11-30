@@ -269,7 +269,7 @@ static func gegner_zug(r: Raid, c: Charakter, gewaehlt: bool) -> void:
 				elif not c.werte.hat("blutung_leicht"):
 					c.werte.setze("blutung_leicht")
 					_log(r, "Du blutest.")
-			if gewaehlt and not c.werte.hat("krank") and r.rng.chance(float(d.get("krank_chance", 0.0))):
+			if gewaehlt and not c.werte.hat("krank") and r.rng.chance(float(d.get("krank_chance", 0.0)) * c.werte.fk("krankheit")):
 				c.werte.setze("krank")
 				_log(r, "Die Wunde entzündet sich. Du wirst krank.")
 	if abgefangen > 0.0:
