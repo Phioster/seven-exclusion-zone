@@ -440,7 +440,7 @@ static func nimm(r: Raid, c: Charakter, index: int) -> int:
 		var rest := c.inventar.add(s.id, s.n, s.gebracht, s.zustand)
 		genommen = s.n - rest
 		s.n = rest
-	elif c.inventar.add_stack(s):
+	elif c.inventar.add_stack(s.kopie()):
 		genommen = s.n
 		s.n = 0
 	if s.n <= 0:

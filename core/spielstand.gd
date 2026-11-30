@@ -1,0 +1,84 @@
+class_name Spielstand
+extends RefCounted
+## Verpackt Charakter und laufenden Raid fuer die Datei, prueft und migriert alte Staende.
+
+const VERSION := 1
+## Ausgangsversion -> Callable(Dictionary) -> Dictionary. Jede neue Version bekommt hier einen Eintrag.
+const MIGRATIONEN := {}
+
+static func packe(c: Charakter, r: Raid) -> Dictionary:
+	return {"version": VERSION, "charakter": c.to_dict(), "raid": r.to_dict() if r != null else null}
+
+## Hebt einen Stand Schritt fuer Schritt auf die Zielversion. Leer, wenn das nicht geht.
+static func migriere(d: Dictionary, ziel := VERSION, kette: Dictionary = MIGRATIONEN) -> Dictionary:
+	var v := int(d.get("version", 0))
+	if v > ziel or v < 1:
+		return {}
+	var out := d.duplicate(true)
+	while v < ziel:
+		if not kette.has(v):
+			return {}
+		out = (kette[v] as Callable).call(out)
+		v += 1
+		out["version"] = v
+	return out
+
+static func _fehler(grund: String) -> Dictionary:
+	return {"ok": false, "grund": grund, "charakter": null, "raid": null}
+
+static func _stapel_ok(sd: Variant) -> bool:
+	return sd is Dictionary and Daten.db().has_item(str(sd.get("id", "")))
+
+static func _liste_ok(liste: Variant) -> bool:
+	if not liste is Array:
+		return false
+	for sd in liste:
+		if not _stapel_ok(sd):
+			return false
+	return true
+
+static func _pruefe(d: Dictionary) -> String:
+	var c: Variant = d.get("charakter")
+	if not c is Dictionary:
+		return "Charakter fehlt"
+	var inv: Variant = c.get("inventar")
+	if not inv is Dictionary:
+		return "Inventar fehlt"
+	if not _liste_ok(inv.get("stapel", [])) or not _liste_ok(c.get("lager", [])):
+		return "Unbekannter Gegenstand"
+	for platz in Inventar.AUSRUESTUNG:
+		var sd: Variant = inv.get(platz)
+		if sd != null and not _stapel_ok(sd):
+			return "Unbekannte Ausrüstung"
+	var r: Variant = d.get("raid")
+	if r == null:
+		return ""
+	if not r is Dictionary:
+		return "Raid kaputt"
+	if Daten.sektion(int(r.get("sektion", 0))).is_empty():
+		return "Unbekannte Sektion"
+	var offen: Variant = r.get("offen", {})
+	var kampf: Variant = r.get("kampf", {})
+	if not offen is Dictionary or not kampf is Dictionary:
+		return "Raid kaputt"
+	if not _liste_ok(offen.get("beute", [])) or not _liste_ok(kampf.get("danach", [])):
+		return "Unbekannter Gegenstand im Raid"
+	for g in kampf.get("gegner", []):
+		if not g is Dictionary or Daten.gegner(str(g.get("id", ""))).is_empty():
+			return "Unbekannter Gegner"
+	return ""
+
+static func entpacke(roh: Dictionary) -> Dictionary:
+	var v := int(roh.get("version", 0))
+	if v > VERSION:
+		return _fehler("Spielstand stammt aus einer neueren Version")
+	var d := migriere(roh)
+	if d.is_empty():
+		return _fehler("Spielstand nicht lesbar")
+	var grund := _pruefe(d)
+	if grund != "":
+		return _fehler(grund)
+	var c := Charakter.from_dict(d.charakter)
+	c.aktualisiere_boni()
+	var r: Raid = Raid.from_dict(d.raid) if d.raid is Dictionary else null
+	return {"ok": true, "grund": "", "charakter": c, "raid": r}

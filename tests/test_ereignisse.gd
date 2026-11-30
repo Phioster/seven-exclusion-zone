@@ -68,6 +68,8 @@ func test_take_keeps_weapon_state() -> void:
 	assert_eq(EreignisRegeln.nimm(r, c, 0), 1)
 	var s := c.inventar.stapel[-1]
 	assert_eq(s.id, "doppelflinte")
+	assert_eq(s.n, 1)
+	assert_eq(c.inventar.count_of("doppelflinte"), 1)
 	assert_almost_eq(s.zustand, 44.0)
 	assert_eq(s.geladen, 2)
 	assert_false(s.gebracht)
