@@ -1,9 +1,31 @@
 # SEVEN: EXCLUSION ZONE
 
-Überlebensspiel fürs Handy, hochkant, mit einem Finger. Godot 4.7.2.
+Überlebensspiel fürs Handy, hochkant, mit einem Finger. Ein Tipp auf „Weiter“ ist ein Schritt in die Sperrzone, und der Zufall entscheidet, was passiert.
 
-- Entwurf: `docs/superpowers/specs/`
+- Entwurf: `docs/superpowers/specs/2026-11-30-schritt-survival-design.md`
 - Welt: `docs/welt/sektionen.md`
+- Grafik-Stimmung: `docs/grafik/stimmung.md`
 - Baupläne: `docs/superpowers/plans/`
 
-Tests und Bau laufen nicht auf dem Handy: `tools/ct.sh` (Tests im Codespace), `tools/install.sh` (APK über GitHub Actions bauen, lokal signieren, per adb installieren).
+## Stand
+
+Version 0.1.0 (Abschnitt 1 „Kern“): drei Charakterplätze, acht Startpakete, normaler und harter Modus, Sektion 07 Kaiserfeld mit sechs Schauplätzen, alle Ereignisarten, rundenbasierter Kampf mit abgesichertem Auto-Kampf, Überlebenswerte, Rucksack mit Plätzen und Gewicht, Rückweg, Tod, Kellerunterschlupf mit Lager und Schlafen, Speichern nach jeder Aktion. Grafik: Platzhalter.
+
+## Aufbau
+
+- `core/` – alle Spielregeln als reine Klassen, ohne Bildschirm testbar.
+- `data/` – alle Inhalte als JSON (Gegenstände, Gegner, Sektion, Schauplätze, Ereignisse, Beute, Texte, Pakete).
+- `scenes/` – Bildschirme, im Code aufgebaut.
+- `autoload/` – Datenbank, Speichern, Einstellungen.
+- `tests/` – kopfloser Testläufer (`tests/run_tests.gd`), inklusive Simulations-Bot.
+
+## Arbeitsweise
+
+Auf dem Handy wird weder getestet noch gebaut.
+
+- `bash tools/ct.sh` – Tests im Codespace (Name in `tools/.codespace`).
+- `bash tools/install.sh` – APK über GitHub Actions bauen, lokal signieren, per `adb install -r` installieren. Die App wird nicht gestartet.
+- Der Signier-Schlüssel liegt nur lokal in `~/.sevenzone-release/` und darf nie ins Repo.
+- Vor jedem Push müssen die Tests grün sein.
+
+Spielstände tragen eine Versionsnummer; ändert sich das Format, kommt eine Migration in `core/spielstand.gd` dazu.
