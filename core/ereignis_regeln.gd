@@ -234,6 +234,7 @@ static func ort_daten(id: String) -> Dictionary:
 static func ort(r: Raid, c: Charakter, id: String) -> void:
 	var o := ort_daten(id)
 	r.schreibe("Du erreichst: %s." % o.get("name", id))
+	Erfahrung.erstes_mal(r, c, "ort", id)
 	var ankunft: Array = o.get("ankunft", [])
 	var text := str(r.rng.pick(ankunft)) if not ankunft.is_empty() else str(o.get("text", ""))
 	r.offen = _ereignis("ort", str(o.get("name", id)), text, [
@@ -529,6 +530,8 @@ static func nimm(r: Raid, c: Charakter, index: int) -> int:
 		r.offen.beute.remove_at(index)
 	else:
 		r.offen.beute[index] = s.to_dict()
+	if genommen > 0 and str(s.data().get("kat", "")) == "dokument":
+		Erfahrung.erstes_mal(r, c, "dok", s.id)
 	return genommen
 
 ## Nimmt alles, was passt. Gibt die Zahl der uebrigen Stapel zurueck; ein leeres Fenster schliesst sich.

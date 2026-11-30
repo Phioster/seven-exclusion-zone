@@ -25,6 +25,7 @@ static func start(c: Charakter, sektion: int, seed_value: int) -> Raid:
 		s.gebracht = true
 		s.geladen_gefunden = 0
 	r.schreibe(Texte.zufall("start", r.rng))
+	Erfahrung.erstes_mal(r, c, "sektion", str(sektion))
 	return r
 
 static func ist_nacht(minuten: int) -> bool:
@@ -126,6 +127,8 @@ static func weiter(r: Raid, c: Charakter) -> void:
 		if r.tiefe > r.max_tiefe:
 			r.max_tiefe = r.tiefe
 			r.xp_plus(1, c)
+			if r.tiefe % Erfahrung.TIEFEN_MARKE == 0:
+				Erfahrung.erstes_mal(r, c, "tiefe", "%d:%d" % [r.sektion, r.tiefe])
 	_wetter(r)
 	for m in c.werte.schritt(ctx(r, c), r.rng):
 		r.schreibe(m)
@@ -157,6 +160,8 @@ static func _nichts(r: Raid, c: Charakter) -> void:
 		if s != null:
 			Beute.reste([s], c, r.rng)
 			var rest := c.inventar.add(s.id, s.n, false, s.zustand, s.herkunft)
+			if rest < s.n and str(s.data().get("kat", "")) == "dokument":
+				Erfahrung.erstes_mal(r, c, "dok", s.id)
 			if rest < s.n:
 				s.n -= rest
 				r.schreibe(Texte.zufall("kleinfund", r.rng, {"item": Texte.stapel_name(s)}))

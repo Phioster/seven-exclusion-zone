@@ -214,7 +214,7 @@ func test_place_search_costs_30_min_no_depth_change() -> void:
 		assert_eq(c.minuten, 510)
 		assert_eq(r.tiefe, 4)
 		assert_true(c.werte.hunger < 98.0)
-		assert_eq(r.xp, 3)
+		assert_eq(r.xp, 3 + int(Erfahrung.ERSTES_MAL.ort), "Durchsuchen plus erster Besuch")
 		if r.kampf.is_empty():
 			assert_eq(r.offen.typ, "beute")
 			assert_true(r.offen.beute.size() >= 2)

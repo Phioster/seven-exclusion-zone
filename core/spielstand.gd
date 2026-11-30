@@ -14,6 +14,7 @@ static func _v1_nach_v2(d: Dictionary) -> Dictionary:
 		for feld in ["perks", "entdeckt", "haendler"]:
 			if not c.get(feld) is Dictionary:
 				c[feld] = {}
+		c.entdeckt["sektion:7"] = true
 		if not c.has("raid_minuten"):
 			c["raid_minuten"] = 0
 	return d

@@ -56,6 +56,7 @@ static func neu(roh_name: String, paket_id: String, ist_hart: bool) -> Charakter
 		c.inventar.set(platz, s)
 	for e in p.get("items", []):
 		c.inventar.add(str(e[0]), int(e[1]))
+	c.entdeckt["sektion:7"] = true   # Kaiserfeld ist die Heimat; nur neue Sektionen zaehlen als Entdeckung
 	c.aktualisiere_boni()
 	return c
 

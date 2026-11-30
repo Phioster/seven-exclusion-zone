@@ -7,6 +7,7 @@ var main: Node
 var _kopf: Label
 var _werte: WerteAnzeige
 var _meldung: Label
+var _perks: Button
 
 func c() -> Charakter:
 	return main.charakter
@@ -34,6 +35,12 @@ func _ready() -> void:
 	schlaf.pressed.connect(_zeige_schlafen)
 	z.add_child(schlaf)
 	v.add_child(z)
+	var z2 := UI.zeile()
+	z2.name = "zeile_fortschritt"
+	_perks = UI.knopf("Perks", "perks")
+	_perks.pressed.connect(func() -> void: main.zeige("perks"))
+	z2.add_child(_perks)
+	v.add_child(z2)
 	var auf := UI.faerbe(UI.knopf("Aufbruch", "aufbruch"), UI.GRUEN)
 	auf.custom_minimum_size.y = 130
 	auf.add_theme_font_size_override("font_size", 38)
@@ -50,6 +57,10 @@ func aktualisiere() -> void:
 	_kopf.text = "%s · %s%s\nLevel %d · Erfahrung %d/%d\nTag %d, %s Uhr" % [c().name, p.get("name", ""), " · Harter Modus" if c().hart else "",
 		c().level(), c().xp, naechstes, c().tag(), c().uhrzeit()]
 	_werte.zeige(c().werte)
+	var frei := c().perk_punkte()
+	_perks.text = "Perks (%d frei)" % frei if frei > 0 else "Perks"
+	if frei > 0:
+		UI.faerbe(_perks, UI.BLAU)
 
 func _oeffne_lager() -> void:
 	UI.schliesse(self, "Inventar")

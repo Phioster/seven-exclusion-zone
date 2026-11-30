@@ -298,6 +298,7 @@ static func _sieg(r: Raid, c: Charakter) -> void:
 	for g in r.kampf.gegner:
 		var d := Daten.gegner(str(g.id))
 		r.xp_plus(int(d.get("xp", 0)), c)
+		Erfahrung.erstes_mal(r, c, "gegner", str(g.id))
 		var extra := 1 if (c.hat("jagd_plus") and g.id == "hund") else 0
 		beute.append_array(Beute.wuerfle(str(d.get("beute_tabelle", "")), r.rng, q, extra))
 	Beute.reste(beute, c, r.rng)

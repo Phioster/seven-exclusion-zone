@@ -30,10 +30,11 @@ static func heimkehr(c: Charakter, r: Raid) -> Dictionary:
 		if s.n - s.mit > 0:
 			gefunden.append(_teil(s, s.n - s.mit))
 	var vorher := c.level()
+	var bonus := Erfahrung.heimkehr_bonus(r, c)
 	c.xp += r.xp
 	c.aktualisiere_boni()
 	_flaggen_weg(c)
-	return {"xp": r.xp, "gefunden": gefunden, "level_vorher": vorher, "level_nachher": c.level()}
+	return {"xp": r.xp, "bonus": bonus, "gefunden": gefunden, "level_vorher": vorher, "level_nachher": c.level()}
 
 static func _naechster_morgen(minuten: int) -> int:
 	var tag := minuten / 1440
@@ -74,6 +75,7 @@ static func tod(c: Charakter, r: Raid) -> Dictionary:
 		while inv.stapel.size() > inv.plaetze():
 			c.lager.append(inv.stapel.pop_back())
 	var xp := r.xp / 2
+	var vorher := c.level()
 	c.xp += xp
 	c.aktualisiere_boni()
 	_flaggen_weg(c)
@@ -90,7 +92,7 @@ static func tod(c: Charakter, r: Raid) -> Dictionary:
 	w.waerme = maxf(w.waerme, 60.0)
 	w.aktualisiere(true)
 	c.minuten = _naechster_morgen(c.minuten)
-	return {"xp": xp, "verloren": verloren}
+	return {"xp": xp, "bonus": 0, "verloren": verloren, "level_vorher": vorher, "level_nachher": c.level()}
 
 ## Freie Ausruestungsplaetze mit Mitgebrachtem aus dem Rucksack fuellen.
 static func _lege_mitgebrachtes_an(inv: Inventar) -> void:

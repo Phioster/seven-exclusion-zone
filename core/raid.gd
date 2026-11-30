@@ -27,7 +27,7 @@ func schreibe(zeile: String) -> void:
 		log.remove_at(0)
 
 func xp_plus(n: int, c: Charakter) -> void:
-	xp += int(round(n * (HART_XP_FAKTOR if c.hart else 1.0)))
+	xp += int(round(n * (HART_XP_FAKTOR if c.hart else 1.0) * float(daten().get("xp_faktor", 1.0))))
 
 func daten() -> Dictionary:
 	return Daten.sektion(sektion)

@@ -7,6 +7,7 @@ const BILDSCHIRME := {
 	"basis": "res://scenes/basis/basis.gd",
 	"raid": "res://scenes/raid/raid_bildschirm.gd",
 	"ergebnis": "res://scenes/ergebnis/ergebnis.gd",
+	"perks": "res://scenes/perks/perks.gd",
 }
 
 var slot := -1
@@ -18,7 +19,7 @@ var aktuell_name := ""
 var daten := {}
 var speicher_fehler := false
 
-const SCHLIESSBAR := ["Hinweis", "Frage", "Aktionen", "Einstellungen", "Schlafen", "Sektionen"]
+const SCHLIESSBAR := ["Hinweis", "Frage", "Aktionen", "Einstellungen", "Schlafen", "Sektionen", "PerkDetail", "Haendler"]
 
 func _ready() -> void:
 	theme = UI.thema()

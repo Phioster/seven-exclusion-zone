@@ -241,7 +241,7 @@ func test_victory_opens_loot_and_sets_after_fight() -> void:
 	assert_eq(res, "sieg")
 	assert_true(r.kampf.is_empty())
 	assert_true(r.nach_kampf)
-	assert_eq(r.xp, 8)
+	assert_eq(r.xp, 8 + int(Erfahrung.ERSTES_MAL.gegner))
 	assert_eq(str(r.offen.get("typ", "")), "beute")
 	assert_true((r.offen.beute as Array).size() >= 1)
 
