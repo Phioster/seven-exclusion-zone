@@ -42,17 +42,68 @@ func test_add_partial_into_existing_stack_when_full() -> void:
 	assert_eq(inv.add("verband", 3), 2, "nur einer passt noch in den Stapel")
 	assert_eq(inv.count_of("verband"), 5)
 
-func test_found_and_brought_separate() -> void:
+## Mitgebrachtes und Gefundenes liegen im selben Stapel; der Stapel merkt sich, wie viele mitgebracht sind.
+func test_found_and_brought_share_one_stack() -> void:
 	var inv := Inventar.new()
-	inv.add("verband", 1, true)
+	inv.add("verband", 2, true)
 	inv.add("verband", 1, false)
-	assert_eq(inv.stapel.size(), 2)
+	assert_eq(inv.stapel.size(), 1)
+	assert_eq(inv.stapel[0].n, 3)
+	assert_eq(inv.stapel[0].mit, 2)
+	assert_false(inv.stapel[0].gebracht, "nicht der ganze Stapel ist mitgebracht")
+	inv.add("verband", 1, true)
+	assert_eq(inv.stapel[0].mit, 3)
+
+func test_using_from_mixed_stack_spends_found_first() -> void:
+	var inv := Inventar.new()
+	inv.add("verband", 2, true)
+	inv.add("verband", 2, false)
+	inv.stapel[0].n -= 1
+	assert_eq(inv.stapel[0].mit, 2)
+	inv.stapel[0].n -= 2
+	assert_eq(inv.stapel[0].n, 1)
+	assert_eq(inv.stapel[0].mit, 1)
+
+func test_mixed_stack_survives_save() -> void:
+	var inv := Inventar.new()
+	inv.add("verband", 2, true)
+	inv.add("verband", 1, false)
+	var back := Inventar.from_dict(JSON.parse_string(JSON.stringify(inv.to_dict())))
+	assert_eq(back.stapel[0].n, 3)
+	assert_eq(back.stapel[0].mit, 2)
+
+## Alte Spielstaende haben getrennte Stapel und kein Feld "nb"; beim Laden werden sie zusammengelegt.
+func test_old_save_with_split_stacks_is_merged() -> void:
+	var d := {"stapel": [
+		{"id": "verband", "n": 2, "z": 100.0, "b": true, "l": 0, "lf": 0, "m": {}},
+		{"id": "verband", "n": 1, "z": 100.0, "b": false, "l": 0, "lf": 0, "m": {}},
+		{"id": "kuechenmesser", "n": 1, "z": 80.0, "b": true, "l": 0, "lf": 0, "m": {}},
+		{"id": "kuechenmesser", "n": 1, "z": 60.0, "b": false, "l": 0, "lf": 0, "m": {}}], "bonus": 0.0}
+	var cd := Charakter.neu("T", "soldat", false).to_dict()
+	cd.inventar = d
+	var inv := Charakter.from_dict(cd).inventar
+	assert_eq(inv.stapel.size(), 3, "Verbaende zusammen, Messer bleiben einzeln")
+	assert_eq(inv.stapel[0].n, 3)
+	assert_eq(inv.stapel[0].mit, 2)
+	assert_true(inv.stapel[1].gebracht)
+	assert_false(inv.stapel[2].gebracht)
+
+func test_take_from_moves_brought_share_along() -> void:
+	var inv := Inventar.new()
+	var s := ItemStack.make("verband", 3)
+	s.mit = 2
+	assert_eq(inv.nimm_von(s), 3)
+	assert_eq(s.n, 0)
+	assert_eq(inv.stapel[0].n, 3)
+	assert_eq(inv.stapel[0].mit, 2)
 
 func test_remove_found_first() -> void:
 	var inv := Inventar.new()
 	inv.add("verband", 2, true)
 	inv.add("verband", 1, false)
+	assert_eq(inv.stapel.size(), 1)
 	assert_eq(inv.remove("verband", 1), Vector2i(1, 0))
+	assert_eq(inv.stapel[0].mit, 2)
 	assert_eq(inv.remove("verband", 2), Vector2i(0, 2))
 	assert_eq(inv.stapel.size(), 0)
 	assert_eq(inv.remove("verband", 1), Vector2i(0, 0))

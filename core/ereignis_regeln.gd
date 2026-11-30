@@ -475,9 +475,7 @@ static func nimm(r: Raid, c: Charakter, index: int) -> int:
 	var s := ItemStack.from_dict(r.offen.beute[index])
 	var genommen := 0
 	if int(s.data().get("stapel", 1)) > 1:
-		var rest := c.inventar.add(s.id, s.n, s.gebracht, s.zustand)
-		genommen = s.n - rest
-		s.n = rest
+		genommen = c.inventar.nimm_von(s)
 	elif c.inventar.add_stack(s.kopie()):
 		genommen = s.n
 		s.n = 0

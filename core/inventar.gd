@@ -71,9 +71,11 @@ func add(id: String, n: int, gebracht := false, zustand := 100.0) -> int:
 		for s in stapel:
 			if rest <= 0:
 				break
-			if s.id == id and s.gebracht == gebracht and s.n < smax:
+			if s.id == id and s.n < smax:
 				var k := mini(rest, smax - s.n)
 				s.n += k
+				if gebracht:
+					s.mit += k
 				rest -= k
 	while rest > 0 and frei() > 0:
 		var k := mini(rest, smax)
@@ -86,14 +88,47 @@ func add_stack(s: ItemStack) -> bool:
 	var smax := int(s.data().get("stapel", 1))
 	if smax > 1:
 		var probe := kopie_ohne_wirkung()
-		if probe.add(s.id, s.n, s.gebracht, s.zustand) > 0:
+		if probe.nimm_von(s.kopie()) < s.n:
 			return false
-		add(s.id, s.n, s.gebracht, s.zustand)
+		nimm_von(s.kopie())
 		return true
 	if frei() <= 0:
 		return false
 	stapel.append(s)
 	return true
+
+## Nimmt von einem stapelbaren Stapel so viel auf, wie passt, und zieht es dort ab.
+## Der mitgebrachte Anteil wandert mit. Gibt die aufgenommene Menge zurueck.
+func nimm_von(s: ItemStack) -> int:
+	var mit_vorher := s.mit
+	var fund := s.n - mit_vorher
+	var mit_genommen := mit_vorher - add(s.id, mit_vorher, true, s.zustand)
+	var fund_genommen := fund - add(s.id, fund, false, s.zustand)
+	s.mit = mit_vorher - mit_genommen
+	s.n = (mit_vorher - mit_genommen) + (fund - fund_genommen)
+	return mit_genommen + fund_genommen
+
+## Legt angebrochene Stapel desselben Gegenstands zusammen (alte Spielstaende hatten sie getrennt).
+func verdichte() -> void:
+	var i := 0
+	while i < stapel.size():
+		var a := stapel[i]
+		var smax := int(a.data().get("stapel", 1))
+		if smax > 1:
+			var j := i + 1
+			while j < stapel.size() and a.n < smax:
+				var b := stapel[j]
+				if b.id == a.id:
+					var k := mini(smax - a.n, b.n)
+					var mit_k := mini(maxi(b.mit - (b.n - k), 0), k)   # Gefundenes wandert zuerst
+					b.n -= k
+					a.n += k
+					a.mit += mit_k
+					if b.n <= 0:
+						stapel.remove_at(j)
+						continue
+				j += 1
+		i += 1
 
 func kopie_ohne_wirkung() -> Inventar:
 	return Inventar.from_dict(to_dict())
@@ -107,15 +142,18 @@ func remove(id: String, n: int) -> Vector2i:
 			if rest <= 0:
 				break
 			var s := stapel[i]
-			if s.id != id or s.gebracht != gebracht:
+			if s.id != id:
 				continue
-			var k := mini(rest, s.n)
-			s.n -= k
-			rest -= k
+			var k := mini(rest, s.mit if gebracht else s.n - s.mit)
+			if k <= 0:
+				continue
 			if gebracht:
+				s.mit -= k
 				out.y += k
 			else:
 				out.x += k
+			s.n -= k
+			rest -= k
 			if s.n <= 0:
 				stapel.remove_at(i)
 	return out

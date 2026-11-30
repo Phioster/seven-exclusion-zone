@@ -3,9 +3,20 @@ extends RefCounted
 ## Ein Stapel gleicher Gegenstaende.
 
 var id := ""
-var n := 1
+var n := 1:
+	set(v):
+		n = v
+		# Verbrauch geht zuerst vom Gefundenen ab; mitgebracht kann nie mehr sein als vorhanden.
+		if mit > n:
+			mit = maxi(n, 0)
 var zustand := 100.0        ## 0..100, wichtig bei Waffen und Ruestung
-var gebracht := false       ## mitgebracht (true) oder im Raid gefunden (false)
+var mit := 0                ## wie viele von n mitgebracht sind; der Rest wurde im Raid gefunden
+## true, wenn der ganze Stapel mitgebracht ist. Setzen markiert den ganzen Stapel.
+var gebracht: bool:
+	get:
+		return n > 0 and mit >= n
+	set(v):
+		mit = n if v else 0
 var geladen := 0            ## Patronen im Magazin
 var geladen_gefunden := 0   ## davon im Raid gefunden
 var mods := {}              ## Platz -> Item-ID
@@ -34,14 +45,17 @@ func kopie() -> ItemStack:
 	return ItemStack.from_dict(to_dict())
 
 func to_dict() -> Dictionary:
-	return {"id": id, "n": n, "z": zustand, "b": gebracht, "l": geladen, "lf": geladen_gefunden, "m": mods.duplicate()}
+	return {"id": id, "n": n, "z": zustand, "b": gebracht, "nb": mit, "l": geladen, "lf": geladen_gefunden, "m": mods.duplicate()}
 
 static func from_dict(d: Dictionary) -> ItemStack:
 	var s := ItemStack.new()
 	s.id = str(d.get("id", ""))
 	s.n = int(d.get("n", 1))
 	s.zustand = float(d.get("z", 100.0))
-	s.gebracht = bool(d.get("b", false))
+	if d.has("nb"):
+		s.mit = clampi(int(d.nb), 0, s.n)
+	else:
+		s.gebracht = bool(d.get("b", false))
 	s.geladen = int(d.get("l", 0))
 	s.geladen_gefunden = int(d.get("lf", 0))
 	var m: Dictionary = d.get("m", {})

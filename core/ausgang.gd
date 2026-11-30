@@ -17,11 +17,18 @@ static func _flaggen_weg(c: Charakter) -> void:
 		s.gebracht = false
 		s.geladen_gefunden = 0
 
+## Kopie des Stapels mit nur einem Teil der Menge (fuer die Anzeige "gefunden"/"verloren").
+static func _teil(s: ItemStack, menge: int) -> ItemStack:
+	var k := s.kopie()
+	k.n = menge
+	k.mit = 0
+	return k
+
 static func heimkehr(c: Charakter, r: Raid) -> Dictionary:
 	var gefunden: Array[ItemStack] = []
 	for s in _alle(c):
-		if not s.gebracht:
-			gefunden.append(s.kopie())
+		if s.n - s.mit > 0:
+			gefunden.append(_teil(s, s.n - s.mit))
 	var vorher := c.level()
 	c.xp += r.xp
 	c.aktualisiere_boni()
@@ -47,9 +54,13 @@ static func tod(c: Charakter, r: Raid) -> Dictionary:
 		for i in range(inv.stapel.size() - 1, -1, -1):
 			var s := inv.stapel[i]
 			var kat := str(s.data().get("kat", ""))
-			if not s.gebracht or kat == "essen" or kat == "trinken":
+			if s.mit <= 0 or kat == "essen" or kat == "trinken":
 				verloren.append(s)
 				inv.stapel.remove_at(i)
+			elif s.mit < s.n:
+				# Gemischter Stapel: nur der gefundene Anteil geht verloren.
+				verloren.append(_teil(s, s.n - s.mit))
+				s.n = s.mit
 		for platz in Inventar.AUSRUESTUNG:
 			var s: ItemStack = inv.get(platz)
 			if s != null and not s.gebracht:

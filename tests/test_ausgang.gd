@@ -153,3 +153,32 @@ func test_flags_cleared_after_death() -> void:
 	Ausgang.tod(c, a[0])
 	for s in c.inventar.stapel + c.inventar.ausruestung():
 		assert_false(s.gebracht)
+
+## Streuner bringt 2 Verbaende und 24 Patronen mit; Gefundenes landet im selben Stapel.
+func test_death_normal_keeps_only_brought_share_of_mixed_stack() -> void:
+	var a := _neu()
+	var c: Charakter = a[1]
+	c.inventar.add("verband", 2, false)
+	c.inventar.add("muni_9mm", 10, false)
+	var plaetze := c.inventar.stapel.size()
+	assert_eq(c.inventar.count_of("verband"), 4)
+	var e := Ausgang.tod(c, a[0])
+	assert_eq(c.inventar.count_of("verband"), 2)
+	assert_eq(c.inventar.count_of("muni_9mm"), 24)
+	var verloren := {}
+	for s in e.verloren:
+		verloren[s.id] = int(verloren.get(s.id, 0)) + s.n
+	assert_eq(int(verloren.get("verband", 0)), 2)
+	assert_eq(int(verloren.get("muni_9mm", 0)), 10)
+	assert_true(plaetze > c.inventar.stapel.size())
+
+func test_return_reports_only_found_share_of_mixed_stack() -> void:
+	var a := _neu()
+	var c: Charakter = a[1]
+	c.inventar.add("verband", 3, false)
+	var e := Ausgang.heimkehr(c, a[0])
+	assert_eq(_ids(e.gefunden), ["verband"])
+	assert_eq((e.gefunden[0] as ItemStack).n, 3)
+	assert_eq(c.inventar.count_of("verband"), 5)
+	for s in c.inventar.stapel:
+		assert_eq(s.mit, 0)

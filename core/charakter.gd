@@ -108,6 +108,7 @@ static func from_dict(d: Dictionary) -> Charakter:
 	for v in d.get("vorteile", []):
 		c.vorteile.append(str(v))
 	c.inventar = Inventar.from_dict(d.get("inventar", {}))
+	c.inventar.verdichte()   # alte Spielstaende hatten Mitgebrachtes und Gefundenes getrennt
 	for sd in d.get("lager", []):
 		c.lager.append(ItemStack.from_dict(sd))
 	c.werte = Werte.from_dict(d.get("werte", {}))
