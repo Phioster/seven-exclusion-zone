@@ -11,6 +11,7 @@ const WAERME_TAG := 70.0
 const WAERME_NACHT := -35.0
 const WAERME_REGEN := -15.0
 const WAERME_KAELTE := -40.0
+const WAERME_NEBEL := -8.0
 const RAST_SCHRITTE := 6
 const RAST_ENERGIE := 25.0
 const RAST_WAERME := 15.0
@@ -25,7 +26,7 @@ static func start(c: Charakter, sektion: int, seed_value: int) -> Raid:
 	for s in c.inventar.stapel + c.inventar.ausruestung():
 		s.gebracht = true
 		s.geladen_gefunden = 0
-	r.schreibe(Texte.zufall("start", r.rng))
+	r.schreibe(Texte.zufall_sektion("start", sektion, r.rng))
 	Erfahrung.erstes_mal(r, c, "sektion", str(sektion))
 	return r
 
@@ -49,6 +50,8 @@ static func ziel_waerme(r: Raid, c: Charakter) -> float:
 		z += WAERME_REGEN * k
 	elif r.wetter == "kaelte":
 		z += WAERME_KAELTE * k
+	elif r.wetter == "nebel":
+		z += WAERME_NEBEL * k
 	return clampf(z, 0.0, 100.0)
 
 static func ctx(r: Raid, c: Charakter) -> Dictionary:
@@ -154,10 +157,10 @@ static func weiter(r: Raid, c: Charakter) -> void:
 static func _nichts(r: Raid, c: Charakter) -> void:
 	var d := r.daten()
 	if r.rueckweg:
-		r.schreibe(Texte.zufall("rueckweg", r.rng))
+		r.schreibe(Texte.zufall_sektion("rueckweg", r.sektion, r.rng))
 		return
 	if r.rng.chance(float(d.get("kleinfund_chance", 0.0)) * Boni.faktor(c, "kleinfund")):
-		var s := Beute.kleinfund(r.rng)
+		var s := Beute.kleinfund(r.rng, EreignisRegeln.tabelle(r, "kleinfund"))
 		if s != null:
 			Beute.reste([s], c, r.rng)
 			var rest := c.inventar.add(s.id, s.n, false, s.zustand, s.herkunft)
@@ -165,7 +168,7 @@ static func _nichts(r: Raid, c: Charakter) -> void:
 				Erfahrung.erstes_mal(r, c, "dok", s.id)
 			if rest < s.n:
 				s.n -= rest
-				r.schreibe(Texte.zufall("kleinfund", r.rng, {"item": Texte.stapel_name(s)}))
+				r.schreibe(Texte.zufall_sektion("kleinfund", r.sektion, r.rng, {"item": Texte.stapel_name(s)}))
 				r.pech = 0
 				r.xp_plus(1, c)
 			else:
@@ -177,7 +180,9 @@ static func _nichts(r: Raid, c: Charakter) -> void:
 		key = "nichts_nacht"
 	elif r.wetter == "regen":
 		key = "nichts_regen"
-	r.schreibe(Texte.zufall(key, r.rng))
+	elif r.wetter == "nebel":
+		key = "nichts_nebel"
+	r.schreibe(Texte.zufall_sektion(key, r.sektion, r.rng))
 
 static func umkehren(r: Raid, _c: Charakter) -> void:
 	if r.beendet != "" or not r.offen.is_empty() or not r.kampf.is_empty():

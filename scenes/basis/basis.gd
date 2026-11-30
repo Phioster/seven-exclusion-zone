@@ -116,12 +116,15 @@ func _zeige_sektionen() -> void:
 	for e in SEKTIONEN:
 		var nr: int = e[0]
 		var grund := LagerAktionen.aufbruch_grund(c(), nr)
-		var frei := LagerAktionen.FREIE_SEKTIONEN.has(nr)
+		var gesperrt := LagerAktionen.sektion_grund(c(), nr)
+		var frei := gesperrt == ""
 		var text := "Sektion %02d · %s" % [nr, e[1]]
 		if not frei:
-			text += "  –  gesperrt"
+			text += "  –  gesperrt: %s" % gesperrt
 		elif grund != "":
 			text += "\n" + grund
+		else:
+			text += "\nGefahr %d/7" % int(Daten.sektion(nr).get("gefahr", 0))
 		var b := UI.knopf(text, "sektion_%d" % nr, frei)
 		b.disabled = grund != ""
 		b.pressed.connect(func() -> void: main.starte_raid(nr))

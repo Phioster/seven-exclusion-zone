@@ -1,7 +1,7 @@
 extends Node
 ## Laedt alle Inhalte aus data/*.json.
 
-const SEKTIONEN := {7: "07_kaiserfeld"}
+const SEKTIONEN := {7: "07_kaiserfeld", 6: "06_kaltwasser", 5: "05_stellwerk"}
 
 var _items := {}
 var _item_liste: Array = []

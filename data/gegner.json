@@ -91,5 +91,148 @@
    "Eine Gestalt steht reglos im Hof. Dann dreht sie den Kopf – viel zu weit.",
    "Du hörst ein feuchtes Röcheln hinter dir. Die Haut der Gestalt ist grau und rissig."
   ]
+ },
+ {
+  "id": "pluenderer_bewaffnet",
+  "name": "Bewaffneter Plünderer",
+  "leben": 60,
+  "schaden": [
+   11,
+   18
+  ],
+  "treffer": 62,
+  "blutung_chance": 0.3,
+  "schwer_anteil": 0.3,
+  "xp": 13,
+  "beute_tabelle": "gegner_pluenderer_bewaffnet",
+  "auftritt": [
+   "Zwei Schritte vor dir tritt ein Mann aus einem Hauseingang. Er hält das Gewehr schon im Anschlag.",
+   "„Der Keller hier gehört uns.“ Der Plünderer spuckt ins Wasser und hebt die Waffe.",
+   "Jemand watet durch die überflutete Straße auf dich zu. Über der Schulter hängt eine Flinte."
+  ],
+  "angriffe": 1,
+  "krank_chance": 0.0,
+  "flucht_malus": 0,
+  "laut": true
+ },
+ {
+  "id": "bewohner",
+  "name": "Verzweifelter Bewohner",
+  "leben": 45,
+  "schaden": [
+   7,
+   12
+  ],
+  "treffer": 55,
+  "blutung_chance": 0.2,
+  "schwer_anteil": 0.15,
+  "xp": 8,
+  "beute_tabelle": "gegner_bewohner",
+  "laut": false,
+  "auftritt": [
+   "Eine Frau stürzt aus einer Wohnungstür, ein Küchenbeil in der Hand. „Ihr nehmt uns nichts mehr weg!“",
+   "Ein Mann in durchnässter Kleidung versperrt die Treppe. Er zittert, aber er weicht nicht.",
+   "„Raus hier! Das ist unser Haus!“ Etwas Schweres fliegt an deinem Kopf vorbei."
+  ],
+  "angriffe": 1,
+  "krank_chance": 0.0,
+  "flucht_malus": 0
+ },
+ {
+  "id": "sumpflaeufer",
+  "name": "Sumpfläufer",
+  "leben": 120,
+  "schaden": [
+   14,
+   22
+  ],
+  "treffer": 60,
+  "blutung_chance": 0.4,
+  "schwer_anteil": 0.35,
+  "krank_chance": 0.1,
+  "xp": 30,
+  "flucht_malus": 5,
+  "laut": false,
+  "beute_tabelle": "gegner_sumpflaeufer",
+  "auftritt": [
+   "Das Wasser vor dir wölbt sich. Etwas Großes richtet sich auf, die Haut glänzt wie nasser Lehm.",
+   "Aus einem überfluteten Kellerschacht zieht sich ein Körper, zu lang für einen Menschen.",
+   "Du hörst ein Platschen hinter dir. Als du dich umdrehst, steht es schon im knietiefen Wasser."
+  ],
+  "angriffe": 1
+ },
+ {
+  "id": "bandit",
+  "name": "Bandit",
+  "leben": 50,
+  "schaden": [
+   10,
+   15
+  ],
+  "treffer": 58,
+  "blutung_chance": 0.25,
+  "schwer_anteil": 0.25,
+  "xp": 11,
+  "beute_tabelle": "gegner_bandit",
+  "gruppe": [
+   2,
+   3
+  ],
+  "auftritt": [
+   "Zwischen den Waggons treten sie hervor, einer links, einer rechts. Sie haben auf dich gewartet.",
+   "Ein Pfiff. Auf dem Containerdach richtet sich jemand auf, unten kommen zwei um die Ecke.",
+   "„Wegezoll“, sagt der Vorderste und grinst. Die anderen fächern sich auf."
+  ],
+  "angriffe": 1,
+  "krank_chance": 0.0,
+  "flucht_malus": 5,
+  "laut": true
+ },
+ {
+  "id": "werkschutz",
+  "name": "Ehemaliger Werkschutz",
+  "leben": 120,
+  "schaden": [
+   14,
+   21
+  ],
+  "treffer": 66,
+  "blutung_chance": 0.3,
+  "schwer_anteil": 0.3,
+  "xp": 22,
+  "beute_tabelle": "gegner_werkschutz",
+  "auftritt": [
+   "Ein Mann in einer alten Wachschutzweste tritt aus dem Pförtnerhaus. „Betriebsgelände. Letzte Warnung gab es vor zwölf Jahren.“",
+   "Schwere Stiefel auf Schotter. Die Gestalt trägt Helm und Weste und bewegt sich wie jemand, der das gelernt hat.",
+   "„Hände weg von der Halle.“ Der Mann lädt durch, ohne die Stimme zu heben."
+  ],
+  "angriffe": 1,
+  "krank_chance": 0.0,
+  "flucht_malus": 5,
+  "laut": true
+ },
+ {
+  "id": "scharfschuetze",
+  "name": "Scharfschütze",
+  "leben": 40,
+  "schaden": [
+   22,
+   32
+  ],
+  "treffer": 75,
+  "blutung_chance": 0.45,
+  "schwer_anteil": 0.5,
+  "xp": 18,
+  "flucht_malus": 15,
+  "hinterhalt": 0.7,
+  "beute_tabelle": "gegner_scharfschuetze",
+  "auftritt": [
+   "Auf dem Kran blitzt Glas. Dann hörst du den Schuss.",
+   "Etwas schlägt neben dir in den Schotter. Der Knall kommt einen Moment später vom Stellwerk her.",
+   "Oben im Führerhaus einer abgestellten Lok bewegt sich ein Gewehrlauf."
+  ],
+  "angriffe": 1,
+  "krank_chance": 0.0,
+  "laut": true
  }
 ]

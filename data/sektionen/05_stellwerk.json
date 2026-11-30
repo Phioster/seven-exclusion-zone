@@ -1,0 +1,68 @@
+{
+ "nr": 5,
+ "name": "Stellwerk",
+ "untertitel": "The Railway District",
+ "gefahr": 3,
+ "orte": [
+  "rangierbahnhof",
+  "containerlager",
+  "lokschuppen",
+  "stellwerk_turm",
+  "logistikzentrum",
+  "schrottplatz",
+  "bahnbetriebswerk",
+  "industriekanal"
+ ],
+ "gewichte": {
+  "nichts": 36,
+  "fund": 10,
+  "versteck": 8,
+  "ort": 13,
+  "gegner": 20,
+  "ueberlebender": 5,
+  "anomalie": 2,
+  "strahlung": 2,
+  "besonders": 6
+ },
+ "rueckweg": {
+  "nichts": 80,
+  "ueberlebender": 4,
+  "gegner_faktor": 0.5
+ },
+ "gegner": {
+  "bandit": 30,
+  "pluenderer_bewaffnet": 22,
+  "werkschutz": 12,
+  "scharfschuetze": 8,
+  "infizierter": 17,
+  "hund": 6,
+  "sumpflaeufer": 5
+ },
+ "tiefe_gegner_plus": 0.7,
+ "tiefe_gegner_max": 14,
+ "nacht_gegner_faktor": 1.5,
+ "kleinfund_chance": 0.11,
+ "pech_plus": 2,
+ "pech_max": 20,
+ "wetter": {
+  "klar": 52,
+  "regen": 30,
+  "kaelte": 14,
+  "nebel": 4
+ },
+ "wetter_wechsel": 0.04,
+ "qualitaet_pro_tiefe": 0.02,
+ "qualitaet_max": 0.6,
+ "xp_faktor": 1.6,
+ "ab_level": 6,
+ "tabellen": {
+  "fund": "fund_05",
+  "versteck": "versteck_05",
+  "kleinfund": "kleinfund_05"
+ },
+ "versteck": {
+  "offen": 35,
+  "verschlossen": 50,
+  "falle": 15
+ }
+}

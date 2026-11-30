@@ -81,8 +81,26 @@ static func _waehle(r: Raid, c: Charakter) -> String:
 
 ## Ergebnis: {ende: "heim"|"tot"|"haengt"|"sackgasse", wert, tiefe, aktionen, gegner: {id: n}}
 static func spiele(paket: String, ziel_tiefe: int, seed_value: int, hart := false) -> Dictionary:
-	var c := Charakter.neu("Bot", paket, hart)
-	var r := SchrittRegeln.start(c, 7, seed_value)
+	return spiele_mit(Charakter.neu("Bot", paket, hart), 7, ziel_tiefe, seed_value)
+
+## Ein Charakter fuer Simulationen: Level, Perks und zusaetzliche Ausruestung wie nach einigen Raids.
+static func charakter(paket: String, level: int, perks := {}, ausruestung := {}, extras := []) -> Charakter:
+	var c := Charakter.neu("Bot", paket, false)
+	c.xp = Erfahrung.fuer_level(level)
+	c.perks = perks.duplicate()
+	for platz in ausruestung:
+		var s := ItemStack.make(str(ausruestung[platz]))
+		if platz == "waffe":
+			s.geladen = int(s.data().get("magazin", 0))
+		c.inventar.set(platz, s)
+	c.aktualisiere_boni()
+	for e in extras:
+		c.inventar.add(str(e[0]), int(e[1]))
+	c.werte.leben = c.werte.max_leben()
+	return c
+
+static func spiele_mit(c: Charakter, sektion: int, ziel_tiefe: int, seed_value: int) -> Dictionary:
+	var r := SchrittRegeln.start(c, sektion, seed_value)
 	var gegner := {}
 	var aktionen := 0
 	var ende := "haengt"

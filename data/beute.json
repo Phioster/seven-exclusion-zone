@@ -1374,5 +1374,3373 @@
     ]
    }
   ]
+ },
+ "kleinfund_06": {
+  "wuerfe": [
+   1,
+   1
+  ],
+  "eintraege": [
+   {
+    "id": "kabel",
+    "gewicht": 10,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "schrott",
+    "gewicht": 8,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "zwieback",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "limo",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "batterie",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "verband",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 8,
+    "n": [
+     3,
+     14
+    ]
+   },
+   {
+    "id": "muni_9mm",
+    "gewicht": 6,
+    "n": [
+     1,
+     4
+    ]
+   },
+   {
+    "id": "stoff",
+    "gewicht": 5,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "schmutzwasser",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "energieriegel",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "fund_06": {
+  "wuerfe": [
+   1,
+   2
+  ],
+  "eintraege": [
+   {
+    "id": "fischkonserve",
+    "gewicht": 10,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "dosenbohnen",
+    "gewicht": 8,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "sprudel",
+    "gewicht": 8,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "verband",
+    "gewicht": 8,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "schmerzmittel",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "batterie",
+    "gewicht": 7,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "kabel",
+    "gewicht": 8,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "ersatzteile",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "stoff",
+    "gewicht": 6,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "klebeband",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "muni_9mm",
+    "gewicht": 8,
+    "n": [
+     2,
+     6
+    ]
+   },
+   {
+    "id": "muni_schrot",
+    "gewicht": 5,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 8,
+    "n": [
+     6,
+     30
+    ]
+   },
+   {
+    "id": "regenjacke",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "rohrzange",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "elektronik",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "energieriegel",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "versteck_06": {
+  "wuerfe": [
+   2,
+   3
+  ],
+  "eintraege": [
+   {
+    "id": "fischkonserve",
+    "gewicht": 8,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "tee",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "druckverband",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "antibiotikum",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "schmerzmittel",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "muni_9mm",
+    "gewicht": 10,
+    "n": [
+     5,
+     12
+    ]
+   },
+   {
+    "id": "muni_schrot",
+    "gewicht": 7,
+    "n": [
+     2,
+     5
+    ]
+   },
+   {
+    "id": "muni_22",
+    "gewicht": 5,
+    "n": [
+     6,
+     14
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 10,
+    "n": [
+     20,
+     70
+    ]
+   },
+   {
+    "id": "armbanduhr",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "silberbesteck",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "goldkette",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "pistole_9mm",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "dienstpistole",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "doppelflinte",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "schutzweste_leicht",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "wanderrucksack",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "dietrich",
+    "gewicht": 5,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "elektronik",
+    "gewicht": 4,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "jodtabletten",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "ort_wohnviertel": {
+  "wuerfe": [
+   2,
+   4
+  ],
+  "eintraege": [
+   {
+    "id": "fischkonserve",
+    "gewicht": 10,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "dosenwurst",
+    "gewicht": 8,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "graubrot",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "sprudel",
+    "gewicht": 8,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "schmutzwasser",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "stoff",
+    "gewicht": 8,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "regenjacke",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "parka",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "wollmuetze",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "verband",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 8,
+    "n": [
+     5,
+     35
+    ]
+   },
+   {
+    "id": "armbanduhr",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "silberbesteck",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "kuechenmesser",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "batterie",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "dok_brief",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "korn",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "kabel",
+    "gewicht": 5,
+    "n": [
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "ort_wasserwerk": {
+  "wuerfe": [
+   2,
+   4
+  ],
+  "eintraege": [
+   {
+    "id": "ersatzteile",
+    "gewicht": 14,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "kabel",
+    "gewicht": 10,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "elektronik",
+    "gewicht": 7,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "rohrzange",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "werkzeugkasten",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "schrott",
+    "gewicht": 10,
+    "n": [
+     1,
+     4
+    ]
+   },
+   {
+    "id": "draht",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "batterie",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "bauhelm",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "arbeitsjacke",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "tee",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "dok_pumpenprotokoll",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "klebeband",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "jodtabletten",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "ort_kanalisation": {
+  "wuerfe": [
+   2,
+   3
+  ],
+  "eintraege": [
+   {
+    "id": "schrott",
+    "gewicht": 12,
+    "n": [
+     1,
+     4
+    ]
+   },
+   {
+    "id": "kabel",
+    "gewicht": 8,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "ersatzteile",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 6,
+    "n": [
+     8,
+     40
+    ]
+   },
+   {
+    "id": "goldkette",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "armbanduhr",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "dietrich",
+    "gewicht": 5,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "muni_9mm",
+    "gewicht": 8,
+    "n": [
+     3,
+     9
+    ]
+   },
+   {
+    "id": "schmutzwasser",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "kohletabletten",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "machete",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "brecheisen",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "gluehlampe",
+    "gewicht": 5,
+    "n": [
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "ort_supermarkt": {
+  "wuerfe": [
+   3,
+   5
+  ],
+  "eintraege": [
+   {
+    "id": "fischkonserve",
+    "gewicht": 14,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "dosenbohnen",
+    "gewicht": 12,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "dosenwurst",
+    "gewicht": 10,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "zwieback",
+    "gewicht": 10,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "schokolade",
+    "gewicht": 8,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "energieriegel",
+    "gewicht": 8,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "sprudel",
+    "gewicht": 10,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "limo",
+    "gewicht": 10,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "wasser",
+    "gewicht": 8,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "kaffee",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "korn",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "batterie",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "klebeband",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 5,
+    "n": [
+     8,
+     40
+    ]
+   },
+   {
+    "id": "verband",
+    "gewicht": 5,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "kohletabletten",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "feuerzeug",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "ort_autowerkstatt": {
+  "wuerfe": [
+   2,
+   4
+  ],
+  "eintraege": [
+   {
+    "id": "ersatzteile",
+    "gewicht": 16,
+    "n": [
+     1,
+     4
+    ]
+   },
+   {
+    "id": "schrott",
+    "gewicht": 12,
+    "n": [
+     1,
+     4
+    ]
+   },
+   {
+    "id": "kabel",
+    "gewicht": 8,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "draht",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "klebeband",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "rohrzange",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "brecheisen",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "werkzeugkasten",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "batterie",
+    "gewicht": 8,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "elektronik",
+    "gewicht": 5,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "arbeitsjacke",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "kaffee",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "naegel",
+    "gewicht": 6,
+    "n": [
+     2,
+     6
+    ]
+   },
+   {
+    "id": "gluehlampe",
+    "gewicht": 5,
+    "n": [
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "ort_schulzentrum": {
+  "wuerfe": [
+   2,
+   4
+  ],
+  "eintraege": [
+   {
+    "id": "verband",
+    "gewicht": 10,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "schmerzmittel",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "druckverband",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "zwieback",
+    "gewicht": 8,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "limo",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "stoff",
+    "gewicht": 8,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "wollmuetze",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "regenjacke",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "batterie",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "elektronik",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "dok_schulheft",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "klebeband",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 4,
+    "n": [
+     3,
+     18
+    ]
+   },
+   {
+    "id": "antibiotikum",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "tee",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "kabel",
+    "gewicht": 5,
+    "n": [
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "ort_brueckensiedlung": {
+  "wuerfe": [
+   2,
+   4
+  ],
+  "eintraege": [
+   {
+    "id": "muni_9mm",
+    "gewicht": 10,
+    "n": [
+     3,
+     8
+    ]
+   },
+   {
+    "id": "muni_schrot",
+    "gewicht": 7,
+    "n": [
+     1,
+     4
+    ]
+   },
+   {
+    "id": "muni_22",
+    "gewicht": 5,
+    "n": [
+     4,
+     10
+    ]
+   },
+   {
+    "id": "fischkonserve",
+    "gewicht": 8,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "wasser",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "verband",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 8,
+    "n": [
+     8,
+     40
+    ]
+   },
+   {
+    "id": "lederjacke",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "regenjacke",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "rohrwaffe",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "pistole_9mm",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "kk_gewehr",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "schutzweste_leicht",
+    "gewicht": 1,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "dietrich",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "korn",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "machete",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "gegner_pluenderer_bewaffnet": {
+  "wuerfe": [
+   1,
+   3
+  ],
+  "eintraege": [
+   {
+    "id": "muni_9mm",
+    "gewicht": 10,
+    "n": [
+     3,
+     8
+    ]
+   },
+   {
+    "id": "muni_schrot",
+    "gewicht": 8,
+    "n": [
+     2,
+     5
+    ]
+   },
+   {
+    "id": "muni_22",
+    "gewicht": 4,
+    "n": [
+     4,
+     10
+    ]
+   },
+   {
+    "id": "verband",
+    "gewicht": 8,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "fischkonserve",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "sprudel",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 10,
+    "n": [
+     8,
+     45
+    ]
+   },
+   {
+    "id": "pistole_9mm",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "rohrwaffe",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "doppelflinte",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "kk_gewehr",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "lederjacke",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "schmerzmittel",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "dietrich",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "wanderrucksack",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "gegner_bewohner": {
+  "wuerfe": [
+   0,
+   2
+  ],
+  "eintraege": [
+   {
+    "id": "zwieback",
+    "gewicht": 8,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "schmutzwasser",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "stoff",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "kuechenmesser",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "beil",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "verband",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 5,
+    "n": [
+     3,
+     15
+    ]
+   },
+   {
+    "id": "regenjacke",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "feuerzeug",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "gegner_sumpflaeufer": {
+  "wuerfe": [
+   1,
+   2
+  ],
+  "eintraege": [
+   {
+    "id": "armbanduhr",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "goldkette",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "silberbesteck",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 8,
+    "n": [
+     10,
+     50
+    ]
+   },
+   {
+    "id": "schrott",
+    "gewicht": 6,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "jodtabletten",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "kleinfund_05": {
+  "wuerfe": [
+   1,
+   1
+  ],
+  "eintraege": [
+   {
+    "id": "schrott",
+    "gewicht": 12,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "naegel",
+    "gewicht": 6,
+    "n": [
+     2,
+     5
+    ]
+   },
+   {
+    "id": "kabel",
+    "gewicht": 8,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "muni_9mm",
+    "gewicht": 8,
+    "n": [
+     2,
+     5
+    ]
+   },
+   {
+    "id": "muni_762",
+    "gewicht": 4,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "batterie",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 8,
+    "n": [
+     5,
+     20
+    ]
+   },
+   {
+    "id": "energieriegel",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "ersatzteile",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "klebeband",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "sprudel",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "fund_05": {
+  "wuerfe": [
+   1,
+   2
+  ],
+  "eintraege": [
+   {
+    "id": "schrott",
+    "gewicht": 10,
+    "n": [
+     2,
+     5
+    ]
+   },
+   {
+    "id": "ersatzteile",
+    "gewicht": 9,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "reparaturmaterial",
+    "gewicht": 5,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "elektronik",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "kabel",
+    "gewicht": 7,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "batterie",
+    "gewicht": 7,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "muni_9mm",
+    "gewicht": 9,
+    "n": [
+     3,
+     9
+    ]
+   },
+   {
+    "id": "muni_762",
+    "gewicht": 6,
+    "n": [
+     2,
+     6
+    ]
+   },
+   {
+    "id": "muni_schrot",
+    "gewicht": 6,
+    "n": [
+     2,
+     5
+    ]
+   },
+   {
+    "id": "muni_22",
+    "gewicht": 4,
+    "n": [
+     5,
+     12
+    ]
+   },
+   {
+    "id": "fischkonserve",
+    "gewicht": 7,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "energieriegel",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "wasser",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "verband",
+    "gewicht": 7,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "schmerzmittel",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 8,
+    "n": [
+     10,
+     45
+    ]
+   },
+   {
+    "id": "rohrzange",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bauhelm",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "kupferrolle",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "versteck_05": {
+  "wuerfe": [
+   2,
+   4
+  ],
+  "eintraege": [
+   {
+    "id": "muni_9mm",
+    "gewicht": 10,
+    "n": [
+     8,
+     18
+    ]
+   },
+   {
+    "id": "muni_762",
+    "gewicht": 9,
+    "n": [
+     5,
+     12
+    ]
+   },
+   {
+    "id": "muni_schrot",
+    "gewicht": 8,
+    "n": [
+     3,
+     8
+    ]
+   },
+   {
+    "id": "muni_22",
+    "gewicht": 5,
+    "n": [
+     8,
+     18
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 10,
+    "n": [
+     30,
+     110
+    ]
+   },
+   {
+    "id": "druckverband",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "verbandskasten",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "antibiotikum",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "jodtabletten",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "dienstpistole",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "repetierflinte",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "jagdgewehr",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "karabiner",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "maschinenpistole",
+    "gewicht": 1,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "schutzweste_leicht",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "schutzweste_mittel",
+    "gewicht": 1,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "stahlhelm",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "grosser_rucksack",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "armeerucksack",
+    "gewicht": 1,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "reparaturmaterial",
+    "gewicht": 6,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "elektronik",
+    "gewicht": 5,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "funkgeraet_defekt",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "goldkette",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "geigerzaehler",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "dietrich",
+    "gewicht": 5,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "fischkonserve",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "ort_rangierbahnhof": {
+  "wuerfe": [
+   2,
+   4
+  ],
+  "eintraege": [
+   {
+    "id": "schrott",
+    "gewicht": 12,
+    "n": [
+     2,
+     5
+    ]
+   },
+   {
+    "id": "kabel",
+    "gewicht": 8,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "ersatzteile",
+    "gewicht": 8,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "muni_9mm",
+    "gewicht": 8,
+    "n": [
+     3,
+     8
+    ]
+   },
+   {
+    "id": "muni_762",
+    "gewicht": 5,
+    "n": [
+     2,
+     6
+    ]
+   },
+   {
+    "id": "fischkonserve",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "wasser",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 6,
+    "n": [
+     8,
+     40
+    ]
+   },
+   {
+    "id": "bauhelm",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "arbeitsjacke",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "brecheisen",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "kupferrolle",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "dok_frachtbrief",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "wanderrucksack",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "korn",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "ort_containerlager": {
+  "wuerfe": [
+   2,
+   4
+  ],
+  "eintraege": [
+   {
+    "id": "fischkonserve",
+    "gewicht": 10,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "dosenwurst",
+    "gewicht": 8,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "energieriegel",
+    "gewicht": 8,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "sprudel",
+    "gewicht": 8,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "stoff",
+    "gewicht": 6,
+    "n": [
+     2,
+     5
+    ]
+   },
+   {
+    "id": "parka",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "regenjacke",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "elektronik",
+    "gewicht": 7,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "batterie",
+    "gewicht": 8,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "reparaturmaterial",
+    "gewicht": 5,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "werkzeugkasten",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 5,
+    "n": [
+     10,
+     50
+    ]
+   },
+   {
+    "id": "muni_schrot",
+    "gewicht": 5,
+    "n": [
+     2,
+     6
+    ]
+   },
+   {
+    "id": "funkgeraet_defekt",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "armbanduhr",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "klebeband",
+    "gewicht": 6,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "grosser_rucksack",
+    "gewicht": 1,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "ort_lokschuppen": {
+  "wuerfe": [
+   2,
+   4
+  ],
+  "eintraege": [
+   {
+    "id": "ersatzteile",
+    "gewicht": 14,
+    "n": [
+     2,
+     4
+    ]
+   },
+   {
+    "id": "reparaturmaterial",
+    "gewicht": 8,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "schrott",
+    "gewicht": 12,
+    "n": [
+     2,
+     5
+    ]
+   },
+   {
+    "id": "rohrzange",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "werkzeugkasten",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "brecheisen",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "kabel",
+    "gewicht": 8,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "draht",
+    "gewicht": 6,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "naegel",
+    "gewicht": 6,
+    "n": [
+     2,
+     6
+    ]
+   },
+   {
+    "id": "batterie",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "arbeitsjacke",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bauhelm",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "kaffee",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "machete",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "ort_stellwerk": {
+  "wuerfe": [
+   2,
+   3
+  ],
+  "eintraege": [
+   {
+    "id": "elektronik",
+    "gewicht": 12,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "kabel",
+    "gewicht": 10,
+    "n": [
+     1,
+     4
+    ]
+   },
+   {
+    "id": "batterie",
+    "gewicht": 8,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "funkgeraet_defekt",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "dok_stellwerk12",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "gluehlampe",
+    "gewicht": 6,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "geigerzaehler",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "tee",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "verband",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "muni_762",
+    "gewicht": 5,
+    "n": [
+     2,
+     6
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 4,
+    "n": [
+     5,
+     25
+    ]
+   },
+   {
+    "id": "klebeband",
+    "gewicht": 5,
+    "n": [
+     1,
+     2
+    ]
+   }
+  ]
+ },
+ "ort_logistikzentrum": {
+  "wuerfe": [
+   3,
+   5
+  ],
+  "eintraege": [
+   {
+    "id": "fischkonserve",
+    "gewicht": 12,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "dosenbohnen",
+    "gewicht": 10,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "zwieback",
+    "gewicht": 8,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "schokolade",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "wasser",
+    "gewicht": 10,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "limo",
+    "gewicht": 8,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "kaffee",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "verband",
+    "gewicht": 8,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "schmerzmittel",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "kohletabletten",
+    "gewicht": 5,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "stoff",
+    "gewicht": 6,
+    "n": [
+     2,
+     5
+    ]
+   },
+   {
+    "id": "batterie",
+    "gewicht": 8,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "klebeband",
+    "gewicht": 6,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "regenjacke",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "wanderrucksack",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 4,
+    "n": [
+     8,
+     40
+    ]
+   },
+   {
+    "id": "antibiotikum",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "ort_schrottplatz": {
+  "wuerfe": [
+   2,
+   4
+  ],
+  "eintraege": [
+   {
+    "id": "schrott",
+    "gewicht": 20,
+    "n": [
+     3,
+     6
+    ]
+   },
+   {
+    "id": "ersatzteile",
+    "gewicht": 10,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "kupferrolle",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "draht",
+    "gewicht": 8,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "naegel",
+    "gewicht": 6,
+    "n": [
+     2,
+     6
+    ]
+   },
+   {
+    "id": "kabel",
+    "gewicht": 8,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "reparaturmaterial",
+    "gewicht": 4,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "brecheisen",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "beil",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "batterie",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "rohrwaffe",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bauhelm",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "ort_bahnbetriebswerk": {
+  "wuerfe": [
+   2,
+   4
+  ],
+  "eintraege": [
+   {
+    "id": "reparaturmaterial",
+    "gewicht": 10,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "ersatzteile",
+    "gewicht": 12,
+    "n": [
+     2,
+     4
+    ]
+   },
+   {
+    "id": "elektronik",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "werkzeugkasten",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "rohrzange",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "schrott",
+    "gewicht": 10,
+    "n": [
+     2,
+     5
+    ]
+   },
+   {
+    "id": "stahlhelm",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "arbeitsjacke",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "parka",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "muni_9mm",
+    "gewicht": 6,
+    "n": [
+     3,
+     8
+    ]
+   },
+   {
+    "id": "tee",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "klebeband",
+    "gewicht": 6,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "kabel",
+    "gewicht": 8,
+    "n": [
+     1,
+     3
+    ]
+   },
+   {
+    "id": "schmerzmittel",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "ort_industriekanal": {
+  "wuerfe": [
+   2,
+   3
+  ],
+  "eintraege": [
+   {
+    "id": "muni_9mm",
+    "gewicht": 9,
+    "n": [
+     4,
+     10
+    ]
+   },
+   {
+    "id": "muni_762",
+    "gewicht": 8,
+    "n": [
+     3,
+     8
+    ]
+   },
+   {
+    "id": "muni_schrot",
+    "gewicht": 6,
+    "n": [
+     2,
+     6
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 10,
+    "n": [
+     15,
+     70
+    ]
+   },
+   {
+    "id": "korn",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "goldkette",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "armbanduhr",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "silberbesteck",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "dienstpistole",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "lederjacke",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "dietrich",
+    "gewicht": 5,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "fischkonserve",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "schmutzwasser",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "jodtabletten",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "gegner_bandit": {
+  "wuerfe": [
+   1,
+   2
+  ],
+  "eintraege": [
+   {
+    "id": "muni_9mm",
+    "gewicht": 10,
+    "n": [
+     3,
+     8
+    ]
+   },
+   {
+    "id": "muni_schrot",
+    "gewicht": 7,
+    "n": [
+     2,
+     5
+    ]
+   },
+   {
+    "id": "muni_762",
+    "gewicht": 4,
+    "n": [
+     2,
+     5
+    ]
+   },
+   {
+    "id": "verband",
+    "gewicht": 8,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "energieriegel",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "sprudel",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 10,
+    "n": [
+     10,
+     50
+    ]
+   },
+   {
+    "id": "pistole_9mm",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "rohrwaffe",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "machete",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "lederjacke",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "schmerzmittel",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "dietrich",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "gegner_werkschutz": {
+  "wuerfe": [
+   2,
+   3
+  ],
+  "eintraege": [
+   {
+    "id": "muni_9mm",
+    "gewicht": 10,
+    "n": [
+     6,
+     14
+    ]
+   },
+   {
+    "id": "muni_762",
+    "gewicht": 8,
+    "n": [
+     4,
+     10
+    ]
+   },
+   {
+    "id": "muni_schrot",
+    "gewicht": 6,
+    "n": [
+     3,
+     6
+    ]
+   },
+   {
+    "id": "druckverband",
+    "gewicht": 6,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "schmerzmittel",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 8,
+    "n": [
+     15,
+     60
+    ]
+   },
+   {
+    "id": "dienstpistole",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "repetierflinte",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "schutzweste_leicht",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "stahlhelm",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "schutzweste_mittel",
+    "gewicht": 1,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "fischkonserve",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "tee",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
+ },
+ "gegner_scharfschuetze": {
+  "wuerfe": [
+   1,
+   3
+  ],
+  "eintraege": [
+   {
+    "id": "muni_762",
+    "gewicht": 14,
+    "n": [
+     5,
+     12
+    ]
+   },
+   {
+    "id": "jagdgewehr",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "karabiner",
+    "gewicht": 2,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "kk_gewehr",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "muni_22",
+    "gewicht": 4,
+    "n": [
+     6,
+     12
+    ]
+   },
+   {
+    "id": "druckverband",
+    "gewicht": 5,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "energieriegel",
+    "gewicht": 6,
+    "n": [
+     1,
+     2
+    ]
+   },
+   {
+    "id": "tee",
+    "gewicht": 4,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "bargeld",
+    "gewicht": 6,
+    "n": [
+     10,
+     45
+    ]
+   },
+   {
+    "id": "parka",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   },
+   {
+    "id": "wollmuetze",
+    "gewicht": 3,
+    "n": [
+     1,
+     1
+    ]
+   }
+  ]
  }
 }

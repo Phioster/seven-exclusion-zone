@@ -2,7 +2,7 @@ extends Control
 ## Der Raid: oben Szene und Werte, in der Mitte das Protokoll, unten der grosse Weiter-Knopf.
 
 const AUTO_TAKT := 0.6
-const WETTER_NAMEN := {"klar": "klar", "regen": "Regen", "kaelte": "Kälte"}
+const WETTER_NAMEN := {"klar": "klar", "regen": "Regen", "kaelte": "Kälte", "nebel": "Nebel"}
 
 var main: Node
 var _kopf: Label
@@ -129,7 +129,7 @@ func aktualisiere() -> void:
 		" (Rückweg)" if r().rueckweg else "", c().tag(), c().uhrzeit(), WETTER_NAMEN.get(r().wetter, r().wetter)]
 	var nacht := SchrittRegeln.ist_nacht(c().minuten)
 	_szene.color = Color("0d1118") if nacht else (Color("2a3138") if r().wetter != "klar" else Color("3b4a3a"))
-	_szene_text.text = "Nacht" if nacht else ("Regen" if r().wetter == "regen" else ("Kälte" if r().wetter == "kaelte" else "Tag"))
+	_szene_text.text = "Nacht" if nacht else ("Tag" if r().wetter == "klar" else str(WETTER_NAMEN.get(r().wetter, "Tag")))
 	_werte.zeige(c().werte)
 	var zeilen: Array = r().log.slice(maxi(r().log.size() - 20, 0))
 	_log.text = "\n".join(zeilen)

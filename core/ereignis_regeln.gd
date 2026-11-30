@@ -84,12 +84,23 @@ static func _kampf_mit_beute(r: Raid, c: Charakter, gegner: Array, danach: Array
 		liste.append(s.to_dict())
 	r.kampf["danach"] = liste
 
+## Name der Beutetabelle fuer diese Sektion ("fund", "versteck", "kleinfund"); Kaiserfeld nutzt die Grundtabellen.
+static func tabelle(r: Raid, art: String) -> String:
+	var t: Variant = r.daten().get("tabellen", {})
+	return str(t.get(art, art)) if t is Dictionary else art
+
 static func _gegner_aus(gewichte: Dictionary, r: Raid) -> Array:
 	var id: Variant = r.rng.pick_weighted(gewichte)
 	if id == null:
 		return ["hund"]
 	var liste := [str(id)]
-	if str(id) == "hund":
+	var gruppe: Variant = Daten.gegner(str(id)).get("gruppe")
+	if gruppe is Array:
+		# Diese Gegnerart tritt von sich aus zu mehreren auf.
+		var n := mini(r.rng.randi_range(int(gruppe[0]), int(gruppe[1])), Kampf.MAX_GEGNER)
+		for i in n - 1:
+			liste.append(str(id))
+	elif str(id) == "hund":
 		if r.rng.chance(RUDEL_CHANCE):
 			liste.append("hund")
 	elif r.tiefe >= ZWEI_GEGNER_AB and r.rng.chance(ZWEI_GEGNER_CHANCE):
@@ -104,11 +115,11 @@ static func beginne(typ: String, r: Raid, c: Charakter, friedlich := false) -> v
 		"fund":
 			r.xp_plus(1, c)
 			r.schreibe("Du findest etwas.")
-			var fund := Beute.wuerfle("fund", r.rng, SchrittRegeln.qualitaet(r, c))
+			var fund := Beute.wuerfle(tabelle(r, "fund"), r.rng, SchrittRegeln.qualitaet(r, c))
 			Beute.reste(fund, c, r.rng)
 			_beute_oder_schluss(r, "Fund", "Zwischen Gerümpel liegt etwas Brauchbares.", fund)
 		"versteck":
-			var z := str(r.rng.pick_weighted({"offen": 60, "verschlossen": 30, "falle": 10}))
+			var z := str(r.rng.pick_weighted(r.daten().get("versteck", {"offen": 60, "verschlossen": 30, "falle": 10})))
 			if z == "falle":
 				z = "falle_bemerkt" if r.rng.chance((FALLE_BEMERKEN + Boni.summe(c, "falle_bemerken")) / 100.0) else "falle_unbemerkt"
 			versteck(r, c, z)
@@ -120,7 +131,11 @@ static func beginne(typ: String, r: Raid, c: Charakter, friedlich := false) -> v
 			if blick > 0.0 and _nur_tiere(gruppe) and r.rng.chance(blick):
 				spuren(r, gruppe)
 			else:
-				Kampf.beginne(r, c, gruppe)
+				# Manche Gegner lauern: der Kampf beginnt dann als Ueberfall (Perk "Wachsam" hilft).
+				var lauer := 0.0
+				for id in gruppe:
+					lauer = maxf(lauer, float(Daten.gegner(str(id)).get("hinterhalt", 0.0)))
+				Kampf.beginne(r, c, gruppe, lauer > 0.0 and r.rng.chance(lauer))
 		"ueberfall":
 			Kampf.beginne(r, c, [str(r.rng.pick_weighted(r.daten().get("gegner", {})))], true)
 		"ueberlebender":
@@ -149,7 +164,7 @@ static func beginne(typ: String, r: Raid, c: Charakter, friedlich := false) -> v
 # ---------- Versteck ----------
 
 static func _versteck_beute(r: Raid, c: Charakter) -> Array[ItemStack]:
-	var b := Beute.wuerfle("versteck", r.rng, SchrittRegeln.qualitaet(r, c))
+	var b := Beute.wuerfle(tabelle(r, "versteck"), r.rng, SchrittRegeln.qualitaet(r, c))
 	Beute.reste(b, c, r.rng)
 	return b
 
@@ -387,13 +402,21 @@ static func besonders_daten(id: String) -> Dictionary:
 			return e
 	return {}
 
+## Hat der Charakter den Gegenstand dabei? Angelegtes (z. B. das Brecheisen in der Hand) zaehlt mit.
+static func _hat(c: Charakter, id: String, n: int) -> bool:
+	var anzahl := c.inventar.count_of(id)
+	for s in c.inventar.ausruestung():
+		if s.id == id:
+			anzahl += 1
+	return anzahl >= n
+
 static func _besonders_optionen(r: Raid, c: Charakter, e: Dictionary) -> Array:
 	var optionen := []
 	for o in e.get("optionen", []):
 		var aktiv := true
 		var braucht: Variant = o.get("braucht")
 		if braucht is Array:
-			aktiv = c.inventar.count_of(str(braucht[0])) >= int(braucht[1])
+			aktiv = _hat(c, str(braucht[0]), int(braucht[1]))
 		var risiko := str(o.get("risiko", ""))
 		var zeit := int(o.get("zeit", 0))
 		if zeit > 0:

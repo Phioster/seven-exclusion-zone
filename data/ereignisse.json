@@ -408,6 +408,865 @@
      ]
     }
    ]
+  },
+  {
+   "id": "fahrzeug_im_wasser",
+   "sektion": 6,
+   "titel": "Ein Fahrzeug im Wasser",
+   "text": "Ein Lieferwagen steckt bis zu den Türgriffen in einer überfluteten Senke. Die Hecktür steht einen Spalt offen.",
+   "optionen": [
+    {
+     "id": "hineinwaten",
+     "text": "Hineinwaten und nachsehen",
+     "risiko": "Kaltes Wasser, und du siehst nicht, was darin ist",
+     "braucht": null,
+     "zeit": 1,
+     "ergebnisse": [
+      {
+       "gewicht": 55,
+       "text": "Du watest bis zur Hüfte ins kalte Wasser. Im Laderaum stehen noch Kisten.",
+       "wirkung": {
+        "beute_tabelle": "fund_06",
+        "xp": 3
+       }
+      },
+      {
+       "gewicht": 25,
+       "text": "Der Laderaum ist leer bis auf Schlamm. Du bist nass bis auf die Haut.",
+       "wirkung": {
+        "xp": 1
+       }
+      },
+      {
+       "gewicht": 20,
+       "text": "Als du die Tür aufziehst, bewegt sich etwas im Wasser neben dir.",
+       "wirkung": {
+        "kampf": [
+         "sumpflaeufer"
+        ],
+        "danach_tabelle": "fund_06"
+       }
+      }
+     ]
+    },
+    {
+     "id": "weiter",
+     "text": "Weitergehen",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Du lässt den Wagen im Wasser stehen.",
+       "wirkung": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kellerfenster",
+   "sektion": 6,
+   "titel": "Klopfen aus dem Keller",
+   "text": "Aus einem vergitterten Kellerfenster klopft jemand gegen das Glas. Das Wasser im Lichtschacht steht schon hoch.",
+   "optionen": [
+    {
+     "id": "aufbrechen",
+     "text": "Das Gitter aufhebeln",
+     "risiko": "",
+     "braucht": [
+      "brecheisen",
+      1
+     ],
+     "zeit": 1,
+     "ergebnisse": [
+      {
+       "gewicht": 70,
+       "text": "Das Gitter gibt nach. Ein Junge kriecht heraus, zitternd. „Meine Oma hat gesagt, wer mich rausholt, kriegt das hier.“",
+       "wirkung": {
+        "items": [
+         [
+          "goldkette",
+          1
+         ]
+        ],
+        "karma": 4,
+        "xp": 8
+       }
+      },
+      {
+       "gewicht": 30,
+       "text": "Du hebelst das Gitter auf. Ein alter Mann klettert heraus und drückt dir wortlos seinen Beutel in die Hand.",
+       "wirkung": {
+        "beute_tabelle": "fund_06",
+        "karma": 4,
+        "xp": 8
+       }
+      }
+     ]
+    },
+    {
+     "id": "rufen",
+     "text": "Hineinrufen",
+     "risiko": "Du weißt nicht, wer dort unten ist",
+     "braucht": null,
+     "zeit": 1,
+     "ergebnisse": [
+      {
+       "gewicht": 60,
+       "text": "„Die Kellertür klemmt!“ Du findest sie und trittst sie ein. Die Frau bedankt sich hastig und läuft davon.",
+       "wirkung": {
+        "karma": 2,
+        "xp": 4
+       }
+      },
+      {
+       "gewicht": 40,
+       "text": "Das Klopfen hört auf. Zwei Männer kommen um die Hausecke. Es war eine Falle.",
+       "wirkung": {
+        "kampf": [
+         "pluenderer_bewaffnet",
+         "pluenderer"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "weiter",
+     "text": "Weitergehen",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Du gehst weiter. Das Klopfen wird leiser.",
+       "wirkung": {
+        "karma": -2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pluenderer_im_haus",
+   "sektion": 6,
+   "titel": "Plünderer im Haus",
+   "text": "Aus einem Reihenhaus dringt Poltern. Zwei Gestalten tragen Kisten zur Haustür. Sie haben dich noch nicht gesehen.",
+   "optionen": [
+    {
+     "id": "ueberraschen",
+     "text": "Angreifen, solange sie tragen",
+     "risiko": "Kampf gegen zwei",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Du gehst auf sie los. Die Kisten krachen zu Boden.",
+       "wirkung": {
+        "kampf": [
+         "pluenderer_bewaffnet",
+         "pluenderer"
+        ],
+        "danach_tabelle": "versteck_06",
+        "karma": -1
+       }
+      }
+     ]
+    },
+    {
+     "id": "warten",
+     "text": "Warten, bis sie weg sind",
+     "risiko": "Sie könnten zurückkommen",
+     "braucht": null,
+     "zeit": 2,
+     "ergebnisse": [
+      {
+       "gewicht": 65,
+       "text": "Sie schleppen ab, was sie tragen können. Was sie übersehen haben, gehört dir.",
+       "wirkung": {
+        "beute_tabelle": "fund_06",
+        "xp": 2
+       }
+      },
+      {
+       "gewicht": 35,
+       "text": "Einer kommt noch einmal zurück und läuft dir direkt in die Arme.",
+       "wirkung": {
+        "kampf": [
+         "pluenderer_bewaffnet"
+        ],
+        "danach_tabelle": "fund_06"
+       }
+      }
+     ]
+    },
+    {
+     "id": "weiter",
+     "text": "Einen Bogen machen",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Du gehst auf der anderen Straßenseite vorbei.",
+       "wirkung": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "stromkasten",
+   "sektion": 6,
+   "titel": "Ein Stromkasten sprüht Funken",
+   "text": "Ein aufgebrochener Verteilerkasten hängt schief an einer Hauswand. Darin knistert es, Funken fallen ins Wasser. Irgendwo liegt hier noch Strom an.",
+   "optionen": [
+    {
+     "id": "ausschlachten",
+     "text": "Den Kasten ausschlachten",
+     "risiko": "40 % Stromschlag (18 Schaden)",
+     "braucht": null,
+     "zeit": 1,
+     "ergebnisse": [
+      {
+       "gewicht": 60,
+       "text": "Du arbeitest mit trockenen Händen und viel Geduld. Es lohnt sich.",
+       "wirkung": {
+        "items": [
+         [
+          "elektronik",
+          2
+         ],
+         [
+          "kabel",
+          3
+         ]
+        ],
+        "xp": 4
+       }
+      },
+      {
+       "gewicht": 40,
+       "text": "Ein Schlag fährt dir durch den Arm bis in die Zähne. Du lässt alles fallen.",
+       "wirkung": {
+        "schaden": 18,
+        "items": [
+         [
+          "kabel",
+          1
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "weiter",
+     "text": "Abstand halten",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Du gehst in weitem Bogen um die Pfütze herum.",
+       "wirkung": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tauschhandel",
+   "sektion": 6,
+   "titel": "Ein ungewöhnlicher Tausch",
+   "text": "Ein Mann sitzt auf einem Balkon im ersten Stock und lässt einen Korb an einer Schnur herunter. „Batterien“, ruft er. „Ich brauche Batterien. Leg zwei rein, dann lass ich dir was runter.“",
+   "optionen": [
+    {
+     "id": "tauschen",
+     "text": "Zwei Batterien in den Korb legen",
+     "risiko": "",
+     "braucht": [
+      "batterie",
+      2
+     ],
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 50,
+       "text": "Der Korb fährt hoch und kommt schwerer zurück.",
+       "wirkung": {
+        "nimm": true,
+        "items": [
+         [
+          "antibiotikum",
+          1
+         ],
+         [
+          "fischkonserve",
+          2
+         ]
+        ],
+        "karma": 1,
+        "xp": 3
+       }
+      },
+      {
+       "gewicht": 35,
+       "text": "„Mehr hab ich nicht, aber das ist gut.“ Im Korb liegt eine Schachtel Patronen.",
+       "wirkung": {
+        "nimm": true,
+        "items": [
+         [
+          "muni_9mm",
+          14
+         ]
+        ],
+        "karma": 1,
+        "xp": 3
+       }
+      },
+      {
+       "gewicht": 15,
+       "text": "Er zieht den Korb hoch und schließt die Balkontür. Mehr passiert nicht.",
+       "wirkung": {
+        "nimm": true,
+        "karma": 0
+       }
+      }
+     ]
+    },
+    {
+     "id": "weiter",
+     "text": "Ablehnen",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "„Dann eben nicht“, ruft er dir nach.",
+       "wirkung": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "keller_versteck",
+   "sektion": 6,
+   "titel": "Ein Versteck im Keller",
+   "text": "Durch ein Kellerfenster siehst du eine Metallkiste auf einem Regal, knapp über dem Wasser. Der Keller steht brusthoch voll.",
+   "optionen": [
+    {
+     "id": "tauchen",
+     "text": "Hinein und die Kiste holen",
+     "risiko": "Eiskaltes Wasser",
+     "braucht": null,
+     "zeit": 2,
+     "ergebnisse": [
+      {
+       "gewicht": 60,
+       "text": "Du watest hinein, die Kälte nimmt dir den Atem. Die Kiste ist schwer.",
+       "wirkung": {
+        "beute_tabelle": "versteck_06",
+        "xp": 5
+       }
+      },
+      {
+       "gewicht": 40,
+       "text": "Die Kiste ist abgeschlossen und zu schwer zum Tragen. Du brichst sie halb im Wasser auf und rettest, was geht.",
+       "wirkung": {
+        "beute_tabelle": "fund_06",
+        "xp": 3
+       }
+      }
+     ]
+    },
+    {
+     "id": "weiter",
+     "text": "Lassen",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Du lässt die Kiste, wo sie ist.",
+       "wirkung": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "container_pluenderer",
+   "sektion": 5,
+   "titel": "Plünderer am Container",
+   "text": "Drei Leute stehen vor einem aufgeschweißten Container und streiten sich um den Inhalt. Sie sind laut und unvorsichtig.",
+   "optionen": [
+    {
+     "id": "angreifen",
+     "text": "Angreifen, solange sie streiten",
+     "risiko": "Kampf gegen zwei",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Du nutzt den Moment. Sie fahren herum.",
+       "wirkung": {
+        "kampf": [
+         "bandit",
+         "bandit"
+        ],
+        "danach_tabelle": "versteck_05",
+        "karma": -1
+       }
+      }
+     ]
+    },
+    {
+     "id": "warten",
+     "text": "Warten, bis sie abziehen",
+     "risiko": "Jemand könnte zurückbleiben",
+     "braucht": null,
+     "zeit": 2,
+     "ergebnisse": [
+      {
+       "gewicht": 60,
+       "text": "Sie laden sich die Arme voll und verschwinden. Der Container ist noch halb voll.",
+       "wirkung": {
+        "beute_tabelle": "fund_05",
+        "xp": 3
+       }
+      },
+      {
+       "gewicht": 40,
+       "text": "Einer bleibt als Wache zurück und entdeckt dich.",
+       "wirkung": {
+        "kampf": [
+         "bandit"
+        ],
+        "danach_tabelle": "fund_05"
+       }
+      }
+     ]
+    },
+    {
+     "id": "weiter",
+     "text": "Einen Umweg nehmen",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Du gehst hinter der nächsten Containerreihe vorbei.",
+       "wirkung": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lok_blockiert",
+   "sektion": 5,
+   "titel": "Eine Lok blockiert den Weg",
+   "text": "Eine entgleiste Lokomotive liegt quer über den Gleisen. Links ein Zaun mit Stacheldraht, rechts der Kanal.",
+   "optionen": [
+    {
+     "id": "drueber",
+     "text": "Über die Lok klettern",
+     "risiko": "35 % Sturz (12 Schaden)",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 65,
+       "text": "Du ziehst dich an den Griffstangen hoch und rutschst auf der anderen Seite hinunter.",
+       "wirkung": {
+        "xp": 2
+       }
+      },
+      {
+       "gewicht": 35,
+       "text": "Ein rostiges Trittblech bricht. Du fällst hart.",
+       "wirkung": {
+        "schaden": 12
+       }
+      }
+     ]
+    },
+    {
+     "id": "fuehrerstand",
+     "text": "Den Führerstand durchsuchen",
+     "risiko": "Hier könnte jemand sein",
+     "braucht": null,
+     "zeit": 1,
+     "ergebnisse": [
+      {
+       "gewicht": 60,
+       "text": "Im Spind des Lokführers liegt noch sein Zeug.",
+       "wirkung": {
+        "beute_tabelle": "fund_05",
+        "xp": 3
+       }
+      },
+      {
+       "gewicht": 40,
+       "text": "Hier wohnt jemand. Und er ist zu Hause.",
+       "wirkung": {
+        "kampf": [
+         "pluenderer_bewaffnet"
+        ],
+        "danach_tabelle": "fund_05"
+       }
+      }
+     ]
+    },
+    {
+     "id": "umweg",
+     "text": "Außen herum (30 Minuten)",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 3,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Du folgst dem Zaun, bis du eine Lücke findest.",
+       "wirkung": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "schusswechsel",
+   "sektion": 5,
+   "titel": "Schüsse aus einer Lagerhalle",
+   "text": "Aus einer Halle knallen Schüsse, erst einzelne, dann eine ganze Salve. Danach ist es still.",
+   "optionen": [
+    {
+     "id": "nachsehen",
+     "text": "Nachsehen, wenn es ruhig ist",
+     "risiko": "Die Überlebenden sind bewaffnet",
+     "braucht": null,
+     "zeit": 1,
+     "ergebnisse": [
+      {
+       "gewicht": 45,
+       "text": "Drinnen liegen zwei Tote zwischen den Regalen. Wer gewonnen hat, ist schon weg.",
+       "wirkung": {
+        "beute_tabelle": "versteck_05",
+        "xp": 4
+       }
+      },
+      {
+       "gewicht": 35,
+       "text": "Einer lebt noch, und er hält dich für den nächsten Gegner.",
+       "wirkung": {
+        "kampf": [
+         "werkschutz"
+        ],
+        "danach_tabelle": "fund_05"
+       }
+      },
+      {
+       "gewicht": 20,
+       "text": "Die Sieger plündern gerade. Sie bemerken dich sofort.",
+       "wirkung": {
+        "kampf": [
+         "bandit",
+         "bandit",
+         "bandit"
+        ],
+        "danach_tabelle": "versteck_05"
+       }
+      }
+     ]
+    },
+    {
+     "id": "weiter",
+     "text": "Weit weg bleiben",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Du machst kehrt und nimmst den Weg hinter den Hallen.",
+       "wirkung": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "offener_waggon",
+   "sektion": 5,
+   "titel": "Ein Güterwaggon steht offen",
+   "text": "Die Schiebetür eines gedeckten Güterwagens steht einen halben Meter offen. Am Boden davor liegen zerdrückte Kartons.",
+   "optionen": [
+    {
+     "id": "hinein",
+     "text": "Hineinklettern",
+     "risiko": "Drinnen ist es stockdunkel",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 55,
+       "text": "Die Ladung ist durchwühlt, aber nicht leer.",
+       "wirkung": {
+        "beute_tabelle": "fund_05",
+        "xp": 3
+       }
+      },
+      {
+       "gewicht": 25,
+       "text": "Ganz hinten steht eine Kiste, die noch niemand aufbekommen hat.",
+       "wirkung": {
+        "beute_tabelle": "versteck_05",
+        "xp": 5
+       }
+      },
+      {
+       "gewicht": 20,
+       "text": "Im Waggon ist es dunkel. Etwas atmet.",
+       "wirkung": {
+        "kampf": [
+         "infizierter"
+        ],
+        "danach_tabelle": "fund_05"
+       }
+      }
+     ]
+    },
+    {
+     "id": "weiter",
+     "text": "Weitergehen",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Du gehst am Waggon vorbei.",
+       "wirkung": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mechaniker_generator",
+   "sektion": 5,
+   "titel": "Ein Mechaniker am Generator",
+   "text": "Ein Mann in einem ölverschmierten Blaumann kniet vor einem Notstromaggregat. „Wenn du Ersatzteile hast – drei Stück, dann läuft die Kiste. Soll dein Schaden nicht sein.“",
+   "optionen": [
+    {
+     "id": "geben",
+     "text": "Drei Ersatzteile geben",
+     "risiko": "",
+     "braucht": [
+      "ersatzteile",
+      3
+     ],
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 60,
+       "text": "Der Generator springt hustend an. Der Mechaniker grinst und greift in seine Werkzeugkiste.",
+       "wirkung": {
+        "nimm": true,
+        "items": [
+         [
+          "reparaturmaterial",
+          3
+         ],
+         [
+          "bargeld",
+          40
+         ]
+        ],
+        "karma": 2,
+        "xp": 6
+       }
+      },
+      {
+       "gewicht": 40,
+       "text": "Das Aggregat läuft. „Ich hab was Besseres als Geld“, sagt er und holt etwas unter der Plane hervor.",
+       "wirkung": {
+        "nimm": true,
+        "items": [
+         [
+          "stahlhelm",
+          1
+         ],
+         [
+          "muni_762",
+          8
+         ]
+        ],
+        "karma": 2,
+        "xp": 6
+       }
+      }
+     ]
+    },
+    {
+     "id": "weiter",
+     "text": "Ablehnen",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "„Schade“, sagt er und schraubt weiter.",
+       "wirkung": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "munitionshaendler",
+   "sektion": 5,
+   "titel": "Ein Händler mit seltener Munition",
+   "text": "Am Kanal sitzt ein Mann auf einer Munitionskiste. „Siebenzweiundsechzig, trocken gelagert. Sechzig Mark die Schachtel. Feilschen kannst du woanders.“",
+   "optionen": [
+    {
+     "id": "kaufen",
+     "text": "Eine Schachtel kaufen (60 Bargeld)",
+     "risiko": "",
+     "braucht": [
+      "bargeld",
+      60
+     ],
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Er zählt das Geld zweimal und schiebt dir die Schachtel hin.",
+       "wirkung": {
+        "nimm": true,
+        "items": [
+         [
+          "muni_762",
+          20
+         ]
+        ],
+        "xp": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "schrot",
+     "text": "Schrotpatronen kaufen (45 Bargeld)",
+     "risiko": "",
+     "braucht": [
+      "bargeld",
+      45
+     ],
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "„Auch gut.“ Die Patronen sind schwer und riechen nach Öl.",
+       "wirkung": {
+        "nimm": true,
+        "items": [
+         [
+          "muni_schrot",
+          12
+         ]
+        ],
+        "xp": 1
+       }
+      }
+     ]
+    },
+    {
+     "id": "weiter",
+     "text": "Weitergehen",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Er nickt nur und sieht wieder aufs Wasser.",
+       "wirkung": {}
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "militaerfahrzeug",
+   "sektion": 5,
+   "titel": "Ein verlassenes Fahrzeug",
+   "text": "Ein olivgrüner Geländewagen steht mit platten Reifen hinter einer Lagerhalle. Auf der Tür ist eine Nummer übermalt worden.",
+   "optionen": [
+    {
+     "id": "durchsuchen",
+     "text": "Den Wagen durchsuchen",
+     "risiko": "Der Wagen steht auffällig frei",
+     "braucht": null,
+     "zeit": 1,
+     "ergebnisse": [
+      {
+       "gewicht": 45,
+       "text": "Unter dem Beifahrersitz liegt eine Tasche, die jemand vergessen hat.",
+       "wirkung": {
+        "beute_tabelle": "versteck_05",
+        "xp": 5
+       }
+      },
+      {
+       "gewicht": 35,
+       "text": "Fast alles ist weg. Im Handschuhfach findest du noch etwas.",
+       "wirkung": {
+        "beute_tabelle": "fund_05",
+        "xp": 2
+       }
+      },
+      {
+       "gewicht": 20,
+       "text": "Der Schuss kommt vom Dach der Halle. Der Wagen war ein Köder.",
+       "wirkung": {
+        "kampf": [
+         "scharfschuetze"
+        ],
+        "danach_tabelle": "fund_05"
+       }
+      }
+     ]
+    },
+    {
+     "id": "weiter",
+     "text": "Nicht anfassen",
+     "risiko": "",
+     "braucht": null,
+     "zeit": 0,
+     "ergebnisse": [
+      {
+       "gewicht": 1,
+       "text": "Du gehst weiter, ohne den Wagen zu berühren.",
+       "wirkung": {}
+      }
+     ]
+    }
+   ]
   }
  ],
  "ueberlebender": {

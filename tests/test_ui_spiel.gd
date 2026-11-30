@@ -56,6 +56,9 @@ func test_departure_starts_raid_and_saves() -> void:
 	for nr in [6, 5, 4, 3, 2, 1]:
 		assert_true(_k(m, "sektion_%d" % nr).disabled, str(nr))
 		assert_true(_k(m, "sektion_%d" % nr).text.contains("gesperrt"))
+	assert_true(_k(m, "sektion_6").text.contains("Ab Level 3"))
+	assert_true(_k(m, "sektion_5").text.contains("Ab Level 6"))
+	assert_true(_k(m, "sektion_4").text.contains("Noch nicht erreichbar"))
 	_k(m, "sektion_7").pressed.emit()
 	await frames(2)
 	assert_eq(m.aktuell_name, "raid")

@@ -7,7 +7,6 @@ const SCHLAF_DURST := 0.5
 const SCHLAF_UNTERGRENZE := 10.0
 const MORGEN := 6 * 60
 const ABEND := 20 * 60
-const FREIE_SEKTIONEN := [7]
 
 static func ins_lager(c: Charakter, inv_index: int) -> bool:
 	if inv_index < 0 or inv_index >= c.inventar.stapel.size():
@@ -95,10 +94,19 @@ static func schlafen(c: Charakter, bis: String) -> void:
 	w.leben = w.max_leben()
 	w.aktualisiere(true)
 
+## Leer = die Sektion ist fuer diesen Charakter offen, sonst die Bedingung.
+static func sektion_grund(c: Charakter, sektion: int) -> String:
+	var d := Daten.sektion(sektion)
+	if d.is_empty():
+		return "Noch nicht erreichbar"
+	var ab := int(d.get("ab_level", 1))
+	return "" if c.level() >= ab else "Ab Level %d" % ab
+
 ## Leer = Aufbruch erlaubt, sonst der Grund.
 static func aufbruch_grund(c: Charakter, sektion: int) -> String:
-	if not FREIE_SEKTIONEN.has(sektion):
-		return "Diese Sektion ist noch gesperrt."
+	var gesperrt := sektion_grund(c, sektion)
+	if gesperrt != "":
+		return gesperrt
 	if not c.inventar.kann_gehen():
 		return "Zu schwer beladen. Lege etwas ins Lager."
 	if c.werte.hat("erschoepft"):

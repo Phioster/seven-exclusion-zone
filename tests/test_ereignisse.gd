@@ -362,7 +362,7 @@ func test_radiation_field_halved_for_forscher() -> void:
 # --- Besondere Ereignisse ---
 
 func test_six_special_events_exist_and_resolve() -> void:
-	var liste: Array = db().tabelle("ereignisse").besonders
+	var liste: Array = (db().tabelle("ereignisse").besonders as Array).filter(func(x: Dictionary) -> bool: return int(x.sektion) == 7)
 	assert_eq(liste.size(), 6)
 	for e in liste:
 		for o in e.optionen:

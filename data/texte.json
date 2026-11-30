@@ -99,5 +99,94 @@
  ],
  "rast_abbruch": [
   "Du schreckst hoch."
+ ],
+ "wetter_nebel": [
+  "Nebel zieht auf. Du siehst kaum noch die nächste Hausecke."
+ ],
+ "nichts_nebel": [
+  "Der Nebel schluckt jedes Geräusch. Du gehst langsamer.",
+  "Aus dem Nebel taucht ein Laternenmast auf und verschwindet wieder.",
+  "Du hörst Schritte im Nebel. Es sind deine eigenen."
+ ],
+ "start_6": [
+  "Du lässt Kaiserfeld hinter dir. Vor dir liegt Kaltwasser, und der Weg wird nass."
+ ],
+ "nichts_tag_6": [
+  "Die Straße steht eine Handbreit unter Wasser. Deine Schritte platschen.",
+  "Ein Kinderwagen ist in einem Vorgarten umgekippt. Schilf wächst durch das Gestell.",
+  "An einer Hauswand hat jemand mit Farbe einen Pegel markiert. Das Wasser steht darüber.",
+  "Ein Auto steht mit offenen Türen im Wasser. Auf dem Rücksitz liegt ein Koffer.",
+  "Im dritten Stock eines Wohnblocks hängt Wäsche auf dem Balkon. Jemand wohnt dort noch.",
+  "Ein Entwässerungsgraben ist über die Ufer getreten. Du balancierst über ein Brett.",
+  "Am Zaun hängt ein Zettel in einer Klarsichthülle: „Sind bei Familie Kröger im 4. Stock.“",
+  "Es riecht nach Moder und nassem Putz.",
+  "Eine kleine Brücke führt über einen Kanal. Das Geländer ist auf einer Seite abgerissen.",
+  "Ein Gartenzwerg steht bis zum Hals im Wasser und lächelt.",
+  "An einer Garage steht mit Farbe: „HIER GIBT ES NICHTS MEHR“.",
+  "Frösche. Überall quaken Frösche."
+ ],
+ "nichts_nacht_6": [
+  "Im Dunkeln siehst du nicht, wie tief das Wasser vor dir ist.",
+  "Irgendwo plätschert es gleichmäßig. Es klingt wie Schritte.",
+  "In einem Fenster im vierten Stock flackert eine Kerze.",
+  "Der Mond spiegelt sich in der überfluteten Straße."
+ ],
+ "nichts_regen_6": [
+  "Der Regen fällt auf das stehende Wasser. Es steigt weiter.",
+  "Wasser läuft dir in die Schuhe. Trocken wird hier nichts mehr.",
+  "Die Gullys gurgeln. Sie schaffen es schon lange nicht mehr."
+ ],
+ "nichts_nebel_6": [
+  "Nebel hängt über den tiefer gelegenen Straßen wie Watte.",
+  "Aus dem Nebel ragt ein Hausdach. Der Rest ist nicht zu sehen.",
+  "Du gehst am Bordstein entlang, um die Richtung nicht zu verlieren."
+ ],
+ "rueckweg_6": [
+  "Du watest den Weg zurück, den du gekommen bist.",
+  "Die Pegelmarke an der Hauswand kennst du schon. Kaiserfeld ist nicht mehr weit.",
+  "Der Boden unter deinen Füßen wird trockener."
+ ],
+ "kleinfund_6": [
+  "Auf einer Fensterbank über dem Wasser liegt {item}.",
+  "In einem treibenden Eimer findest du {item}.",
+  "Auf dem Dach eines abgesoffenen Autos liegt {item}."
+ ],
+ "start_5": [
+  "Du nimmst den Weg durch Kaltwasser bis an die Gleise. Vor dir liegt Stellwerk."
+ ],
+ "nichts_tag_5": [
+  "Schotter knirscht unter deinen Schuhen. Die Gleise sind rostbraun.",
+  "Ein Signal zeigt Halt. Es zeigt seit zwölf Jahren Halt.",
+  "Zwischen zwei Waggons hat jemand eine Wäscheleine gespannt.",
+  "An einer Hallenwand steht in mannshohen Buchstaben: „ZOLL AB HIER – BANDE WEST“.",
+  "Ein Kran steht mit ausgestrecktem Arm über dem Gleisfeld, als wolle er etwas greifen.",
+  "Du gehst an einer Reihe Kesselwagen vorbei. Auf jedem klebt ein Gefahrzeichen.",
+  "Auf einem Prellbock sitzt eine Krähe und sieht dir nach.",
+  "Ein Verwaltungsgebäude mit eingeschlagenen Scheiben. Die Akten liegen bis auf den Hof.",
+  "Zwischen den Schwellen blühen Disteln.",
+  "Von fern hörst du Hammerschläge auf Metall. Jemand arbeitet.",
+  "Ein Fahrrad mit Anhänger steht an einer Rampe. Der Anhänger ist leer.",
+  "Über dem Schrottplatz steht eine dünne Rauchfahne."
+ ],
+ "nichts_nacht_5": [
+  "Im Dunkeln stolperst du über eine Weichenzunge.",
+  "Irgendwo im Gleisfeld brennt ein Feuer in einer Tonne.",
+  "Ein Lichtkegel wandert über die Containerwände. Du duckst dich.",
+  "Der Wind pfeift durch einen offenen Güterwagen."
+ ],
+ "nichts_regen_5": [
+  "Der Regen trommelt auf Blechdächer und Container.",
+  "Zwischen den Gleisen steht das Wasser in öligen Pfützen.",
+  "Du stellst dich unter ein Vordach. Die Regenrinne ist durchgerostet."
+ ],
+ "rueckweg_5": [
+  "Du folgst den Gleisen zurück nach Westen.",
+  "Die Kräne werden kleiner hinter dir.",
+  "Du erkennst das Signal wieder. Von hier ist es nicht mehr weit bis zum Wasser."
+ ],
+ "kleinfund_5": [
+  "Zwischen den Schwellen liegt {item}.",
+  "Auf der Ladekante eines Waggons liegt {item}.",
+  "In einem aufgebrochenen Spind findest du {item}."
  ]
 }

@@ -758,5 +758,273 @@
   "wert": 0,
   "selten": 0,
   "text": "Haltepunkt Kaiserfeld – Abfahrten Richtung Innenstadt\n\nAlle Zeiten sind mit Kugelschreiber durchgestrichen. Darunter steht: „Letzter Zug kam nicht mehr. Wir gehen zu Fuß nach Westen.“"
+ },
+ {
+  "id": "ersatzteile",
+  "name": "Ersatzteile",
+  "kat": "material",
+  "gewicht": 0.4,
+  "stapel": 10,
+  "wert": 14,
+  "selten": 0
+ },
+ {
+  "id": "elektronik",
+  "name": "Elektronikteile",
+  "kat": "material",
+  "gewicht": 0.2,
+  "stapel": 10,
+  "wert": 18,
+  "selten": 1
+ },
+ {
+  "id": "kabel",
+  "name": "Kabel",
+  "kat": "material",
+  "gewicht": 0.2,
+  "stapel": 10,
+  "wert": 6,
+  "selten": 0
+ },
+ {
+  "id": "reparaturmaterial",
+  "name": "Reparaturmaterial",
+  "kat": "material",
+  "gewicht": 0.5,
+  "stapel": 10,
+  "wert": 22,
+  "selten": 1
+ },
+ {
+  "id": "fischkonserve",
+  "name": "Fischkonserve",
+  "kat": "essen",
+  "gewicht": 0.3,
+  "stapel": 3,
+  "wert": 14,
+  "wirkung": {
+   "hunger": 28
+  },
+  "selten": 0
+ },
+ {
+  "id": "energieriegel",
+  "name": "Energieriegel",
+  "kat": "essen",
+  "gewicht": 0.1,
+  "stapel": 4,
+  "wert": 12,
+  "wirkung": {
+   "hunger": 12,
+   "energie": 10
+  },
+  "selten": 0
+ },
+ {
+  "id": "tee",
+  "name": "Thermoskanne Tee",
+  "kat": "trinken",
+  "gewicht": 0.5,
+  "stapel": 2,
+  "wert": 12,
+  "wirkung": {
+   "durst": 25,
+   "waerme": 15
+  },
+  "selten": 0
+ },
+ {
+  "id": "regenjacke",
+  "name": "Regenjacke",
+  "kat": "ruestung",
+  "gewicht": 0.8,
+  "wert": 55,
+  "platz": "weste",
+  "schutz": 6,
+  "waerme": 22,
+  "stapel": 1,
+  "selten": 0
+ },
+ {
+  "id": "parka",
+  "name": "Gefütterter Parka",
+  "kat": "ruestung",
+  "gewicht": 1.8,
+  "wert": 95,
+  "selten": 1,
+  "platz": "weste",
+  "schutz": 9,
+  "waerme": 30,
+  "stapel": 1
+ },
+ {
+  "id": "schutzweste_mittel",
+  "name": "Schutzweste",
+  "kat": "ruestung",
+  "gewicht": 4.2,
+  "wert": 420,
+  "selten": 2,
+  "platz": "weste",
+  "schutz": 35,
+  "waerme": 6,
+  "stapel": 1
+ },
+ {
+  "id": "stahlhelm",
+  "name": "Stahlhelm",
+  "kat": "ruestung",
+  "gewicht": 1.2,
+  "wert": 90,
+  "selten": 1,
+  "platz": "helm",
+  "schutz": 14,
+  "waerme": 3,
+  "stapel": 1
+ },
+ {
+  "id": "rohrzange",
+  "name": "Rohrzange",
+  "kat": "waffe",
+  "gewicht": 1.1,
+  "wert": 22,
+  "selten": 0,
+  "art": "nahkampf",
+  "schaden": 18,
+  "treffer": 72,
+  "schuesse": 1,
+  "magazin": 0,
+  "kaliber": "",
+  "laut": false,
+  "verschleiss": 0.2,
+  "stapel": 1
+ },
+ {
+  "id": "machete",
+  "name": "Machete",
+  "kat": "waffe",
+  "gewicht": 0.8,
+  "wert": 60,
+  "selten": 1,
+  "art": "nahkampf",
+  "schaden": 26,
+  "treffer": 70,
+  "schuesse": 1,
+  "magazin": 0,
+  "kaliber": "",
+  "laut": false,
+  "verschleiss": 0.3,
+  "stapel": 1
+ },
+ {
+  "id": "repetierflinte",
+  "name": "Repetierflinte",
+  "kat": "waffe",
+  "gewicht": 3.2,
+  "wert": 300,
+  "selten": 1,
+  "art": "flinte",
+  "schaden": 36,
+  "treffer": 66,
+  "schuesse": 1,
+  "magazin": 5,
+  "kaliber": "muni_schrot",
+  "laut": true,
+  "verschleiss": 0.5,
+  "stapel": 1
+ },
+ {
+  "id": "maschinenpistole",
+  "name": "Maschinenpistole",
+  "kat": "waffe",
+  "gewicht": 2.6,
+  "wert": 340,
+  "selten": 2,
+  "art": "pistole",
+  "schaden": 13,
+  "treffer": 62,
+  "schuesse": 4,
+  "magazin": 20,
+  "kaliber": "muni_9mm",
+  "laut": true,
+  "verschleiss": 0.5,
+  "stapel": 1
+ },
+ {
+  "id": "armeerucksack",
+  "name": "Armeerucksack",
+  "kat": "rucksack",
+  "gewicht": 2.2,
+  "wert": 340,
+  "selten": 2,
+  "plaetze": 20,
+  "tragkraft": 18.0,
+  "stapel": 1
+ },
+ {
+  "id": "goldkette",
+  "name": "Goldkette",
+  "kat": "wertsache",
+  "gewicht": 0.05,
+  "wert": 140,
+  "selten": 2,
+  "stapel": 1
+ },
+ {
+  "id": "funkgeraet_defekt",
+  "name": "Defektes Funkgerät",
+  "kat": "wertsache",
+  "gewicht": 0.9,
+  "wert": 110,
+  "selten": 1,
+  "stapel": 1
+ },
+ {
+  "id": "kupferrolle",
+  "name": "Rolle Kupferdraht",
+  "kat": "wertsache",
+  "gewicht": 2.0,
+  "wert": 45,
+  "stapel": 1,
+  "selten": 0
+ },
+ {
+  "id": "dok_pumpenprotokoll",
+  "name": "Pumpenprotokoll vom Wasserwerk",
+  "kat": "dokument",
+  "gewicht": 0.01,
+  "wert": 0,
+  "text": "Wasserwerk Kaltwasser – Schichtbuch\n\nPumpe 1: läuft.\nPumpe 2: Ausfall, Ersatzteil bestellt.\nPumpe 3: Ausfall.\n\nLetzter Eintrag, schief geschrieben: „Strom weg. Wir kriegen das Wasser nicht mehr raus. Hochwasserstraße steht schon. Ich gehe meine Mutter holen.“",
+  "stapel": 1,
+  "selten": 0
+ },
+ {
+  "id": "dok_schulheft",
+  "name": "Schulheft",
+  "kat": "dokument",
+  "gewicht": 0.01,
+  "wert": 0,
+  "text": "Aufsatz, Klasse 4b: „Was ich in den Ferien mache“\n\nWir fahren nicht weg, weil Papa sagt, die Busse sind für die anderen. Ich darf nicht mehr auf den Sportplatz. Da stehen jetzt Zelte und Männer mit Masken. Frau Behrens ist auch nicht mehr gekommen.",
+  "stapel": 1,
+  "selten": 0
+ },
+ {
+  "id": "dok_frachtbrief",
+  "name": "Frachtbrief",
+  "kat": "dokument",
+  "gewicht": 0.01,
+  "wert": 0,
+  "text": "Güterbahnhof Stellwerk – Frachtbrief Nr. 4471\n\nAbsender: Forschungszentrum (Sektion 01)\nInhalt: 14 Behälter, versiegelt. Nicht öffnen. Nicht stapeln.\nEmpfänger: gestrichen.\n\nStempel quer darüber: „ZUG NICHT ABGEFERTIGT“.",
+  "stapel": 1,
+  "selten": 0
+ },
+ {
+  "id": "dok_stellwerk12",
+  "name": "Dienstbuch Stellwerk 12",
+  "kat": "dokument",
+  "gewicht": 0.01,
+  "wert": 0,
+  "text": "Dienstbuch – Stellwerk 12\n\n22:10 Uhr: Anweisung von oben, alle Signale Richtung Kern auf Halt.\n22:40 Uhr: Sonderzug meldet sich nicht mehr.\n23:05 Uhr: Uniformierte im Stellwerk. Sie nehmen die Fahrpläne mit.\n\nDarunter mit Bleistift: „Sie haben uns nicht gesagt, was in den Waggons war.“",
+  "stapel": 1,
+  "selten": 0
  }
 ]

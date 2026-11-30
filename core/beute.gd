@@ -47,6 +47,6 @@ static func reste(liste: Array, c: Charakter, rng: Rng) -> void:
 		if str((s as ItemStack).data().get("kat", "")) == "material" and rng.chance(chance):
 			s.n += 1
 
-static func kleinfund(rng: Rng) -> ItemStack:
-	var b := wuerfle("kleinfund", rng)
+static func kleinfund(rng: Rng, tabelle := "kleinfund") -> ItemStack:
+	var b := wuerfle(tabelle, rng)
 	return b[0] if not b.is_empty() else null

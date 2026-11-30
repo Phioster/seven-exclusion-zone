@@ -1,0 +1,66 @@
+{
+ "nr": 6,
+ "name": "Kaltwasser",
+ "untertitel": "The Flooded Outskirts",
+ "gefahr": 2,
+ "orte": [
+  "wohnviertel",
+  "wasserwerk",
+  "kanalisation",
+  "supermarkt",
+  "autowerkstatt",
+  "schulzentrum",
+  "brueckensiedlung"
+ ],
+ "gewichte": {
+  "nichts": 40,
+  "fund": 11,
+  "versteck": 6,
+  "ort": 13,
+  "gegner": 15,
+  "ueberlebender": 6,
+  "anomalie": 1.5,
+  "strahlung": 1.5,
+  "besonders": 6
+ },
+ "rueckweg": {
+  "nichts": 80,
+  "ueberlebender": 4,
+  "gegner_faktor": 0.5
+ },
+ "gegner": {
+  "pluenderer_bewaffnet": 30,
+  "pluenderer": 18,
+  "bewohner": 20,
+  "hund": 20,
+  "infizierter": 9,
+  "sumpflaeufer": 3
+ },
+ "tiefe_gegner_plus": 0.5,
+ "tiefe_gegner_max": 11,
+ "nacht_gegner_faktor": 1.5,
+ "kleinfund_chance": 0.12,
+ "pech_plus": 2,
+ "pech_max": 20,
+ "wetter": {
+  "klar": 38,
+  "regen": 34,
+  "nebel": 20,
+  "kaelte": 8
+ },
+ "wetter_wechsel": 0.05,
+ "qualitaet_pro_tiefe": 0.02,
+ "qualitaet_max": 0.6,
+ "xp_faktor": 1.3,
+ "ab_level": 3,
+ "tabellen": {
+  "fund": "fund_06",
+  "versteck": "versteck_06",
+  "kleinfund": "kleinfund_06"
+ },
+ "versteck": {
+  "offen": 50,
+  "verschlossen": 38,
+  "falle": 12
+ }
+}

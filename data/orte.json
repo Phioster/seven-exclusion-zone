@@ -99,5 +99,263 @@
    "Ein Feldweg führt zu einer Scheune. Davor rostet ein Traktor ohne Räder.",
    "Am Rand eines kleinen Waldstücks steht ein Hof. Die Stalltür ist nur angelehnt."
   ]
+ },
+ {
+  "id": "wohnviertel",
+  "name": "Überflutetes Wohnviertel",
+  "text": "Einfamilienhäuser, in deren Vorgärten das Wasser steht. Die Keller sind vollgelaufen.",
+  "beute_tabelle": "ort_wohnviertel",
+  "begegnung_chance": 0.2,
+  "gegner": {
+   "bewohner": 45,
+   "pluenderer_bewaffnet": 35,
+   "hund": 20
+  },
+  "ankunft": [
+   "Die Straße ist ein flacher, brauner Kanal. Mülltonnen treiben zwischen den Vorgärten.",
+   "Eine Reihe Einfamilienhäuser. Im Erdgeschoss steht das Wasser bis zur Fensterbank.",
+   "Ein umgekipptes Auto liegt quer vor einer Einfahrt. Dahinter steht eine Haustür offen."
+  ]
+ },
+ {
+  "id": "wasserwerk",
+  "name": "Wasserwerk",
+  "text": "Pumpstationen, Filterbecken und technische Räume. Aus den Rohren tropft es.",
+  "beute_tabelle": "ort_wasserwerk",
+  "begegnung_chance": 0.15,
+  "gegner": {
+   "pluenderer_bewaffnet": 50,
+   "pluenderer": 30,
+   "infizierter": 20
+  },
+  "ankunft": [
+   "Ein flacher Klinkerbau mit hohen Fenstern. Über dem Tor steht noch „Wasserwerk Kaltwasser“.",
+   "Die Pumpenhalle ist still. Auf dem Boden steht eine Handbreit Wasser.",
+   "Rohre, dick wie Baumstämme, laufen an der Wand entlang. Irgendwo tropft es gleichmäßig."
+  ]
+ },
+ {
+  "id": "kanalisation",
+  "name": "Kanalisation",
+  "text": "Wartungsschächte und Entwässerungstunnel. Es riecht nach Moder.",
+  "beute_tabelle": "ort_kanalisation",
+  "begegnung_chance": 0.3,
+  "gegner": {
+   "infizierter": 35,
+   "pluenderer_bewaffnet": 30,
+   "hund": 20,
+   "sumpflaeufer": 15
+  },
+  "ankunft": [
+   "Ein Kanaldeckel ist zur Seite geschoben. Eine rostige Leiter führt hinunter.",
+   "Der Tunnel ist gerade hoch genug zum Stehen. Wasser läuft dir um die Knöchel.",
+   "Im Schein deines Feuerzeugs siehst du Kreidepfeile an der Tunnelwand. Jemand kennt sich hier aus."
+  ]
+ },
+ {
+  "id": "supermarkt",
+  "name": "Kleiner Supermarkt",
+  "text": "Ein ehemaliger Einkaufsmarkt mit Lagerraum und Parkplatz.",
+  "beute_tabelle": "ort_supermarkt",
+  "begegnung_chance": 0.25,
+  "gegner": {
+   "pluenderer_bewaffnet": 50,
+   "pluenderer": 30,
+   "bewohner": 20
+  },
+  "ankunft": [
+   "Die Schiebetür steht halb offen und klemmt. Dahinter liegen umgestürzte Regale.",
+   "Auf dem Parkplatz stehen Einkaufswagen im Wasser. Die Leuchtreklame ist heruntergefallen.",
+   "Vorn ist alles leer geräumt. Aber die Tür zum Lagerraum ist noch zu."
+  ]
+ },
+ {
+  "id": "autowerkstatt",
+  "name": "Autowerkstatt",
+  "text": "Reparaturhalle, Hebebühnen und ein Ersatzteillager.",
+  "beute_tabelle": "ort_autowerkstatt",
+  "begegnung_chance": 0.15,
+  "gegner": {
+   "pluenderer": 45,
+   "pluenderer_bewaffnet": 35,
+   "hund": 20
+  },
+  "ankunft": [
+   "Ein Wagen hängt noch auf der Hebebühne. Darunter steht ein offener Werkzeugwagen.",
+   "Das Rolltor ist halb hochgezogen. Es riecht nach altem Öl.",
+   "Im Ersatzteillager stehen Regale bis zur Decke. Die unteren Fächer sind nass geworden."
+  ]
+ },
+ {
+  "id": "schulzentrum",
+  "name": "Schulzentrum",
+  "text": "Grundschule, Turnhalle und angrenzende Sportplätze.",
+  "beute_tabelle": "ort_schulzentrum",
+  "begegnung_chance": 0.2,
+  "gegner": {
+   "bewohner": 45,
+   "pluenderer_bewaffnet": 30,
+   "infizierter": 25
+  },
+  "ankunft": [
+   "An der Tafel im Klassenzimmer steht noch das Datum. Die Stühle sind ordentlich hochgestellt.",
+   "In der Turnhalle liegen Feldbetten in Reihen. Die meisten sind umgeworfen.",
+   "Auf dem Sportplatz stehen die Gestänge von Zelten. Die Planen hat jemand mitgenommen."
+  ]
+ },
+ {
+  "id": "brueckensiedlung",
+  "name": "Brückensiedlung",
+  "text": "Eine kleine Wohnanlage rund um eine alte Straßenbrücke.",
+  "beute_tabelle": "ort_brueckensiedlung",
+  "begegnung_chance": 0.35,
+  "gegner": {
+   "pluenderer_bewaffnet": 70,
+   "pluenderer": 20,
+   "hund": 10
+  },
+  "ankunft": [
+   "Auf der Brücke stehen Barrikaden aus Sperrmüll und Autotüren. Niemand ist zu sehen.",
+   "Unter der Brücke hat jemand ein Lager gebaut: Planen, ein Ofenrohr, leere Dosen.",
+   "An der Brückenauffahrt hängt ein Schild aus Pappe: „Zoll. Wer rüber will, zahlt.“"
+  ]
+ },
+ {
+  "id": "rangierbahnhof",
+  "name": "Rangierbahnhof",
+  "text": "Gütergleise, abgestellte Waggons und alte Lokomotiven.",
+  "beute_tabelle": "ort_rangierbahnhof",
+  "begegnung_chance": 0.3,
+  "gegner": {
+   "bandit": 45,
+   "pluenderer_bewaffnet": 30,
+   "scharfschuetze": 10,
+   "infizierter": 15
+  },
+  "ankunft": [
+   "Gleise, so weit du sehen kannst. Zwischen den Schwellen wächst Birkengestrüpp.",
+   "Eine Reihe Güterwaggons steht auf dem Abstellgleis. An einigen sind die Schiebetüren aufgebrochen.",
+   "Eine Diesellok rostet auf einer Weiche. Im Führerstand hat jemand geschlafen."
+  ]
+ },
+ {
+  "id": "containerlager",
+  "name": "Containerlager",
+  "text": "Verschlossene Container und Lagerflächen.",
+  "beute_tabelle": "ort_containerlager",
+  "begegnung_chance": 0.3,
+  "gegner": {
+   "bandit": 50,
+   "werkschutz": 20,
+   "pluenderer_bewaffnet": 30
+  },
+  "ankunft": [
+   "Container stehen drei hoch gestapelt wie Häuserblocks. Dazwischen sind enge Gassen.",
+   "An den meisten Containern hängen noch die Plomben. An einigen hat jemand mit dem Schneidbrenner gearbeitet.",
+   "Auf einem Container steht in großen Buchstaben: „LEER. SPART EUCH DIE MÜHE“."
+  ]
+ },
+ {
+  "id": "lokschuppen",
+  "name": "Lokschuppen",
+  "text": "Ein Werkstattgebäude für ehemalige Lokomotiven.",
+  "beute_tabelle": "ort_lokschuppen",
+  "begegnung_chance": 0.2,
+  "gegner": {
+   "pluenderer_bewaffnet": 40,
+   "bandit": 30,
+   "infizierter": 30
+  },
+  "ankunft": [
+   "Im Halbdunkel des Schuppens steht eine Lok über der Grube. Ketten hängen von der Decke.",
+   "Die Drehscheibe vor dem Schuppen ist festgerostet. Die Tore stehen offen.",
+   "Es riecht nach Schmierfett. An der Wand hängt Werkzeug, säuberlich nach Größe sortiert."
+  ]
+ },
+ {
+  "id": "stellwerk_turm",
+  "name": "Stellwerk",
+  "text": "Ein altes Bahnstellwerk mit technischen Einrichtungen.",
+  "beute_tabelle": "ort_stellwerk",
+  "begegnung_chance": 0.25,
+  "gegner": {
+   "scharfschuetze": 35,
+   "werkschutz": 30,
+   "bandit": 35
+  },
+  "ankunft": [
+   "Ein Backsteinturm mit Glaskanzel. Von oben überblickt man das ganze Gleisfeld.",
+   "Die Treppe im Stellwerk ist eng und steil. Oben stehen die Hebelbänke, Griff an Griff.",
+   "Auf dem Stelltisch liegt Staub. Nur ein Hebel ist blank gegriffen."
+  ]
+ },
+ {
+  "id": "logistikzentrum",
+  "name": "Logistikzentrum",
+  "text": "Eine große Lagerhalle mit Regalen und Laderampen.",
+  "beute_tabelle": "ort_logistikzentrum",
+  "begegnung_chance": 0.35,
+  "gegner": {
+   "bandit": 45,
+   "werkschutz": 30,
+   "pluenderer_bewaffnet": 25
+  },
+  "ankunft": [
+   "Hochregale bis unter das Dach. Auf den oberen Böden steht noch eingeschweißte Ware.",
+   "An den Laderampen stehen Lastwagen mit offenen Hecktüren. Ein Gabelstapler ist umgekippt.",
+   "Die Halle ist so groß, dass du das andere Ende nicht siehst. Irgendwo dort klappert Blech."
+  ]
+ },
+ {
+  "id": "schrottplatz",
+  "name": "Schrottplatz",
+  "text": "Fahrzeuge, Metall und ausgeschlachtete Maschinen.",
+  "beute_tabelle": "ort_schrottplatz",
+  "begegnung_chance": 0.2,
+  "gegner": {
+   "hund": 35,
+   "pluenderer": 30,
+   "bandit": 35
+  },
+  "ankunft": [
+   "Autowracks, vier übereinander. Dazwischen führen Trampelpfade.",
+   "Ein Greifarm hängt über einem Berg aus Blech, als hätte jemand mitten in der Arbeit aufgehört.",
+   "Zwischen den Wracks steht ein Wohnwagen. Ein Ofenrohr ragt aus dem Fenster."
+  ]
+ },
+ {
+  "id": "bahnbetriebswerk",
+  "name": "Bahnbetriebswerk",
+  "text": "Reparaturhallen und Wartungsanlagen.",
+  "beute_tabelle": "ort_bahnbetriebswerk",
+  "begegnung_chance": 0.25,
+  "gegner": {
+   "werkschutz": 40,
+   "bandit": 35,
+   "infizierter": 25
+  },
+  "ankunft": [
+   "Lange Hallen mit Oberlichtern. Auf den Gleisen stehen Waggons ohne Räder.",
+   "In der Lackiererei hängen noch Schutzanzüge an den Haken.",
+   "Ein Schild am Tor: „Unfallfrei seit ___ Tagen“. Die Zahl hat jemand weggewischt."
+  ]
+ },
+ {
+  "id": "industriekanal",
+  "name": "Industriekanal",
+  "text": "Ein Wasserweg mit kleinen Lagerflächen und Wartungsgebäuden.",
+  "beute_tabelle": "ort_industriekanal",
+  "begegnung_chance": 0.3,
+  "gegner": {
+   "bandit": 40,
+   "sumpflaeufer": 15,
+   "pluenderer_bewaffnet": 30,
+   "infizierter": 15
+  },
+  "ankunft": [
+   "Ein Lastkahn liegt schräg am Kai. Das Wasser im Kanal ist schwarz und steht still.",
+   "Unter einer Kanalbrücke stapeln sich Kisten unter einer Plane. Hier wird etwas umgeschlagen.",
+   "Am Kai steht ein Ladekran. In seinem Schatten hat jemand Fässer abgestellt."
+  ]
  }
 ]
