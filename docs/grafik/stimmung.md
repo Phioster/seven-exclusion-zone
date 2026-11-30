@@ -25,3 +25,10 @@ Der Spieler hat ein Moodboard geliefert. Das Bild selbst liegt nur lokal in `ref
 
 - Zuerst Probebilder in diesem Stil erzeugen (Figur, Hund, Arbeitersiedlung bei Tag und Nacht, ein paar Gegenstands-Symbole) und dem Spieler als Vorschau zeigen.
 - Erst nach Freigabe einbauen.
+
+## Wünsche zur Oberfläche (für den Grafik-Abschnitt)
+
+- **Charakter-Erstellung:** alles auf einen Blick, ohne Rollen. Neben dem Text die Figur des Pakets
+  und daneben die Tasche mit den Start-Items als volle Anzeige (Bilder statt Aufzählung).
+- **Inventar:** keine Liste, sondern ein echtes Inventar mit Fächern (Raster mit Item-Bildern,
+  Ausrüstungsplätze an der Figur). Gefundenes und Eigenes müssen klar getrennt bleiben.
