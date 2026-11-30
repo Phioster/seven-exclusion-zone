@@ -1,0 +1,155 @@
+extends TestCase
+
+func _neu(hart := false, paket := "streuner") -> Array:
+	var c := Charakter.neu("T", paket, hart)
+	var r := SchrittRegeln.start(c, 7, 1)
+	return [r, c]
+
+func _ids(liste: Array) -> Array:
+	var out := []
+	for s in liste:
+		out.append(s.id)
+	return out
+
+func test_return_keeps_everything_and_clears_flags() -> void:
+	var a := _neu()
+	var r: Raid = a[0]
+	var c: Charakter = a[1]
+	c.inventar.add("armbanduhr", 1, false)
+	c.inventar.waffe.geladen_gefunden = 2
+	r.xp = 30
+	var e := Ausgang.heimkehr(c, r)
+	assert_eq(c.inventar.count_of("armbanduhr"), 1)
+	assert_eq(c.xp, 30)
+	assert_eq(int(e.xp), 30)
+	assert_eq(_ids(e.gefunden), ["armbanduhr"])
+	for s in c.inventar.stapel + c.inventar.ausruestung():
+		assert_false(s.gebracht)
+		assert_eq(s.geladen_gefunden, 0)
+
+func test_return_reports_level_up_and_raises_carry() -> void:
+	var a := _neu()
+	var c: Charakter = a[1]
+	var trag := c.inventar.tragkraft()
+	(a[0] as Raid).xp = 60
+	var e := Ausgang.heimkehr(c, a[0])
+	assert_eq(int(e.level_vorher), 1)
+	assert_eq(int(e.level_nachher), 2)
+	assert_almost_eq(c.inventar.tragkraft(), trag + 1.0)
+
+func test_death_normal_loses_found_food_and_drink() -> void:
+	var a := _neu()
+	var r: Raid = a[0]
+	var c: Charakter = a[1]
+	c.inventar.add("armbanduhr", 1, false)
+	c.inventar.add("verband", 1, false)
+	var e := Ausgang.tod(c, r)
+	assert_eq(c.inventar.count_of("armbanduhr"), 0)
+	assert_eq(c.inventar.count_of("verband"), 2, "mitgebrachte Verbaende bleiben")
+	assert_eq(c.inventar.count_of("dosenbohnen"), 0)
+	assert_eq(c.inventar.count_of("wasser"), 0)
+	assert_eq(c.inventar.count_of("muni_9mm"), 24)
+	assert_eq(c.inventar.waffe.id, "pistole_9mm")
+	var verloren := _ids(e.verloren)
+	for id in ["armbanduhr", "verband", "dosenbohnen", "wasser"]:
+		assert_true(verloren.has(id), id)
+	assert_false(verloren.has("pistole_9mm"))
+
+func test_death_keeps_consumption_and_wear() -> void:
+	var a := _neu()
+	var c: Charakter = a[1]
+	c.inventar.remove("muni_9mm", 10)
+	c.inventar.waffe.zustand = 71.5
+	c.inventar.waffe.geladen = 3
+	Ausgang.tod(c, a[0])
+	assert_eq(c.inventar.count_of("muni_9mm"), 14)
+	assert_almost_eq(c.inventar.waffe.zustand, 71.5)
+	assert_eq(c.inventar.waffe.geladen, 3)
+
+func test_death_removes_found_rounds_from_magazine() -> void:
+	var a := _neu()
+	var c: Charakter = a[1]
+	c.inventar.waffe.geladen = 8
+	c.inventar.waffe.geladen_gefunden = 5
+	Ausgang.tod(c, a[0])
+	assert_eq(c.inventar.waffe.geladen, 3)
+	assert_eq(c.inventar.waffe.geladen_gefunden, 0)
+
+func test_death_found_equipment_lost_and_brought_reequipped() -> void:
+	var a := _neu()
+	var c: Charakter = a[1]
+	# Im Raid gefundenes Gewehr und grossen Rucksack angelegt; die mitgebrachten Sachen liegen im Rucksack.
+	c.inventar.add_stack(ItemStack.make("jagdgewehr", 1, false, 60.0))
+	assert_true(c.inventar.anlegen(c.inventar.stapel.size() - 1))
+	c.inventar.add_stack(ItemStack.make("grosser_rucksack", 1, false))
+	assert_true(c.inventar.anlegen(c.inventar.stapel.size() - 1))
+	assert_eq(c.inventar.waffe.id, "jagdgewehr")
+	Ausgang.tod(c, a[0])
+	assert_eq(c.inventar.waffe.id, "pistole_9mm", "Mitgebrachtes wieder angelegt")
+	assert_eq(c.inventar.rucksack.id, "stoffbeutel")
+	assert_eq(c.inventar.count_of("jagdgewehr"), 0)
+	assert_true(c.inventar.stapel.size() <= c.inventar.plaetze())
+
+func test_death_overflow_goes_to_stash() -> void:
+	var a := _neu(false, "pluenderer")   # grosser Rucksack mitgebracht
+	var c: Charakter = a[1]
+	c.inventar.ablegen("rucksack")       # Rucksack liegt jetzt im Inventar ... geht nur mit Platz
+	assert_true(c.inventar.rucksack == null)
+	Ausgang.tod(c, a[0])
+	assert_eq(c.inventar.rucksack.id, "grosser_rucksack")
+
+func test_death_hard_empties_inventory_keeps_stash() -> void:
+	var a := _neu(true)
+	var c: Charakter = a[1]
+	c.lager.append(ItemStack.make("verband", 2))
+	var e := Ausgang.tod(c, a[0])
+	assert_eq(c.inventar.stapel.size(), 0)
+	assert_true(c.inventar.waffe == null and c.inventar.weste == null and c.inventar.rucksack == null)
+	assert_eq(c.lager.size(), 1)
+	assert_true(_ids(e.verloren).has("pistole_9mm"))
+	assert_eq(c.inventar.nahkampf.id, "kuechenmesser", "Notmesser, damit es weitergeht")
+
+func test_no_emergency_knife_when_weapon_in_stash() -> void:
+	var a := _neu(true)
+	var c: Charakter = a[1]
+	c.lager.append(ItemStack.make("beil"))
+	Ausgang.tod(c, a[0])
+	assert_true(c.inventar.nahkampf == null)
+
+func test_death_gives_half_xp() -> void:
+	var a := _neu()
+	(a[0] as Raid).xp = 31
+	var e := Ausgang.tod(a[1], a[0])
+	assert_eq((a[1] as Charakter).xp, 15)
+	assert_eq(int(e.xp), 15)
+
+func test_death_resets_vitals() -> void:
+	var a := _neu()
+	var c: Charakter = a[1]
+	c.werte.leben = 0.0
+	c.werte.hunger = 5.0
+	c.werte.durst = 80.0
+	c.werte.strahlung = 30.0
+	c.werte.energie = 0.0
+	c.werte.setze("blutung_schwer")
+	c.werte.setze("vergiftet")
+	c.werte.setze("krank")
+	c.minuten = 2 * 1440 + 15 * 60
+	Ausgang.tod(c, a[0])
+	assert_almost_eq(c.werte.leben, c.werte.max_leben() * 0.5)
+	assert_almost_eq(c.werte.hunger, 40.0)
+	assert_almost_eq(c.werte.durst, 80.0)
+	assert_almost_eq(c.werte.strahlung, 30.0)
+	assert_true(c.werte.energie >= 50.0)
+	assert_false(c.werte.blutet())
+	assert_false(c.werte.hat("vergiftet"))
+	assert_false(c.werte.hat("erschoepft"))
+	assert_true(c.werte.hat("krank"), "Krankheit bleibt")
+	assert_eq(c.minuten, 3 * 1440 + 8 * 60, "Aufwachen am naechsten Morgen")
+
+func test_flags_cleared_after_death() -> void:
+	var a := _neu()
+	var c: Charakter = a[1]
+	Ausgang.tod(c, a[0])
+	for s in c.inventar.stapel + c.inventar.ausruestung():
+		assert_false(s.gebracht)
