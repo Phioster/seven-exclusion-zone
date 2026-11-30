@@ -9,7 +9,7 @@ var _kopf: Label
 var _szene: ColorRect
 var _szene_text: Label
 var _werte: WerteAnzeige
-var _log: Label
+var _log: RichTextLabel
 var _hinweis: Label
 var _weiter: Button
 var _umkehren: Button
@@ -47,10 +47,14 @@ func _ready() -> void:
 	_werte = WerteAnzeige.new()
 	v.add_child(_werte)
 
-	_log = UI.label("", UI.SCHRIFT_KLEIN)
+	# Rollt von selbst zur neuesten Zeile; aeltere Zeilen erreicht man durch Wischen.
+	_log = RichTextLabel.new()
 	_log.name = "log"
-	_log.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_log.clip_text = true
+	_log.bbcode_enabled = false
+	_log.scroll_following = true
+	_log.add_theme_font_size_override("normal_font_size", UI.SCHRIFT_KLEIN)
+	_log.add_theme_color_override("default_color", UI.TEXT)
+	_log.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var lp := UI.flaeche(_log)
 	lp.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -89,6 +93,9 @@ func _ready() -> void:
 	_timer.wait_time = AUTO_TAKT
 	_timer.timeout.connect(auto_tick)
 	add_child(_timer)
+	# Nach einem Neustart liegt die Kontrolle beim Spieler: Auto ist aus.
+	if r() != null and not r().kampf.is_empty():
+		r().kampf.auto = false
 	aktualisiere()
 
 ## Fuehrt eine Regel-Aktion aus, speichert und zeigt den neuen Stand.
@@ -124,8 +131,9 @@ func aktualisiere() -> void:
 	_szene.color = Color("0d1118") if nacht else (Color("2a3138") if r().wetter != "klar" else Color("3b4a3a"))
 	_szene_text.text = "Nacht" if nacht else ("Regen" if r().wetter == "regen" else ("Kälte" if r().wetter == "kaelte" else "Tag"))
 	_werte.zeige(c().werte)
-	var zeilen: Array = r().log.slice(maxi(r().log.size() - 9, 0))
+	var zeilen: Array = r().log.slice(maxi(r().log.size() - 20, 0))
 	_log.text = "\n".join(zeilen)
+	_log.scroll_to_line(maxi(_log.get_line_count() - 1, 0))
 	var e := SchrittRegeln.erlaubt(r(), c())
 	_weiter.disabled = not bool(e.weiter)
 	_weiter.text = "Zurück" if r().rueckweg else "Weiter"
@@ -171,6 +179,7 @@ func _schliesse_fenster() -> void:
 	_fenster = ""
 
 func _baue_ereignis() -> void:
+	EreignisRegeln.erneuere(r(), c())
 	var o: Dictionary = r().offen
 	var v := UI.ueberlagerung(self, "Ereignis")
 	v.add_child(UI.label(str(o.get("titel", "")), UI.SCHRIFT_TITEL))
@@ -186,9 +195,15 @@ func _baue_ereignis() -> void:
 		var id := str(opt.id)
 		b.pressed.connect(func() -> void: _tue(func() -> void: EreignisRegeln.waehle(r(), c(), id)))
 		v.add_child(b)
+	var ruck := UI.knopf("Rucksack", "ereignis_rucksack", false)
+	ruck.pressed.connect(func() -> void: _oeffne_inventar("raid"))
+	v.add_child(ruck)
 
 func _oeffne_inventar(modus: String) -> void:
 	UI.schliesse(self, "Inventar")
+	if modus == "kampf" and not r().kampf.is_empty():
+		r().kampf.auto = false   # waehrend man ein Item sucht, laeuft kein Auto-Kampf
+		_timer.stop()
 	var p := InventarPanel.new(main, modus)
 	add_child(p)
 	p.geaendert.connect(func() -> void:
@@ -198,7 +213,8 @@ func _oeffne_inventar(modus: String) -> void:
 		if modus == "beute":
 			EreignisRegeln.beute_schliessen(r())
 		UI.schliesse(self, "Inventar")
-		_fenster = ""
+		# Kampf- und Ereignis-Fenster neu aufbauen (Werte und Risiken koennen sich geaendert haben).
+		_schliesse_fenster()
 		nach_aktion())
 	if modus == "kampf":
 		p.kampf_item.connect(func(i: int) -> void:
@@ -270,7 +286,10 @@ func _kampf_aktion(aktion: String, arg: int) -> void:
 	_auto_meldung = ""
 	r().kampf.auto = false
 	_timer.stop()
+	var runde := int(r().kampf.runde)
 	Kampf.tue(r(), c(), aktion, arg)
+	if aktion == "item" and not r().kampf.is_empty() and int(r().kampf.runde) == runde:
+		_auto_meldung = "Das würde gerade nichts bringen."
 	nach_aktion()
 
 func _auto_umschalten() -> void:

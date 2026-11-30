@@ -16,6 +16,9 @@ var ergebnis := {}
 var aktuell: Control
 var aktuell_name := ""
 var daten := {}
+var speicher_fehler := false
+
+const SCHLIESSBAR := ["Hinweis", "Frage", "Aktionen", "Einstellungen", "Schlafen", "Sektionen"]
 
 func _ready() -> void:
 	theme = UI.thema()
@@ -37,13 +40,34 @@ func zeige(name: String, mitgabe := {}) -> void:
 	add_child(aktuell)
 
 func speichern() -> void:
-	if slot >= 0 and charakter != null:
-		sm().speichere(slot, charakter, raid)
+	if slot < 0 or charakter == null:
+		return
+	if sm().speichere(slot, charakter, raid):
+		speicher_fehler = false
+	elif not speicher_fehler:
+		speicher_fehler = true
+		if aktuell != null:
+			UI.hinweis(aktuell, "Speichern ist fehlgeschlagen. Ist der Speicher des Handys voll? Dein Fortschritt seit dem letzten Speichern könnte verloren gehen.")
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_WM_CLOSE_REQUEST \
 			or what == NOTIFICATION_WM_GO_BACK_REQUEST or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		speichern()
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		zurueck()
+
+## Zurueck-Geste: schliesst das oberste Fenster. Die App wird dadurch nie beendet.
+func zurueck() -> void:
+	if aktuell == null:
+		return
+	for name in SCHLIESSBAR:
+		var n := aktuell.find_child(name, true, false)
+		if n != null:
+			n.get_parent().remove_child(n)
+			n.queue_free()
+			return
+	if aktuell_name == "erstellen":
+		zeige("auswahl")
 
 ## Laedt einen Speicherplatz und springt dorthin, wo der Spieler aufgehoert hat.
 func lade_slot(i: int) -> bool:

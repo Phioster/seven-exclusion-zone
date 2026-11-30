@@ -45,7 +45,7 @@ jobs:
           godot --headless --path . --import || true
           godot --headless --path . --export-release Android build/seven.apk
           ls -la build/seven.apk
-          unzip -l build/seven.apk | grep -q "data/" || (echo "Daten fehlen in der APK"; exit 1)
+          unzip -l build/seven.apk | grep -q "assets/data/sektionen/07_kaiserfeld.json" || (echo "Daten fehlen in der APK"; exit 1)
       - uses: actions/upload-artifact@v4
         with:
           name: seven-apk

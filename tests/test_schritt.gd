@@ -196,7 +196,7 @@ func test_target_warmth() -> void:
 	assert_almost_eq(SchrittRegeln.ziel_waerme(r, c), 55.0 + kleidung)
 	c.minuten = 23 * 60
 	r.wetter = "kaelte"
-	assert_almost_eq(SchrittRegeln.ziel_waerme(r, c), 15.0 + kleidung)
+	assert_almost_eq(SchrittRegeln.ziel_waerme(r, c), 70.0 - 35.0 - 40.0 + kleidung)
 
 func test_lethal_warning_before_step() -> void:
 	var a := _start()

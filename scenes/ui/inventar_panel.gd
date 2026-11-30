@@ -14,6 +14,9 @@ var _liste: VBoxContainer
 var _kopf: Label
 var _meldung: Label
 var _titel: Label
+var _roll: ScrollContainer
+
+const WERT_NAMEN := {"leben": "Leben", "hunger": "Hunger", "durst": "Durst", "energie": "Energie", "waerme": "Wärme", "strahlung": "Strahlung"}
 
 func _init(m: Node = null, modus_name := "raid") -> void:
 	main = m
@@ -26,9 +29,7 @@ func _ready() -> void:
 	bg.color = UI.HINTERGRUND
 	bg.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(UI.fuelle(bg))
-	var m := MarginContainer.new()
-	for seite in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + seite, UI.RAND)
+	var m := UI.rand_behaelter(self)
 	add_child(UI.fuelle(m))
 	var v := UI.spalte(10)
 	m.add_child(v)
@@ -38,7 +39,9 @@ func _ready() -> void:
 	_kopf.name = "kopf"
 	v.add_child(_kopf)
 	_liste = UI.spalte(8)
-	v.add_child(UI.rollen(_liste))
+	_roll = UI.rollen(_liste)
+	_roll.name = "liste_rollen"
+	v.add_child(_roll)
 	_meldung = UI.label("", UI.SCHRIFT_KLEIN, UI.GELB)
 	_meldung.name = "meldung"
 	v.add_child(_meldung)
@@ -77,8 +80,26 @@ static func zeile_text(s: ItemStack) -> String:
 func _abschnitt(text: String) -> void:
 	_liste.add_child(UI.label(text, UI.SCHRIFT_KLEIN, UI.TEXT_MATT))
 
+## Was ein Gegenstand bewirkt, inklusive Risiko. Leer, wenn er nichts bewirkt.
+static func wirkung_text(d: Dictionary) -> String:
+	var w: Dictionary = d.get("wirkung", {})
+	var teile := []
+	for k in ["leben", "hunger", "durst", "energie", "waerme", "strahlung"]:
+		var v := float(w.get(k, 0.0))
+		if v != 0.0:
+			teile.append("%s %s%d" % [WERT_NAMEN[k], "+" if v > 0.0 else "−", int(absf(v))])
+	var heilt := []
+	for z in w.get("heilt", []):
+		heilt.append(str(WerteAnzeige.ZUSTAND_NAMEN.get(z, z)))
+	if not heilt.is_empty():
+		teile.append("heilt: " + ", ".join(heilt))
+	if float(w.get("risiko_krank", 0.0)) > 0.0:
+		teile.append("⚠ %d %% Krankheitsrisiko" % int(float(w.risiko_krank) * 100))
+	return " · ".join(teile)
+
 func _reihe(text: String, name: String, bei: Callable, aktiv := true) -> void:
 	var b := UI.knopf(text, name, false)
+	b.mouse_filter = Control.MOUSE_FILTER_PASS   # Wischen rollt die Liste
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size.y = 84
 	b.disabled = not aktiv
@@ -89,7 +110,9 @@ func melde(text: String) -> void:
 	_meldung.text = text
 
 func zeige() -> void:
+	var pos := _roll.scroll_vertical
 	UI.leere(_liste)
+	_roll.set_deferred("scroll_vertical", pos)
 	var inv := c().inventar
 	_titel.text = {"raid": "Rucksack", "beute": "Beute", "lager": "Lager", "kampf": "Was benutzen?"}[modus]
 	_kopf.text = "Plätze %d/%d · Gewicht %.1f/%.1f kg%s" % [inv.stapel.size(), inv.plaetze(), inv.gewicht(), inv.tragkraft(),
@@ -168,9 +191,15 @@ func _aktionen_stapel(i: int) -> void:
 	UI.schliesse(self, "Aktionen")
 	var v := UI.ueberlagerung(self, "Aktionen")
 	v.add_child(UI.label(zeile_text(s)))
+	var wirk := wirkung_text(d)
+	if wirk != "":
+		var wl := UI.label(wirk, UI.SCHRIFT_KLEIN, UI.GELB)
+		wl.name = "wirkung"
+		v.add_child(wl)
+	var im_ereignis := r() != null and not r().offen.is_empty() and str(r().offen.get("typ", "")) != "beute"
 	if ["essen", "trinken", "med"].has(kat):
 		_knopf(v, "Benutzen", "akt_benutzen", func() -> void:
-			var rng: Rng = r().rng if r() != null else Rng.new(c().minuten)
+			var rng: Rng = r().rng if r() != null else Rng.new(randi())
 			var name := c().benutze(i, rng)
 			if name != "" and r() != null:
 				r().schreibe("Du benutzt: %s." % name)
@@ -185,7 +214,12 @@ func _aktionen_stapel(i: int) -> void:
 	if modus == "lager":
 		_knopf(v, "Ins Lager", "akt_lager", func() -> void:
 			_fertig("" if LagerAktionen.ins_lager(c(), i) else "Das Lager ist voll."))
-	elif r() != null:
+		_knopf(v, "Wegwerfen", "akt_wegwerfen", func() -> void:
+			UI.schliesse(self, "Aktionen")
+			UI.frage(self, "%s wirklich wegwerfen? Das ist endgültig." % Texte.stapel_name(s), "Wegwerfen", "Behalten", func() -> void:
+				c().inventar.stapel.erase(s)
+				_fertig("")))
+	elif r() != null and not im_ereignis:
 		_knopf(v, "In die Beute legen" if modus == "beute" else "Ablegen", "akt_ablegen", func() -> void:
 			EreignisRegeln.lege_ab(r(), c(), i)
 			_fertig(""))

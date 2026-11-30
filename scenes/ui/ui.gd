@@ -110,6 +110,8 @@ static func flaeche(inhalt: Control = null, farbe := FLAECHE) -> PanelContainer:
 
 static func rollen(inhalt: Control) -> ScrollContainer:
 	var s := ScrollContainer.new()
+	# Damit ein Wischen auf dem Inhalt die Liste rollt statt vom Inhalt verschluckt zu werden.
+	inhalt.mouse_filter = Control.MOUSE_FILTER_PASS
 	s.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	s.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -127,24 +129,33 @@ static func grund(bildschirm: Control) -> VBoxContainer:
 	var bg := ColorRect.new()
 	bg.color = HINTERGRUND
 	bildschirm.add_child(fuelle(bg))
-	var m := MarginContainer.new()
-	var oben := RAND
-	var unten := RAND
-	if OS.has_feature("mobile"):
-		var sicher := DisplayServer.get_display_safe_area()
-		var fenster := DisplayServer.window_get_size()
-		if fenster.y > 0 and sicher.size.y > 0:
-			var faktor := bildschirm.get_viewport_rect().size.y / float(fenster.y)
-			oben += int(sicher.position.y * faktor)
-			unten += int(maxi(fenster.y - sicher.end.y, 0) * faktor)
-	m.add_theme_constant_override("margin_left", RAND)
-	m.add_theme_constant_override("margin_right", RAND)
-	m.add_theme_constant_override("margin_top", oben)
-	m.add_theme_constant_override("margin_bottom", unten)
+	var m := rand_behaelter(bildschirm)
 	bildschirm.add_child(fuelle(m))
 	var v := spalte()
 	m.add_child(v)
 	return v
+
+## Rand oben/unten inklusive Aussparungen des Displays (Kamera, runde Ecken, Gestenleiste).
+static func sichere_raender(c: Control) -> Vector2i:
+	var oben := RAND
+	var unten := RAND
+	if OS.has_feature("mobile") and c.is_inside_tree():
+		var sicher := DisplayServer.get_display_safe_area()
+		var fenster := DisplayServer.window_get_size()
+		if fenster.y > 0 and sicher.size.y > 0:
+			var faktor := c.get_viewport_rect().size.y / float(fenster.y)
+			oben += int(sicher.position.y * faktor)
+			unten += int(maxi(fenster.y - sicher.end.y, 0) * faktor)
+	return Vector2i(oben, unten)
+
+static func rand_behaelter(c: Control) -> MarginContainer:
+	var m := MarginContainer.new()
+	var r := sichere_raender(c)
+	m.add_theme_constant_override("margin_left", RAND)
+	m.add_theme_constant_override("margin_right", RAND)
+	m.add_theme_constant_override("margin_top", r.x)
+	m.add_theme_constant_override("margin_bottom", r.y)
+	return m
 
 static func leere(n: Node) -> void:
 	for k in n.get_children():
@@ -153,6 +164,7 @@ static func leere(n: Node) -> void:
 
 ## Fenster ueber dem Bildschirm: abgedunkelter Hintergrund, Inhalt unten (Daumenbereich).
 static func ueberlagerung(eltern: Control, name: String) -> VBoxContainer:
+	schliesse(eltern, name)   # nie zwei Fenster mit demselben Namen
 	var o := Control.new()
 	o.name = name
 	eltern.add_child(fuelle(o))
@@ -160,9 +172,7 @@ static func ueberlagerung(eltern: Control, name: String) -> VBoxContainer:
 	dunkel.color = Color(0, 0, 0, 0.72)
 	dunkel.mouse_filter = Control.MOUSE_FILTER_STOP
 	o.add_child(fuelle(dunkel))
-	var m := MarginContainer.new()
-	for seite in ["left", "right", "top", "bottom"]:
-		m.add_theme_constant_override("margin_" + seite, RAND)
+	var m := rand_behaelter(eltern)
 	o.add_child(fuelle(m))
 	var aussen := spalte()
 	aussen.alignment = BoxContainer.ALIGNMENT_END

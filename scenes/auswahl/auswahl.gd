@@ -44,12 +44,16 @@ func _text(i: int, s: Dictionary) -> String:
 			return "%s\n%s" % [s.name, zeile2]
 		"beschaedigt":
 			return "Platz %d\nSpielstand beschädigt" % (i + 1)
+		"neuer":
+			return "Platz %d\nAus einer neueren Version" % (i + 1)
 	return "Platz %d\nNeuer Charakter" % (i + 1)
 
 func _waehle(i: int, status: String) -> void:
 	match status:
 		"ok":
 			main.lade_slot(i)
+		"neuer":
+			UI.hinweis(self, "Dieser Spielstand stammt aus einer neueren Version des Spiels. Bitte aktualisiere die App, dann kannst du weiterspielen. Der Spielstand bleibt unangetastet.")
 		"beschaedigt":
 			UI.frage(self, "Dieser Spielstand lässt sich nicht lesen. Die Datei wird aufgehoben, aber der Platz wird frei. Fortfahren?",
 				"Platz freigeben", "Abbrechen", func() -> void:

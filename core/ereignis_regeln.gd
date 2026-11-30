@@ -19,6 +19,7 @@ const ANOMALIE_SCHADEN := 20.0
 const ANOMALIE_SCHRITTE := 2
 const STRAHLUNG_DOSIS := 15.0
 const STRAHLUNG_SCHRITTE := 3
+const ORT_RISIKO := "Hier könnte jemand sein"
 const ZWEI_GEGNER_AB := 12
 const ZWEI_GEGNER_CHANCE := 0.25
 const RUDEL_CHANCE := 0.30
@@ -151,7 +152,7 @@ static func _versteck_verschlossen(r: Raid, c: Charakter) -> void:
 		"Unter einer losen Diele steht eine Blechkiste mit Vorhängeschloss.", [
 		_opt("dietrich", "Dietrich benutzen (%d %%)" % _dietrich_chance(c), "Bei Fehlschlag bricht der Dietrich", c.inventar.count_of("dietrich") > 0),
 		_opt("aufbrechen", "Mit dem Brecheisen aufbrechen", "%d %% lockt jemanden an" % int(AUFBRECHEN_LAERM * 100), _hat_brecheisen(c)),
-		_opt("lassen", "Lassen")])
+		_opt("lassen", "Lassen")], {"zustand": "verschlossen"})
 
 ## zustand: offen | verschlossen | falle_bemerkt | falle_unbemerkt
 static func versteck(r: Raid, c: Charakter, zustand: String) -> void:
@@ -224,7 +225,7 @@ static func ort(r: Raid, c: Charakter, id: String) -> void:
 	var ankunft: Array = o.get("ankunft", [])
 	var text := str(r.rng.pick(ankunft)) if not ankunft.is_empty() else str(o.get("text", ""))
 	r.offen = _ereignis("ort", str(o.get("name", id)), text, [
-		_opt("durchsuchen", "Durchsuchen (30 Minuten)", _zeit_risiko(r, c, ORT_SCHRITTE)),
+		_opt("durchsuchen", "Durchsuchen (30 Minuten)", _zeit_risiko(r, c, ORT_SCHRITTE, ORT_RISIKO)),
 		_opt("weiter", "Weitergehen")], {"ort": id})
 
 static func _waehle_ort(r: Raid, c: Charakter, id: String) -> void:
@@ -341,8 +342,7 @@ static func besonders_daten(id: String) -> Dictionary:
 			return e
 	return {}
 
-static func besonders(r: Raid, c: Charakter, id: String) -> void:
-	var e := besonders_daten(id)
+static func _besonders_optionen(r: Raid, c: Charakter, e: Dictionary) -> Array:
 	var optionen := []
 	for o in e.get("optionen", []):
 		var aktiv := true
@@ -354,8 +354,12 @@ static func besonders(r: Raid, c: Charakter, id: String) -> void:
 		if zeit > 0:
 			risiko = _zeit_risiko(r, c, zeit, risiko)
 		optionen.append(_opt(str(o.id), str(o.text), risiko, aktiv))
+	return optionen
+
+static func besonders(r: Raid, c: Charakter, id: String) -> void:
+	var e := besonders_daten(id)
 	r.schreibe(str(e.get("titel", "")) + ".")
-	r.offen = _ereignis("besonders", str(e.get("titel", "")), str(e.get("text", "")), optionen, {"id": id})
+	r.offen = _ereignis("besonders", str(e.get("titel", "")), str(e.get("text", "")), _besonders_optionen(r, c, e), {"id": id})
 
 static func _waehle_besonders(r: Raid, c: Charakter, option_id: String) -> void:
 	var e := besonders_daten(str(r.offen.daten.get("id", "")))
@@ -400,9 +404,41 @@ static func _waehle_besonders(r: Raid, c: Charakter, option_id: String) -> void:
 
 # ---------- Wahl ----------
 
+static func _setze(r: Raid, id: String, feld: String, wert: Variant) -> void:
+	for o in r.offen.get("optionen", []):
+		if o.id == id:
+			o[feld] = wert
+
+## Berechnet Risiko und Verfuegbarkeit der Optionen neu – noetig, wenn der Spieler
+## waehrend eines offenen Ereignisses etwas aus dem Rucksack benutzt hat.
+static func erneuere(r: Raid, c: Charakter) -> void:
+	if r.offen.is_empty():
+		return
+	var daten: Dictionary = r.offen.get("daten", {})
+	match str(r.offen.typ):
+		"versteck":
+			if str(daten.get("zustand", "")) == "verschlossen":
+				_setze(r, "dietrich", "aktiv", c.inventar.count_of("dietrich") > 0)
+				_setze(r, "aufbrechen", "aktiv", _hat_brecheisen(c))
+		"ort":
+			_setze(r, "durchsuchen", "risiko", _zeit_risiko(r, c, ORT_SCHRITTE, ORT_RISIKO))
+		"ueberlebender":
+			var t: Dictionary = daten.get("tausch", {})
+			if not t.is_empty():
+				_setze(r, "tauschen", "aktiv", c.inventar.count_of(str(t.will[0])) >= int(t.will[1]))
+			if daten.has("bitte"):
+				_setze(r, "helfen", "aktiv", c.inventar.count_of(str(daten.bitte[0])) >= int(daten.bitte[1]))
+		"anomalie":
+			_setze(r, "umgehen", "risiko", _zeit_risiko(r, c, ANOMALIE_SCHRITTE))
+		"strahlung":
+			_setze(r, "umgehen", "risiko", _zeit_risiko(r, c, STRAHLUNG_SCHRITTE))
+		"besonders":
+			r.offen.optionen = _besonders_optionen(r, c, besonders_daten(str(daten.get("id", ""))))
+
 static func waehle(r: Raid, c: Charakter, option_id: String) -> void:
 	if r.offen.is_empty() or r.beendet != "":
 		return
+	erneuere(r, c)
 	var gefunden := false
 	for o in r.offen.get("optionen", []):
 		if o.id == option_id:

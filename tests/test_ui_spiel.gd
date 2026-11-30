@@ -129,7 +129,7 @@ func test_step_button_advances_and_saves() -> void:
 	await frames(1)
 	assert_eq((m.raid as Raid).tiefe, 1)
 	assert_true((_n(m, "kopf") as Label).text.contains("Tiefe 1"))
-	assert_true((_n(m, "log") as Label).text.length() > 20)
+	assert_true(str(_n(m, "log").get("text")).length() > 20)
 	assert_eq((_gespeichert(m).raid as Raid).tiefe, 1)
 
 func test_open_event_shows_panel_and_blocks_walking() -> void:

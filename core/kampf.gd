@@ -20,6 +20,7 @@ const FLUCHT_PLUS := 15
 const FLUCHT_PRO_GEGNER := 10
 const FLUCHT_LANGSAM := 15
 const FAUST := {"name": "Fäuste", "schaden": 4.0, "treffer": 70.0, "verschleiss": 0.0}
+const UEBERFALL_ANTEIL := 0.5
 const LOG_MAX := 30
 
 static func _log(r: Raid, zeile: String) -> void:
@@ -170,13 +171,13 @@ static func _schiesse(r: Raid, c: Charakter, kopf: bool, arg: int) -> bool:
 	var schuesse := mini(int(w.data().get("schuesse", 1)), w.geladen)
 	var treffer := 0
 	for i in schuesse:
+		var ziel := _ziel(r, arg)
+		if ziel.is_empty():
+			break   # niemand mehr da: keine Patrone verschwenden
 		w.geladen -= 1
 		if w.geladen_gefunden > 0:
 			w.geladen_gefunden -= 1
 		w.zustand = snappedf(maxf(w.zustand - float(w.data().get("verschleiss", 0.0)), 0.0), 0.001)
-		var ziel := _ziel(r, arg)
-		if ziel.is_empty():
-			break
 		if r.rng.chance(chance):
 			treffer += 1
 			_treffe(r, ziel, schaden_basis(w, kopf))
@@ -238,17 +239,21 @@ static func gegner_zug(r: Raid, c: Charakter, gewaehlt: bool) -> void:
 				_log(r, "%s verfehlt dich." % g.name)
 				continue
 			var roh := r.rng.randf_range(float(d.schaden[0]), float(d.schaden[1]))
-			var echt := c.werte.schaden(roh * (1.0 - abzug), gewaehlt)
+			var menge := roh * (1.0 - abzug)
+			if not gewaehlt:
+				# Ueberfall: der Erstschlag nimmt hoechstens die Haelfte des aktuellen Lebens.
+				menge = minf(menge, c.werte.leben * UEBERFALL_ANTEIL)
+			var echt := c.werte.schaden(menge, gewaehlt)
 			abgefangen += roh * abzug
 			_log(r, "%s trifft dich (−%d)." % [g.name, int(round(echt))])
 			if r.rng.chance(float(d.get("blutung_chance", 0.0))):
-				if r.rng.chance(float(d.get("schwer_anteil", 0.0))):
+				if gewaehlt and r.rng.chance(float(d.get("schwer_anteil", 0.0))):
 					c.werte.setze("blutung_schwer")
 					_log(r, "Du blutest stark!")
 				elif not c.werte.hat("blutung_leicht"):
 					c.werte.setze("blutung_leicht")
 					_log(r, "Du blutest.")
-			if not c.werte.hat("krank") and r.rng.chance(float(d.get("krank_chance", 0.0))):
+			if gewaehlt and not c.werte.hat("krank") and r.rng.chance(float(d.get("krank_chance", 0.0))):
 				c.werte.setze("krank")
 				_log(r, "Die Wunde entzündet sich. Du wirst krank.")
 	if abgefangen > 0.0:

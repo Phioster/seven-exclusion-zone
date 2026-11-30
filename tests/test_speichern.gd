@@ -199,8 +199,9 @@ func test_newer_version_file_not_overwritten() -> void:
 	var f := FileAccess.open(ORDNER + "/slot_2.json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(d))
 	f.close()
-	assert_eq(sm.lade(2).status, "beschaedigt")
-	assert_true(FileAccess.get_file_as_string(ORDNER + "/slot_2.json.bak").contains("99"))
+	assert_eq(sm.lade(2).status, "neuer")
+	assert_true(FileAccess.get_file_as_string(ORDNER + "/slot_2.json").contains("99"), "bleibt unangetastet")
+	assert_false(sm.speichere(2, a[1], null))
 
 func test_delete_slot() -> void:
 	var sm := _sm()
