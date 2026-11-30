@@ -1,0 +1,74 @@
+[
+ {
+  "id": "hund",
+  "name": "Verwilderter Hund",
+  "leben": 30,
+  "schaden": [
+   6,
+   10
+  ],
+  "treffer": 70,
+  "angriffe": 1,
+  "blutung_chance": 0.2,
+  "schwer_anteil": 0.1,
+  "krank_chance": 0.0,
+  "xp": 4,
+  "beute_tabelle": "gegner_hund",
+  "flucht_malus": 10,
+  "laut": false
+ },
+ {
+  "id": "pluenderer",
+  "name": "Plünderer",
+  "leben": 50,
+  "schaden": [
+   8,
+   14
+  ],
+  "treffer": 55,
+  "angriffe": 1,
+  "blutung_chance": 0.25,
+  "schwer_anteil": 0.25,
+  "krank_chance": 0.0,
+  "xp": 8,
+  "beute_tabelle": "gegner_pluenderer",
+  "flucht_malus": 0,
+  "laut": true
+ },
+ {
+  "id": "einzelgaenger",
+  "name": "Aggressiver Einzelgänger",
+  "leben": 60,
+  "schaden": [
+   10,
+   16
+  ],
+  "treffer": 60,
+  "angriffe": 1,
+  "blutung_chance": 0.3,
+  "schwer_anteil": 0.3,
+  "krank_chance": 0.0,
+  "xp": 10,
+  "beute_tabelle": "gegner_einzelgaenger",
+  "flucht_malus": 0,
+  "laut": true
+ },
+ {
+  "id": "infizierter",
+  "name": "Infizierter",
+  "leben": 80,
+  "schaden": [
+   12,
+   18
+  ],
+  "treffer": 65,
+  "angriffe": 1,
+  "blutung_chance": 0.35,
+  "schwer_anteil": 0.3,
+  "krank_chance": 0.15,
+  "xp": 15,
+  "beute_tabelle": "gegner_infizierter",
+  "flucht_malus": 5,
+  "laut": false
+ }
+]

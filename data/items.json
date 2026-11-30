@@ -1,0 +1,758 @@
+[
+ {
+  "id": "dosenbohnen",
+  "name": "Dosenbohnen",
+  "kat": "essen",
+  "gewicht": 0.4,
+  "stapel": 3,
+  "wert": 12,
+  "selten": 0,
+  "wirkung": {
+   "hunger": 30
+  }
+ },
+ {
+  "id": "dosenwurst",
+  "name": "Dosenwurst",
+  "kat": "essen",
+  "gewicht": 0.4,
+  "stapel": 3,
+  "wert": 15,
+  "selten": 0,
+  "wirkung": {
+   "hunger": 35
+  }
+ },
+ {
+  "id": "graubrot",
+  "name": "Graubrot",
+  "kat": "essen",
+  "gewicht": 0.3,
+  "stapel": 2,
+  "wert": 8,
+  "selten": 0,
+  "wirkung": {
+   "hunger": 20
+  }
+ },
+ {
+  "id": "zwieback",
+  "name": "Zwieback",
+  "kat": "essen",
+  "gewicht": 0.15,
+  "stapel": 4,
+  "wert": 5,
+  "selten": 0,
+  "wirkung": {
+   "hunger": 10
+  }
+ },
+ {
+  "id": "schokolade",
+  "name": "Tafel Schokolade",
+  "kat": "essen",
+  "gewicht": 0.1,
+  "stapel": 4,
+  "wert": 10,
+  "selten": 0,
+  "wirkung": {
+   "hunger": 8,
+   "energie": 10
+  }
+ },
+ {
+  "id": "aepfel",
+  "name": "Äpfel",
+  "kat": "essen",
+  "gewicht": 0.3,
+  "stapel": 3,
+  "wert": 6,
+  "selten": 0,
+  "wirkung": {
+   "hunger": 12,
+   "durst": 5
+  }
+ },
+ {
+  "id": "rohes_fleisch",
+  "name": "Rohes Fleisch",
+  "kat": "essen",
+  "gewicht": 0.5,
+  "stapel": 2,
+  "wert": 6,
+  "selten": 0,
+  "wirkung": {
+   "hunger": 25,
+   "risiko_krank": 0.5
+  }
+ },
+ {
+  "id": "wasser",
+  "name": "Wasserflasche",
+  "kat": "trinken",
+  "gewicht": 0.5,
+  "stapel": 3,
+  "wert": 10,
+  "selten": 0,
+  "wirkung": {
+   "durst": 35
+  }
+ },
+ {
+  "id": "sprudel",
+  "name": "Sprudel",
+  "kat": "trinken",
+  "gewicht": 0.5,
+  "stapel": 3,
+  "wert": 9,
+  "selten": 0,
+  "wirkung": {
+   "durst": 30
+  }
+ },
+ {
+  "id": "limo",
+  "name": "Zitronenlimonade",
+  "kat": "trinken",
+  "gewicht": 0.35,
+  "stapel": 3,
+  "wert": 8,
+  "selten": 0,
+  "wirkung": {
+   "durst": 25,
+   "energie": 5
+  }
+ },
+ {
+  "id": "kaffee",
+  "name": "Thermoskaffee",
+  "kat": "trinken",
+  "gewicht": 0.4,
+  "stapel": 2,
+  "wert": 14,
+  "selten": 0,
+  "wirkung": {
+   "durst": 15,
+   "energie": 20,
+   "waerme": 10
+  }
+ },
+ {
+  "id": "schmutzwasser",
+  "name": "Regenwasser",
+  "kat": "trinken",
+  "gewicht": 0.5,
+  "stapel": 3,
+  "wert": 2,
+  "selten": 0,
+  "wirkung": {
+   "durst": 30,
+   "risiko_krank": 0.35
+  }
+ },
+ {
+  "id": "korn",
+  "name": "Kornbrand",
+  "kat": "trinken",
+  "gewicht": 0.3,
+  "stapel": 2,
+  "wert": 18,
+  "selten": 1,
+  "wirkung": {
+   "durst": -5,
+   "waerme": 15,
+   "strahlung": -5
+  }
+ },
+ {
+  "id": "verband",
+  "name": "Verband",
+  "kat": "med",
+  "gewicht": 0.05,
+  "stapel": 5,
+  "wert": 10,
+  "selten": 0,
+  "wirkung": {
+   "leben": 5,
+   "heilt": [
+    "blutung_leicht"
+   ]
+  }
+ },
+ {
+  "id": "druckverband",
+  "name": "Druckverband",
+  "kat": "med",
+  "gewicht": 0.1,
+  "stapel": 3,
+  "wert": 25,
+  "selten": 1,
+  "wirkung": {
+   "leben": 5,
+   "heilt": [
+    "blutung_schwer",
+    "blutung_leicht"
+   ]
+  }
+ },
+ {
+  "id": "schmerzmittel",
+  "name": "Schmerzmittel",
+  "kat": "med",
+  "gewicht": 0.05,
+  "stapel": 4,
+  "wert": 20,
+  "selten": 0,
+  "wirkung": {
+   "leben": 15
+  }
+ },
+ {
+  "id": "antibiotikum",
+  "name": "Antibiotikum",
+  "kat": "med",
+  "gewicht": 0.05,
+  "stapel": 3,
+  "wert": 40,
+  "selten": 1,
+  "wirkung": {
+   "heilt": [
+    "krank"
+   ]
+  }
+ },
+ {
+  "id": "kohletabletten",
+  "name": "Kohletabletten",
+  "kat": "med",
+  "gewicht": 0.05,
+  "stapel": 4,
+  "wert": 18,
+  "selten": 0,
+  "wirkung": {
+   "heilt": [
+    "vergiftet"
+   ]
+  }
+ },
+ {
+  "id": "jodtabletten",
+  "name": "Jodtabletten",
+  "kat": "med",
+  "gewicht": 0.05,
+  "stapel": 4,
+  "wert": 35,
+  "selten": 1,
+  "wirkung": {
+   "strahlung": -30,
+   "heilt": [
+    "strahlenkrank"
+   ]
+  }
+ },
+ {
+  "id": "verbandskasten",
+  "name": "Verbandskasten",
+  "kat": "med",
+  "gewicht": 0.6,
+  "stapel": 1,
+  "wert": 70,
+  "selten": 1,
+  "wirkung": {
+   "leben": 40,
+   "heilt": [
+    "blutung_schwer",
+    "blutung_leicht"
+   ]
+  }
+ },
+ {
+  "id": "kuechenmesser",
+  "name": "Küchenmesser",
+  "kat": "waffe",
+  "gewicht": 0.2,
+  "stapel": 1,
+  "wert": 8,
+  "selten": 0,
+  "art": "nahkampf",
+  "schaden": 10,
+  "treffer": 80,
+  "schuesse": 1,
+  "magazin": 0,
+  "kaliber": "",
+  "laut": false,
+  "verschleiss": 0.4
+ },
+ {
+  "id": "brecheisen",
+  "name": "Brecheisen",
+  "kat": "waffe",
+  "gewicht": 1.5,
+  "stapel": 1,
+  "wert": 20,
+  "selten": 0,
+  "art": "nahkampf",
+  "schaden": 16,
+  "treffer": 70,
+  "schuesse": 1,
+  "magazin": 0,
+  "kaliber": "",
+  "laut": false,
+  "verschleiss": 0.2
+ },
+ {
+  "id": "beil",
+  "name": "Beil",
+  "kat": "waffe",
+  "gewicht": 1.2,
+  "stapel": 1,
+  "wert": 25,
+  "selten": 0,
+  "art": "nahkampf",
+  "schaden": 20,
+  "treffer": 65,
+  "schuesse": 1,
+  "magazin": 0,
+  "kaliber": "",
+  "laut": false,
+  "verschleiss": 0.3
+ },
+ {
+  "id": "pistole_9mm",
+  "name": "Pistole 9 mm",
+  "kat": "waffe",
+  "gewicht": 0.9,
+  "stapel": 1,
+  "wert": 120,
+  "selten": 0,
+  "art": "pistole",
+  "schaden": 14,
+  "treffer": 70,
+  "schuesse": 2,
+  "magazin": 8,
+  "kaliber": "muni_9mm",
+  "laut": true,
+  "verschleiss": 0.5
+ },
+ {
+  "id": "dienstpistole",
+  "name": "Alte Dienstpistole",
+  "kat": "waffe",
+  "gewicht": 1.0,
+  "stapel": 1,
+  "wert": 160,
+  "selten": 1,
+  "art": "pistole",
+  "schaden": 16,
+  "treffer": 72,
+  "schuesse": 2,
+  "magazin": 8,
+  "kaliber": "muni_9mm",
+  "laut": true,
+  "verschleiss": 0.5
+ },
+ {
+  "id": "rohrwaffe",
+  "name": "Rohrwaffe",
+  "kat": "waffe",
+  "gewicht": 1.8,
+  "stapel": 1,
+  "wert": 40,
+  "selten": 0,
+  "art": "flinte",
+  "schaden": 22,
+  "treffer": 50,
+  "schuesse": 1,
+  "magazin": 1,
+  "kaliber": "muni_schrot",
+  "laut": true,
+  "verschleiss": 3.0
+ },
+ {
+  "id": "doppelflinte",
+  "name": "Doppelflinte",
+  "kat": "waffe",
+  "gewicht": 3.0,
+  "stapel": 1,
+  "wert": 220,
+  "selten": 1,
+  "art": "flinte",
+  "schaden": 38,
+  "treffer": 65,
+  "schuesse": 1,
+  "magazin": 2,
+  "kaliber": "muni_schrot",
+  "laut": true,
+  "verschleiss": 0.6
+ },
+ {
+  "id": "kk_gewehr",
+  "name": "Kleinkalibergewehr",
+  "kat": "waffe",
+  "gewicht": 2.4,
+  "stapel": 1,
+  "wert": 180,
+  "selten": 0,
+  "art": "gewehr",
+  "schaden": 10,
+  "treffer": 80,
+  "schuesse": 3,
+  "magazin": 10,
+  "kaliber": "muni_22",
+  "laut": true,
+  "verschleiss": 0.3
+ },
+ {
+  "id": "jagdgewehr",
+  "name": "Jagdgewehr",
+  "kat": "waffe",
+  "gewicht": 3.4,
+  "stapel": 1,
+  "wert": 320,
+  "selten": 1,
+  "art": "gewehr",
+  "schaden": 45,
+  "treffer": 78,
+  "schuesse": 1,
+  "magazin": 4,
+  "kaliber": "muni_762",
+  "laut": true,
+  "verschleiss": 0.5
+ },
+ {
+  "id": "karabiner",
+  "name": "Selbstladekarabiner",
+  "kat": "waffe",
+  "gewicht": 3.8,
+  "stapel": 1,
+  "wert": 380,
+  "selten": 2,
+  "art": "gewehr",
+  "schaden": 18,
+  "treffer": 72,
+  "schuesse": 3,
+  "magazin": 10,
+  "kaliber": "muni_762",
+  "laut": true,
+  "verschleiss": 0.4
+ },
+ {
+  "id": "schalldaempfer",
+  "name": "Schalldämpfer",
+  "kat": "aufsatz",
+  "gewicht": 0.3,
+  "stapel": 1,
+  "wert": 150,
+  "selten": 2,
+  "platz": "muendung",
+  "schaden_faktor": 0.9,
+  "leise": true,
+  "passt": [
+   "pistole"
+  ]
+ },
+ {
+  "id": "muni_9mm",
+  "name": "9-mm-Patronen",
+  "kat": "munition",
+  "gewicht": 0.012,
+  "stapel": 50,
+  "wert": 2,
+  "selten": 0
+ },
+ {
+  "id": "muni_22",
+  "name": "Kleinkaliberpatronen",
+  "kat": "munition",
+  "gewicht": 0.004,
+  "stapel": 60,
+  "wert": 1,
+  "selten": 0
+ },
+ {
+  "id": "muni_schrot",
+  "name": "Schrotpatronen",
+  "kat": "munition",
+  "gewicht": 0.04,
+  "stapel": 20,
+  "wert": 3,
+  "selten": 0
+ },
+ {
+  "id": "muni_762",
+  "name": "Gewehrpatronen 7,62",
+  "kat": "munition",
+  "gewicht": 0.02,
+  "stapel": 40,
+  "wert": 4,
+  "selten": 1
+ },
+ {
+  "id": "arbeitsjacke",
+  "name": "Arbeitsjacke",
+  "kat": "ruestung",
+  "gewicht": 1.0,
+  "stapel": 1,
+  "wert": 25,
+  "selten": 0,
+  "platz": "weste",
+  "schutz": 5,
+  "waerme": 15
+ },
+ {
+  "id": "lederjacke",
+  "name": "Lederjacke",
+  "kat": "ruestung",
+  "gewicht": 1.6,
+  "stapel": 1,
+  "wert": 60,
+  "selten": 0,
+  "platz": "weste",
+  "schutz": 10,
+  "waerme": 12
+ },
+ {
+  "id": "schutzweste_leicht",
+  "name": "Leichte Schutzweste",
+  "kat": "ruestung",
+  "gewicht": 3.0,
+  "stapel": 1,
+  "wert": 250,
+  "selten": 1,
+  "platz": "weste",
+  "schutz": 25,
+  "waerme": 8
+ },
+ {
+  "id": "bauhelm",
+  "name": "Bauhelm",
+  "kat": "ruestung",
+  "gewicht": 0.4,
+  "stapel": 1,
+  "wert": 20,
+  "selten": 0,
+  "platz": "helm",
+  "schutz": 8,
+  "waerme": 2
+ },
+ {
+  "id": "wollmuetze",
+  "name": "Wollmütze",
+  "kat": "ruestung",
+  "gewicht": 0.1,
+  "stapel": 1,
+  "wert": 10,
+  "selten": 0,
+  "platz": "helm",
+  "schutz": 1,
+  "waerme": 8
+ },
+ {
+  "id": "stoffbeutel",
+  "name": "Stoffbeutel",
+  "kat": "rucksack",
+  "gewicht": 0.2,
+  "stapel": 1,
+  "wert": 10,
+  "selten": 0,
+  "plaetze": 4,
+  "tragkraft": 3.0
+ },
+ {
+  "id": "wanderrucksack",
+  "name": "Wanderrucksack",
+  "kat": "rucksack",
+  "gewicht": 1.0,
+  "stapel": 1,
+  "wert": 90,
+  "selten": 0,
+  "plaetze": 10,
+  "tragkraft": 8.0
+ },
+ {
+  "id": "grosser_rucksack",
+  "name": "Großer Rucksack",
+  "kat": "rucksack",
+  "gewicht": 1.8,
+  "stapel": 1,
+  "wert": 220,
+  "selten": 1,
+  "plaetze": 16,
+  "tragkraft": 14.0
+ },
+ {
+  "id": "schrott",
+  "name": "Schrott",
+  "kat": "material",
+  "gewicht": 0.5,
+  "stapel": 10,
+  "wert": 3,
+  "selten": 0
+ },
+ {
+  "id": "naegel",
+  "name": "Nägel",
+  "kat": "material",
+  "gewicht": 0.1,
+  "stapel": 10,
+  "wert": 2,
+  "selten": 0
+ },
+ {
+  "id": "draht",
+  "name": "Draht",
+  "kat": "material",
+  "gewicht": 0.2,
+  "stapel": 10,
+  "wert": 4,
+  "selten": 0
+ },
+ {
+  "id": "klebeband",
+  "name": "Klebeband",
+  "kat": "material",
+  "gewicht": 0.15,
+  "stapel": 10,
+  "wert": 8,
+  "selten": 0
+ },
+ {
+  "id": "stoff",
+  "name": "Stoff",
+  "kat": "material",
+  "gewicht": 0.1,
+  "stapel": 10,
+  "wert": 2,
+  "selten": 0
+ },
+ {
+  "id": "gluehlampe",
+  "name": "Glühlampe",
+  "kat": "material",
+  "gewicht": 0.05,
+  "stapel": 10,
+  "wert": 6,
+  "selten": 0
+ },
+ {
+  "id": "batterie",
+  "name": "Batterie",
+  "kat": "material",
+  "gewicht": 0.1,
+  "stapel": 10,
+  "wert": 10,
+  "selten": 0
+ },
+ {
+  "id": "dietrich",
+  "name": "Dietrich",
+  "kat": "werkzeug",
+  "gewicht": 0.02,
+  "stapel": 5,
+  "wert": 20,
+  "selten": 0
+ },
+ {
+  "id": "feuerzeug",
+  "name": "Feuerzeug",
+  "kat": "werkzeug",
+  "gewicht": 0.03,
+  "stapel": 1,
+  "wert": 10,
+  "selten": 0
+ },
+ {
+  "id": "geigerzaehler",
+  "name": "Geigerzähler",
+  "kat": "werkzeug",
+  "gewicht": 0.5,
+  "stapel": 1,
+  "wert": 180,
+  "selten": 1
+ },
+ {
+  "id": "detektor_einfach",
+  "name": "Einfacher Detektor",
+  "kat": "werkzeug",
+  "gewicht": 0.6,
+  "stapel": 1,
+  "wert": 300,
+  "selten": 2
+ },
+ {
+  "id": "werkzeugkasten",
+  "name": "Werkzeugkasten",
+  "kat": "werkzeug",
+  "gewicht": 2.5,
+  "stapel": 1,
+  "wert": 80,
+  "selten": 1
+ },
+ {
+  "id": "armbanduhr",
+  "name": "Armbanduhr",
+  "kat": "wertsache",
+  "gewicht": 0.08,
+  "stapel": 1,
+  "wert": 60,
+  "selten": 1
+ },
+ {
+  "id": "silberbesteck",
+  "name": "Silberbesteck",
+  "kat": "wertsache",
+  "gewicht": 0.5,
+  "stapel": 1,
+  "wert": 90,
+  "selten": 1
+ },
+ {
+  "id": "bargeld",
+  "name": "Bündel Bargeld",
+  "kat": "wertsache",
+  "gewicht": 0.01,
+  "stapel": 50,
+  "wert": 5,
+  "selten": 0
+ },
+ {
+  "id": "dok_brief",
+  "name": "Brief aus dem Briefkasten",
+  "kat": "dokument",
+  "gewicht": 0.01,
+  "stapel": 1,
+  "wert": 0,
+  "selten": 0,
+  "text": "Liebe Hilde,\n\nsie sagen, es ist nur für ein paar Tage. Nimm nichts Schweres mit, nur die Papiere und was Warmes. Ich schließe ab und komme mit dem zweiten Bus nach. Den Schlüssel lege ich unter den Blumenkübel, wie immer.\n\nDein Karl"
+ },
+ {
+  "id": "dok_evakuierung",
+  "name": "Evakuierungsbescheid",
+  "kat": "dokument",
+  "gewicht": 0.01,
+  "stapel": 1,
+  "wert": 0,
+  "selten": 0,
+  "text": "AMTLICHE ANORDNUNG\n\nAufgrund eines industriellen Zwischenfalls wird die Ortschaft Kaiserfeld vorsorglich geräumt. Sammelpunkt: Bushaltestelle Dorfkern. Pro Person ein Gepäckstück. Haustiere können nicht befördert werden.\n\nDie Rückkehr wird angeordnet, sobald die Lage es erlaubt."
+ },
+ {
+  "id": "dok_schichtplan",
+  "name": "Schichtplan der Zeche",
+  "kat": "dokument",
+  "gewicht": 0.01,
+  "stapel": 1,
+  "wert": 0,
+  "selten": 0,
+  "text": "Zeche Kaiserfeld – Schichtplan\n\nFrühschicht: wie gehabt.\nSpätschicht: entfällt bis auf Weiteres.\nNachtschicht: entfällt bis auf Weiteres.\n\nHandschriftlich am Rand: „Warum sagt uns keiner was? Der Werkschutz lässt niemanden mehr aufs Gelände.“"
+ },
+ {
+  "id": "dok_fahrplan",
+  "name": "Fahrplan vom Alten Bahnhof",
+  "kat": "dokument",
+  "gewicht": 0.01,
+  "stapel": 1,
+  "wert": 0,
+  "selten": 0,
+  "text": "Haltepunkt Kaiserfeld – Abfahrten Richtung Innenstadt\n\nAlle Zeiten sind mit Kugelschreiber durchgestrichen. Darunter steht: „Letzter Zug kam nicht mehr. Wir gehen zu Fuß nach Westen.“"
+ }
+]
