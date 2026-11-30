@@ -8,6 +8,7 @@ const SUITES := [
 	"res://tests/test_database.gd",
 	"res://tests/test_inventar.gd",
 	"res://tests/test_werte.gd",
+	"res://tests/test_charakter.gd",
 ]
 
 func _initialize() -> void:

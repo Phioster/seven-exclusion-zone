@@ -1,0 +1,359 @@
+[
+ {
+  "id": "streuner",
+  "name": "Streuner",
+  "geschichte": "Du hast dich schon vor der Sperrung mit Gelegenheitsarbeiten durchgeschlagen. Als die Zäune kamen, bist du einfach geblieben. Du kannst von allem ein bisschen und von nichts besonders viel.",
+  "vorteil_text": "Ausgewogene Ausrüstung.",
+  "nachteil_text": "Kein besonderer Vorteil.",
+  "ausruestung": {
+   "waffe": "pistole_9mm",
+   "nahkampf": "kuechenmesser",
+   "weste": "arbeitsjacke",
+   "rucksack": "stoffbeutel"
+  },
+  "geladen": 8,
+  "mods": {},
+  "items": [
+   [
+    "muni_9mm",
+    24
+   ],
+   [
+    "verband",
+    2
+   ],
+   [
+    "dosenbohnen",
+    1
+   ],
+   [
+    "wasser",
+    1
+   ],
+   [
+    "feuerzeug",
+    1
+   ]
+  ],
+  "vorteile": [],
+  "spaeter": []
+ },
+ {
+  "id": "sanitaeter",
+  "name": "Sanitäter",
+  "geschichte": "Du bist bei der Evakuierung im Rettungswagen mitgefahren, bis der Sprit alle war. Die Tasche hast du behalten. Menschen zusammenflicken kannst du besser als auf sie schießen.",
+  "vorteil_text": "Heilmittel wirken 25 % stärker. Viele Medikamente.",
+  "nachteil_text": "Keine Schusswaffe, nur ein Messer.",
+  "ausruestung": {
+   "nahkampf": "kuechenmesser",
+   "weste": "arbeitsjacke",
+   "rucksack": "stoffbeutel"
+  },
+  "geladen": 0,
+  "mods": {},
+  "items": [
+   [
+    "verband",
+    5
+   ],
+   [
+    "druckverband",
+    2
+   ],
+   [
+    "schmerzmittel",
+    3
+   ],
+   [
+    "antibiotikum",
+    1
+   ],
+   [
+    "kohletabletten",
+    2
+   ],
+   [
+    "verbandskasten",
+    1
+   ],
+   [
+    "graubrot",
+    1
+   ],
+   [
+    "wasser",
+    1
+   ]
+  ],
+  "vorteile": [
+   "heilung_plus"
+  ],
+  "spaeter": []
+ },
+ {
+  "id": "soldat",
+  "name": "Soldat",
+  "geschichte": "Du hast am Sperrring gestanden, bis keine Befehle mehr kamen. Irgendwann bist du losgegangen, mit dem Gewehr und sonst nicht viel. Schießen hast du gelernt, Vorräte anlegen nicht.",
+  "vorteil_text": "+10 % Trefferchance. Gewehr und Schutzweste.",
+  "nachteil_text": "Kaum Essen und Medikamente.",
+  "ausruestung": {
+   "waffe": "karabiner",
+   "nahkampf": "kuechenmesser",
+   "weste": "schutzweste_leicht",
+   "helm": "bauhelm",
+   "rucksack": "stoffbeutel"
+  },
+  "geladen": 10,
+  "mods": {},
+  "items": [
+   [
+    "muni_762",
+    20
+   ],
+   [
+    "verband",
+    1
+   ],
+   [
+    "zwieback",
+    1
+   ]
+  ],
+  "vorteile": [
+   "treffer_plus"
+  ],
+  "spaeter": []
+ },
+ {
+  "id": "pluenderer",
+  "name": "Plünderer",
+  "geschichte": "Verlassene Häuser waren für dich schon immer eine Einladung. Du kennst jedes Schloss in Kaiserfeld und weißt, wo die Leute ihre Sachen verstecken. Kämpfen überlässt du lieber anderen.",
+  "vorteil_text": "Schlösser öffnen sich leichter (+20 %). Großer Rucksack, Dietriche.",
+  "nachteil_text": "Schwache, unzuverlässige Waffe.",
+  "ausruestung": {
+   "waffe": "rohrwaffe",
+   "nahkampf": "brecheisen",
+   "weste": "lederjacke",
+   "rucksack": "grosser_rucksack"
+  },
+  "geladen": 1,
+  "mods": {},
+  "items": [
+   [
+    "muni_schrot",
+    6
+   ],
+   [
+    "dietrich",
+    5
+   ],
+   [
+    "dosenbohnen",
+    1
+   ],
+   [
+    "wasser",
+    1
+   ],
+   [
+    "verband",
+    1
+   ]
+  ],
+  "vorteile": [
+   "schloss_plus"
+  ],
+  "spaeter": []
+ },
+ {
+  "id": "jaeger",
+  "name": "Jäger",
+  "geschichte": "Dein Revier lag am Rand vom Dornwald. Als die Tiere sich veränderten, hast du es als einer der Ersten gemerkt. Du triffst, was du anvisierst, aber du hast nur wenige Schüsse.",
+  "vorteil_text": "Mehr Fleisch und Beute von Tieren. Starkes Jagdgewehr.",
+  "nachteil_text": "Ein Schuss pro Runde, wenig Munition.",
+  "ausruestung": {
+   "waffe": "jagdgewehr",
+   "nahkampf": "beil",
+   "weste": "lederjacke",
+   "helm": "wollmuetze",
+   "rucksack": "stoffbeutel"
+  },
+  "geladen": 4,
+  "mods": {},
+  "items": [
+   [
+    "muni_762",
+    8
+   ],
+   [
+    "dosenwurst",
+    1
+   ],
+   [
+    "wasser",
+    1
+   ],
+   [
+    "verband",
+    1
+   ],
+   [
+    "feuerzeug",
+    1
+   ]
+  ],
+  "vorteile": [
+   "jagd_plus"
+  ],
+  "spaeter": []
+ },
+ {
+  "id": "mechaniker",
+  "name": "Mechaniker",
+  "geschichte": "Zwanzig Jahre Werkstatt auf dem Zechenhof. Du bekommst fast alles wieder zum Laufen, wenn man dir Schrott und Klebeband gibt. Deine Waffe hast du dir selbst gebaut, und so schießt sie auch.",
+  "vorteil_text": "Reparieren und Basteln kostet weniger. Werkzeug und Material.",
+  "nachteil_text": "Selbstgebaute, schlechte Waffe.",
+  "ausruestung": {
+   "waffe": "rohrwaffe",
+   "nahkampf": "brecheisen",
+   "weste": "arbeitsjacke",
+   "helm": "bauhelm",
+   "rucksack": "wanderrucksack"
+  },
+  "geladen": 1,
+  "mods": {},
+  "items": [
+   [
+    "muni_schrot",
+    5
+   ],
+   [
+    "werkzeugkasten",
+    1
+   ],
+   [
+    "schrott",
+    6
+   ],
+   [
+    "klebeband",
+    2
+   ],
+   [
+    "draht",
+    2
+   ],
+   [
+    "graubrot",
+    1
+   ],
+   [
+    "wasser",
+    1
+   ],
+   [
+    "verband",
+    1
+   ]
+  ],
+  "vorteile": [
+   "basteln_plus"
+  ],
+  "spaeter": [
+   "basteln_plus"
+  ]
+ },
+ {
+  "id": "schmuggler",
+  "name": "Schmuggler",
+  "geschichte": "Du hast Waren durch den Zaun gebracht, als andere noch auf die Rückkehr gewartet haben. Du kennst die Preise, die Schleichwege und den Wert von Stille. Verbandszeug hast du nie gebraucht – bisher.",
+  "vorteil_text": "Bessere Händlerpreise, +15 % Fluchtchance. Pistole mit Schalldämpfer, Bargeld.",
+  "nachteil_text": "Keine Medikamente, keine Nahkampfwaffe.",
+  "ausruestung": {
+   "waffe": "pistole_9mm",
+   "weste": "lederjacke",
+   "rucksack": "stoffbeutel"
+  },
+  "geladen": 8,
+  "mods": {
+   "muendung": "schalldaempfer"
+  },
+  "items": [
+   [
+    "muni_9mm",
+    16
+   ],
+   [
+    "bargeld",
+    30
+   ],
+   [
+    "korn",
+    1
+   ],
+   [
+    "zwieback",
+    1
+   ],
+   [
+    "sprudel",
+    1
+   ]
+  ],
+  "vorteile": [
+   "handel_plus",
+   "flucht_plus"
+  ],
+  "spaeter": [
+   "handel_plus"
+  ]
+ },
+ {
+  "id": "forscher",
+  "name": "Forscher",
+  "geschichte": "Du bist freiwillig hineingegangen, mit Messgeräten statt Waffen. Du willst wissen, was damals wirklich passiert ist. Die Geräte wiegen schwer, und ein Messer ist kein Argument gegen einen Hund.",
+  "vorteil_text": "Strahlung baut sich halb so schnell auf, Artefakte leichter zu finden. Geigerzähler und Detektor.",
+  "nachteil_text": "Nur ein Messer, 4 kg weniger Tragkraft.",
+  "ausruestung": {
+   "nahkampf": "kuechenmesser",
+   "weste": "arbeitsjacke",
+   "rucksack": "stoffbeutel"
+  },
+  "geladen": 0,
+  "mods": {},
+  "items": [
+   [
+    "geigerzaehler",
+    1
+   ],
+   [
+    "detektor_einfach",
+    1
+   ],
+   [
+    "jodtabletten",
+    3
+   ],
+   [
+    "verband",
+    2
+   ],
+   [
+    "schokolade",
+    2
+   ],
+   [
+    "wasser",
+    2
+   ]
+  ],
+  "vorteile": [
+   "strahlung_minus",
+   "artefakt_plus",
+   "tragkraft_minus"
+  ],
+  "spaeter": [
+   "artefakt_plus"
+  ]
+ }
+]
