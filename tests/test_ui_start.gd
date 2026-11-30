@@ -48,7 +48,7 @@ func test_create_character_saves_and_goes_to_base() -> void:
 	await frames(1)
 	(m.find_child("name_feld", true, false) as LineEdit).text = "  Erna  "
 	_k(m, "paket_soldat").pressed.emit()
-	assert_true((m.find_child("detail", true, false) as Label).text.contains("Sperrring"))
+	assert_true(str(m.aktuell.detail_text()).contains("Sperrring"))
 	(m.find_child("hart", true, false) as CheckButton).button_pressed = true
 	_k(m, "anlegen").pressed.emit()
 	await frames(1)
@@ -66,16 +66,33 @@ func test_all_eight_packages_selectable_with_description() -> void:
 	var m := await _main()
 	_k(m, "slot_0").pressed.emit()
 	await frames(1)
-	var detail := m.find_child("detail", true, false) as Label
 	for p in db().tabelle("pakete"):
 		_k(m, "paket_%s" % p.id).pressed.emit()
-		assert_true(detail.text.contains(str(p.name)), p.id)
-		assert_true(detail.text.contains("Ausrüstung"), p.id)
+		var t := str(m.aktuell.detail_text())
+		assert_true(t.contains(str(p.geschichte)), p.id)
+		assert_true(t.contains("Ausrüstung"), p.id)
+		assert_true(t.contains(str(p.vorteil_text)), p.id)
+		assert_true(t.contains(str(p.nachteil_text)), p.id)
 		assert_true(_k(m, "paket_%s" % p.id).button_pressed, p.id)
 	_k(m, "paket_mechaniker").pressed.emit()
-	assert_true(detail.text.contains("späteren Version"))
+	assert_true(str(m.aktuell.detail_text()).contains("späteren Version"))
 	_k(m, "paket_streuner").pressed.emit()
-	assert_false(detail.text.contains("späteren Version"))
+	assert_false(str(m.aktuell.detail_text()).contains("späteren Version"))
+
+## Auf einem 20:9-Handy (abzueglich Kamera-Aussparung) passt jede Paket-Beschreibung ohne Rollen.
+func test_package_description_fits_without_scrolling() -> void:
+	_leeren()
+	var m := await _main(Vector2(720, 1500))
+	_k(m, "slot_0").pressed.emit()
+	await frames(2)
+	var roll := m.find_child("detail_rollen", true, false) as ScrollContainer
+	assert_true(roll != null)
+	for p in db().tabelle("pakete"):
+		_k(m, "paket_%s" % p.id).pressed.emit()
+		await frames(2)
+		var inhalt := roll.get_child(0) as Control
+		assert_true(inhalt.size.y <= roll.size.y + 0.5, "%s: Inhalt %s > Platz %s" % [p.id, inhalt.size.y, roll.size.y])
+	assert_eq(pruefe_layout(m, Vector2(720, 1500)), "")
 
 func test_back_from_create() -> void:
 	_leeren()

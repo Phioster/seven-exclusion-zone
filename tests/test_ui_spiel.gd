@@ -199,6 +199,47 @@ func test_take_all_closes_window() -> void:
 	assert_true(_n(m, "Inventar") == null)
 	assert_eq((_gespeichert(m).charakter as Charakter).inventar.count_of("armbanduhr"), 1)
 
+## Im Beute-Fenster steht das Gefundene klar getrennt ueber dem eigenen Besitz.
+func test_loot_window_separates_found_from_own() -> void:
+	var m := await _raid()
+	var b: Array[ItemStack] = [ItemStack.make("armbanduhr"), ItemStack.make("verband")]
+	(m.raid as Raid).offen = EreignisRegeln.beute_fenster("Test", "x", b)
+	m.aktuell.aktualisiere()
+	await frames(1)
+	var gefunden := _n(m, "kopf_gefunden") as Label
+	var meins := _n(m, "kopf_meins") as Label
+	var angelegt := _n(m, "kopf_angelegt") as Label
+	assert_true(gefunden.text.contains("Gefunden") and gefunden.text.contains("mitnehmen"))
+	assert_true(meins.text.contains("Dein Rucksack"))
+	assert_true(_k(m, "beute_0").text.begins_with("＋"))
+	assert_true(gefunden.get_index() < _k(m, "beute_0").get_index())
+	assert_true(_k(m, "beute_1").get_index() < meins.get_index())
+	assert_true(meins.get_index() < _k(m, "inv_0").get_index())
+	assert_true(_k(m, "inv_0").get_index() < angelegt.get_index(), "Angelegtes steht im Beute-Fenster ganz unten")
+	assert_true(_k(m, "aus_waffe").get_index() > angelegt.get_index())
+
+func test_taking_last_loot_item_closes_window() -> void:
+	var m := await _raid()
+	var b: Array[ItemStack] = [ItemStack.make("armbanduhr"), ItemStack.make("verband")]
+	(m.raid as Raid).offen = EreignisRegeln.beute_fenster("Test", "x", b)
+	m.aktuell.aktualisiere()
+	await frames(1)
+	_k(m, "beute_0").pressed.emit()
+	await frames(1)
+	assert_true(_n(m, "Inventar") != null, "es liegt noch etwas da")
+	_k(m, "beute_0").pressed.emit()
+	await frames(1)
+	assert_true(_n(m, "Inventar") == null)
+	assert_true((m.raid as Raid).offen.is_empty())
+	assert_eq((_gespeichert(m).charakter as Charakter).inventar.count_of("armbanduhr"), 1)
+
+func test_backpack_keeps_equipped_first_outside_loot() -> void:
+	var m := await _raid()
+	_k(m, "rucksack").pressed.emit()
+	await frames(1)
+	assert_true(_n(m, "kopf_gefunden") == null)
+	assert_true((_n(m, "kopf_angelegt") as Label).get_index() < (_n(m, "kopf_meins") as Label).get_index())
+
 func test_backpack_use_equip_drop_read() -> void:
 	var m := await _raid()
 	var c: Charakter = m.charakter

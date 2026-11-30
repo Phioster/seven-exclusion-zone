@@ -15,6 +15,7 @@ var _kopf: Label
 var _meldung: Label
 var _titel: Label
 var _roll: ScrollContainer
+var _alles: Button
 
 const WERT_NAMEN := {"leben": "Leben", "hunger": "Hunger", "durst": "Durst", "energie": "Energie", "waerme": "Wärme", "strahlung": "Strahlung"}
 
@@ -47,9 +48,9 @@ func _ready() -> void:
 	v.add_child(_meldung)
 	var z := UI.zeile()
 	if modus == "beute":
-		var alles := UI.faerbe(UI.knopf("Alles nehmen", "alles_nehmen"), UI.GRUEN)
-		alles.pressed.connect(_alles_nehmen)
-		z.add_child(alles)
+		_alles = UI.faerbe(UI.knopf("Alles nehmen", "alles_nehmen"), UI.GRUEN)
+		_alles.pressed.connect(_alles_nehmen)
+		z.add_child(_alles)
 	var zu := UI.knopf("Fertig" if modus != "kampf" else "Zurück", "schliessen")
 	zu.pressed.connect(func() -> void: geschlossen.emit())
 	z.add_child(zu)
@@ -77,8 +78,11 @@ static func zeile_text(s: ItemStack) -> String:
 		extra.append(str(Daten.item(str(m)).get("name", m)))
 	return "%s\n%s" % [t, " · ".join(extra)]
 
-func _abschnitt(text: String) -> void:
-	_liste.add_child(UI.label(text, UI.SCHRIFT_KLEIN, UI.TEXT_MATT))
+func _abschnitt(text: String, name := "", farbe := UI.TEXT_MATT) -> void:
+	var l := UI.label(text, UI.SCHRIFT_KLEIN, farbe)
+	if name != "":
+		l.name = name
+	_liste.add_child(l)
 
 ## Was ein Gegenstand bewirkt, inklusive Risiko. Leer, wenn er nichts bewirkt.
 static func wirkung_text(d: Dictionary) -> String:
@@ -97,8 +101,10 @@ static func wirkung_text(d: Dictionary) -> String:
 		teile.append("⚠ %d %% Krankheitsrisiko" % int(float(w.risiko_krank) * 100))
 	return " · ".join(teile)
 
-func _reihe(text: String, name: String, bei: Callable, aktiv := true) -> void:
+func _reihe(text: String, name: String, bei: Callable, aktiv := true, farbe := Color(0, 0, 0, 0)) -> void:
 	var b := UI.knopf(text, name, false)
+	if farbe.a > 0.0:
+		UI.faerbe(b, farbe)
 	b.mouse_filter = Control.MOUSE_FILTER_PASS   # Wischen rollt die Liste
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size.y = 84
@@ -115,27 +121,37 @@ func zeige() -> void:
 	_roll.set_deferred("scroll_vertical", pos)
 	var inv := c().inventar
 	_titel.text = {"raid": "Rucksack", "beute": "Beute", "lager": "Lager", "kampf": "Was benutzen?"}[modus]
-	_kopf.text = "Plätze %d/%d · Gewicht %.1f/%.1f kg%s" % [inv.stapel.size(), inv.plaetze(), inv.gewicht(), inv.tragkraft(),
-		" · überladen" if inv.ist_langsam() else ""]
-	if modus == "beute" and r() != null and str(r().offen.get("typ", "")) == "beute":
+	_kopf.text = ""
+	_kopf.visible = modus == "beute"
+	var ist_beute := modus == "beute" and r() != null and str(r().offen.get("typ", "")) == "beute"
+	if ist_beute:
 		_titel.text = str(r().offen.get("titel", "Beute"))
-		_abschnitt(str(r().offen.get("text", "")))
+		_kopf.text = str(r().offen.get("text", ""))
 		var beute: Array = r().offen.beute
+		_abschnitt("Gefunden – antippen zum mitnehmen", "kopf_gefunden", UI.GRUEN.lightened(0.3))
 		for i in beute.size():
-			_reihe(zeile_text(ItemStack.from_dict(beute[i])), "beute_%d" % i, _nimm.bind(i))
+			_reihe("＋ " + zeile_text(ItemStack.from_dict(beute[i])), "beute_%d" % i, _nimm.bind(i), true, UI.GRUEN)
 		if beute.is_empty():
-			_abschnitt("(leer)")
+			_abschnitt("Hier liegt nichts mehr.")
+		if _alles != null:
+			_alles.disabled = beute.is_empty()
+		_liste.add_child(HSeparator.new())
 	if modus == "lager":
-		_abschnitt("Lager %d/%d – antippen holt es in den Rucksack" % [c().lager.size(), Charakter.LAGER_PLAETZE])
+		_abschnitt("Im Lager %d/%d – antippen holt es in den Rucksack" % [c().lager.size(), Charakter.LAGER_PLAETZE], "kopf_lager", UI.BLAU.lightened(0.3))
 		for i in c().lager.size():
-			_reihe(zeile_text(c().lager[i]), "lager_%d" % i, _aus_lager.bind(i))
-	if modus != "kampf":
-		_abschnitt("Angelegt")
-		for platz in Inventar.AUSRUESTUNG:
-			var s: ItemStack = inv.get(platz)
-			var text := "%s: %s" % [PLATZ_NAMEN[platz], zeile_text(s) if s != null else "–"]
-			_reihe(text, "aus_%s" % platz, _aktionen_ausruestung.bind(platz), s != null)
-	_abschnitt("Im Rucksack")
+			_reihe("＋ " + zeile_text(c().lager[i]), "lager_%d" % i, _aus_lager.bind(i), true, UI.BLAU)
+		if c().lager.is_empty():
+			_abschnitt("Das Lager ist leer.")
+		_liste.add_child(HSeparator.new())
+	# Im Beute-Fenster steht der Rucksack direkt unter dem Gefundenen, das Angelegte ganz unten.
+	if modus != "kampf" and not ist_beute:
+		_zeige_angelegt()
+	var platz := "Plätze %d/%d · %.1f/%.1f kg%s" % [inv.stapel.size(), inv.plaetze(), inv.gewicht(), inv.tragkraft(),
+		" · überladen" if inv.ist_langsam() else ""]
+	if modus == "kampf":
+		_abschnitt("Dein Rucksack", "kopf_meins")
+	else:
+		_abschnitt("Dein Rucksack (%s) – antippen für Aktionen" % platz, "kopf_meins")
 	for i in inv.stapel.size():
 		var s := inv.stapel[i]
 		if modus == "kampf":
@@ -143,6 +159,18 @@ func zeige() -> void:
 				_reihe(zeile_text(s), "inv_%d" % i, func() -> void: kampf_item.emit(i))
 		else:
 			_reihe(zeile_text(s), "inv_%d" % i, _aktionen_stapel.bind(i))
+	if inv.stapel.is_empty():
+		_abschnitt("(leer)")
+	if ist_beute:
+		_zeige_angelegt()
+
+func _zeige_angelegt() -> void:
+	var inv := c().inventar
+	_abschnitt("Angelegt", "kopf_angelegt")
+	for platz in Inventar.AUSRUESTUNG:
+		var s: ItemStack = inv.get(platz)
+		var text := "%s: %s" % [PLATZ_NAMEN[platz], zeile_text(s) if s != null else "–"]
+		_reihe(text, "aus_%s" % platz, _aktionen_ausruestung.bind(platz), s != null)
 
 func _fertig(text := "") -> void:
 	UI.schliesse(self, "Aktionen")
@@ -157,6 +185,10 @@ func _nimm(i: int) -> void:
 		_fertig("Kein Platz im Rucksack.")
 	elif n < s.n:
 		_fertig("Nur %d von %d aufgenommen – kein Platz mehr." % [n, s.n])
+	elif (r().offen.beute as Array).is_empty():
+		# Alles mitgenommen: das Fenster hat nichts mehr zu zeigen.
+		geaendert.emit()
+		geschlossen.emit()
 	else:
 		_fertig("")
 
