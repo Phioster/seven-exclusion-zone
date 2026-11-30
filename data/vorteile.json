@@ -1,0 +1,37 @@
+{
+ "flucht_plus": {
+  "bonus": "flucht",
+  "art": "punkte",
+  "wert": 15
+ },
+ "treffer_plus": {
+  "bonus": "treffer",
+  "art": "punkte",
+  "wert": 10
+ },
+ "schloss_plus": {
+  "bonus": "dietrich",
+  "art": "punkte",
+  "wert": 20
+ },
+ "tragkraft_minus": {
+  "bonus": "tragkraft",
+  "art": "punkte",
+  "wert": -4
+ },
+ "strahlung_minus": {
+  "bonus": "strahlung",
+  "art": "senkung",
+  "wert": 0.5
+ },
+ "handel_plus": {
+  "bonus": "kauf",
+  "art": "senkung",
+  "wert": 0.1
+ },
+ "heilung_plus": {
+  "bonus": "heilung",
+  "art": "mehr",
+  "wert": 0.25
+ }
+}

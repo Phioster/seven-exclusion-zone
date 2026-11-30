@@ -46,7 +46,7 @@ func _ready() -> void:
 
 func aktualisiere() -> void:
 	var p := Charakter.paket_daten(c().paket)
-	var naechstes := int(pow(c().level(), 2) * Charakter.XP_PRO_LEVEL)
+	var naechstes := Erfahrung.fuer_level(c().level() + 1)
 	_kopf.text = "%s · %s%s\nLevel %d · Erfahrung %d/%d\nTag %d, %s Uhr" % [c().name, p.get("name", ""), " · Harter Modus" if c().hart else "",
 		c().level(), c().xp, naechstes, c().tag(), c().uhrzeit()]
 	_werte.zeige(c().werte)

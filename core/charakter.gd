@@ -5,7 +5,7 @@ extends RefCounted
 const LAGER_PLAETZE := 30
 const MAX_NAME := 16
 const START_MINUTEN := 480   ## 08:00
-const XP_PRO_LEVEL := 50.0
+const LEBEN_PRO_LEVEL := 2.0
 
 var name := "Namenlos"
 var paket := "streuner"
@@ -13,6 +13,10 @@ var hart := false
 var xp := 0
 var karma := 0
 var vorteile: Array[String] = []
+var perks := {}            ## Perk-ID -> Stufe (1 oder 2)
+var entdeckt := {}         ## "art:id" -> true; fuer Erfahrung beim ersten Mal
+var haendler := {}         ## Bestaende der Haendler und Zeitpunkt des letzten Auffuellens
+var raid_minuten := 0      ## insgesamt im Raid verbrachte Zeit
 var inventar := Inventar.new()
 var lager: Array[ItemStack] = []
 var werte := Werte.new()
@@ -59,14 +63,53 @@ func hat(vorteil: String) -> bool:
 	return vorteile.has(vorteil)
 
 func level() -> int:
-	return 1 + int(floor(sqrt(xp / XP_PRO_LEVEL)))
+	return Erfahrung.level(xp)
 
 func heil_faktor() -> float:
-	return 1.25 if hat("heilung_plus") else 1.0
+	return Boni.faktor(self, "heilung")
 
-## Tragkraft aus Level und Paket neu berechnen.
+func _stufen_gekauft() -> int:
+	var n := 0
+	for id in perks:
+		n += int(perks[id])
+	return n
+
+func perk_punkte() -> int:
+	return maxi(level() - 1 - _stufen_gekauft(), 0)
+
+func perk_stufe(id: String) -> int:
+	return int(perks.get(id, 0))
+
+## "" wenn die naechste Stufe gekauft werden kann, sonst der Grund.
+func kann_kaufen(id: String) -> String:
+	var p := Boni.perk(id)
+	if p.is_empty():
+		return "Unbekannt"
+	if str(p.get("ab", "")) != "":
+		return "Kommt später"
+	if perk_stufe(id) >= 2:
+		return "Schon voll ausgebaut"
+	if perk_punkte() <= 0:
+		return "Keine Perkpunkte"
+	return ""
+
+func kaufe_perk(id: String) -> bool:
+	if kann_kaufen(id) != "":
+		return false
+	perks[id] = perk_stufe(id) + 1
+	aktualisiere_boni()
+	return true
+
+## Alles, was aus Level, Perks und Paket folgt, neu berechnen.
 func aktualisiere_boni() -> void:
-	inventar.bonus_tragkraft = float(level() - 1) + (-4.0 if hat("tragkraft_minus") else 0.0)
+	inventar.bonus_tragkraft = float(level() - 1) + Boni.summe(self, "tragkraft")
+	werte.bonus_leben = LEBEN_PRO_LEVEL * (level() - 1)
+	werte.f = {}
+	for n in Werte.FAKTOR_NAMEN:
+		var v := Boni.faktor(self, n)
+		if not is_equal_approx(v, 1.0):
+			werte.f[n] = v
+	inventar.gewicht_faktor = Boni.faktor(self, "gewicht")
 
 ## Benutzt Essen, Trinken oder Medizin aus dem Rucksack. Gibt den Namen zurueck, oder "" wenn es nichts braechte.
 func benutze(index: int, rng: Rng) -> String:
@@ -79,6 +122,10 @@ func benutze(index: int, rng: Rng) -> String:
 	var faktor := heil_faktor() if d.kat == "med" else 1.0
 	if not werte.wirkung(d.get("wirkung", {}), faktor, rng):
 		return ""
+	# Erste Hilfe: ein einfaches Heilmittel reicht manchmal fuer ein weiteres Mal.
+	var spar := Boni.summe(self, "verband_sparen") if bool(d.get("einfach", false)) else 0.0
+	if spar > 0.0 and rng != null and rng.chance(spar):
+		return "%s (sparsam – nichts verbraucht)" % str(d.name)
 	s.n -= 1
 	if s.n <= 0:
 		inventar.stapel.remove_at(index)
@@ -96,7 +143,8 @@ func to_dict() -> Dictionary:
 	for s in lager:
 		l.append(s.to_dict())
 	return {"name": name, "paket": paket, "hart": hart, "xp": xp, "karma": karma, "vorteile": vorteile.duplicate(),
-		"inventar": inventar.to_dict(), "lager": l, "werte": werte.to_dict(), "minuten": minuten}
+		"inventar": inventar.to_dict(), "lager": l, "werte": werte.to_dict(), "minuten": minuten,
+		"perks": perks.duplicate(), "entdeckt": entdeckt.duplicate(), "haendler": haendler.duplicate(true), "raid_minuten": raid_minuten}
 
 static func from_dict(d: Dictionary) -> Charakter:
 	var c := Charakter.new()
@@ -113,4 +161,18 @@ static func from_dict(d: Dictionary) -> Charakter:
 		c.lager.append(ItemStack.from_dict(sd))
 	c.werte = Werte.from_dict(d.get("werte", {}))
 	c.minuten = int(d.get("minuten", START_MINUTEN))
+	var pd: Variant = d.get("perks", {})
+	if pd is Dictionary:
+		for id in pd:
+			if not Boni.perk(str(id)).is_empty():
+				c.perks[str(id)] = clampi(int(pd[id]), 1, 2)
+	var ed: Variant = d.get("entdeckt", {})
+	if ed is Dictionary:
+		for k in ed:
+			c.entdeckt[str(k)] = true
+	var hd: Variant = d.get("haendler", {})
+	if hd is Dictionary:
+		c.haendler = hd.duplicate(true)
+	c.raid_minuten = int(d.get("raid_minuten", 0))
+	c.aktualisiere_boni()
 	return c

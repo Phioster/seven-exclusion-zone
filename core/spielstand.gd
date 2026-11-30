@@ -2,9 +2,21 @@ class_name Spielstand
 extends RefCounted
 ## Verpackt Charakter und laufenden Raid fuer die Datei, prueft und migriert alte Staende.
 
-const VERSION := 1
+const VERSION := 2
 ## Ausgangsversion -> Callable(Dictionary) -> Dictionary. Jede neue Version bekommt hier einen Eintrag.
-const MIGRATIONEN := {}
+const MIGRATIONEN := {1: "_v1_nach_v2"}
+
+## Version 2 bringt Perks, "erstes Mal" und Haendler. Erfahrung bleibt; Level und Perkpunkte
+## ergeben sich beim Laden aus der neuen Kurve.
+static func _v1_nach_v2(d: Dictionary) -> Dictionary:
+	if d.get("charakter") is Dictionary:
+		var c: Dictionary = d.charakter
+		for feld in ["perks", "entdeckt", "haendler"]:
+			if not c.get(feld) is Dictionary:
+				c[feld] = {}
+		if not c.has("raid_minuten"):
+			c["raid_minuten"] = 0
+	return d
 
 static func packe(c: Charakter, r: Raid) -> Dictionary:
 	return {"version": VERSION, "charakter": c.to_dict(), "raid": r.to_dict() if r != null else null}
@@ -18,10 +30,20 @@ static func migriere(d: Dictionary, ziel := VERSION, kette: Dictionary = MIGRATI
 	while v < ziel:
 		if not kette.has(v):
 			return {}
-		out = (kette[v] as Callable).call(out)
+		var schritt: Variant = kette[v]
+		if schritt is String:
+			out = _eigene_migration(str(schritt), out)
+		else:
+			out = (schritt as Callable).call(out)
 		v += 1
 		out["version"] = v
 	return out
+
+static func _eigene_migration(name: String, d: Dictionary) -> Dictionary:
+	match name:
+		"_v1_nach_v2":
+			return _v1_nach_v2(d)
+	return {}
 
 static func _fehler(grund: String) -> Dictionary:
 	return {"ok": false, "grund": grund, "charakter": null, "raid": null}

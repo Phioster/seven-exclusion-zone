@@ -14,6 +14,7 @@ const STREUUNG := 0.15
 const VERSTAERKUNG_CHANCE := 0.08
 const MAX_GEGNER := 3
 const RUESTUNG_MAX := 0.8
+const SCHADEN_MIN := 0.30
 const RUESTUNG_VERSCHLEISS := 0.1
 const FLUCHT_BASIS := 50
 const FLUCHT_PLUS := 15
@@ -47,7 +48,12 @@ static func beginne(r: Raid, c: Charakter, gegner_ids: Array, ueberfall := false
 		_log(r, str(r.rng.pick(auftritt)))
 	_log(r, ("Überfall! " if ueberfall else "") + "Vor dir: " + ", ".join(namen) + ".")
 	if ueberfall:
-		gegner_zug(r, c, false)
+		# Perk "Wachsam": der Kampf findet statt, aber ohne den Erstschlag.
+		var abwehr := Boni.summe(c, "ueberfall_abwehr")
+		if abwehr > 0.0 and r.rng.chance(abwehr):
+			_log(r, "Du hast sie kommen hören. Sie erwischen dich nicht unvorbereitet.")
+		else:
+			gegner_zug(r, c, false)
 
 static func lebende(r: Raid) -> Array:
 	var out := []
@@ -78,8 +84,7 @@ static func _zustand_abzug(zustand: float) -> float:
 
 static func treffer_chance(c: Charakter, waffe: ItemStack, kopf: bool) -> int:
 	var t := float(waffe.data().get("treffer", 0.0)) if waffe != null else float(FAUST.treffer)
-	if c.hat("treffer_plus"):
-		t += TREFFER_PLUS
+	t += Boni.summe(c, "treffer")
 	if kopf:
 		t -= KOPF_ABZUG
 	if waffe != null:
@@ -88,10 +93,20 @@ static func treffer_chance(c: Charakter, waffe: ItemStack, kopf: bool) -> int:
 		t -= MUEDE_ABZUG
 	return int(clampf(round(t), 5.0, 95.0))
 
-static func klemm_chance(waffe: ItemStack) -> float:
+static func klemm_chance(waffe: ItemStack, c: Charakter = null) -> float:
 	if waffe == null or waffe.zustand >= ZUSTAND_GRENZE:
 		return 0.0
-	return (ZUSTAND_GRENZE - waffe.zustand) / ZUSTAND_GRENZE * KLEMM_MAX
+	var k := (ZUSTAND_GRENZE - waffe.zustand) / ZUSTAND_GRENZE * KLEMM_MAX
+	return k * (Boni.faktor(c, "klemmen") if c != null else 1.0)
+
+## Zustandsverlust nach Perk "Pfleglich".
+static func _verschleiss(c: Charakter, menge: float) -> float:
+	return menge * Boni.faktor(c, "abnutzung")
+
+## Die einzige Stelle fuer erhaltenen Schaden: Anteil, der nach Ruestung und Perks durchkommt.
+## Nie unter 30 %, damit keine Kombination unverwundbar macht.
+static func schaden_faktor(c: Charakter) -> float:
+	return maxf((1.0 - ruestung_abzug(c)) * Boni.faktor(c, "schaden_erhalten"), SCHADEN_MIN)
 
 static func hat_munition(c: Charakter) -> bool:
 	var w := c.inventar.waffe
@@ -102,8 +117,7 @@ static func hat_munition(c: Charakter) -> bool:
 static func flucht_chance(r: Raid, c: Charakter) -> int:
 	var l := lebende(r)
 	var f := FLUCHT_BASIS
-	if c.hat("flucht_plus"):
-		f += FLUCHT_PLUS
+	f += int(Boni.summe(c, "flucht"))
 	f -= FLUCHT_PRO_GEGNER * maxi(l.size() - 1, 0)
 	var malus := 0
 	for g in l:
@@ -120,7 +134,7 @@ static func ruestung_abzug(c: Charakter) -> float:
 	for s in [c.inventar.weste, c.inventar.helm]:
 		if s != null:
 			a += float(s.data().get("schutz", 0.0)) * s.zustand / 100.0
-	return minf(a / 100.0, RUESTUNG_MAX)
+	return minf(a / 100.0 * Boni.faktor(c, "ruestung"), RUESTUNG_MAX)
 
 ## Hoechstmoeglicher Schaden aller lebenden Gegner in einem Zug.
 static func max_gegner_schaden(r: Raid, c: Charakter) -> float:
@@ -128,7 +142,7 @@ static func max_gegner_schaden(r: Raid, c: Charakter) -> float:
 	for g in lebende(r):
 		var d := Daten.gegner(str(g.id))
 		summe += float(d.schaden[1]) * int(d.get("angriffe", 1))
-	return summe * (1.0 - ruestung_abzug(c))
+	return summe * schaden_faktor(c)
 
 static func aktionen(r: Raid, c: Charakter) -> Dictionary:
 	var w := c.inventar.waffe
@@ -163,7 +177,7 @@ static func _treffe(r: Raid, ziel: Dictionary, schaden: float) -> void:
 
 static func _schiesse(r: Raid, c: Charakter, kopf: bool, arg: int) -> bool:
 	var w := c.inventar.waffe
-	if r.rng.chance(klemm_chance(w)):
+	if r.rng.chance(klemm_chance(w, c)):
 		r.kampf.klemmt = true
 		_log(r, "Ladehemmung! Du verlierst die Runde.")
 		return false
@@ -177,7 +191,7 @@ static func _schiesse(r: Raid, c: Charakter, kopf: bool, arg: int) -> bool:
 		w.geladen -= 1
 		if w.geladen_gefunden > 0:
 			w.geladen_gefunden -= 1
-		w.zustand = snappedf(maxf(w.zustand - float(w.data().get("verschleiss", 0.0)), 0.0), 0.001)
+		w.zustand = snappedf(maxf(w.zustand - _verschleiss(c, float(w.data().get("verschleiss", 0.0))), 0.0), 0.001)
 		if r.rng.chance(chance):
 			treffer += 1
 			_treffe(r, ziel, schaden_basis(w, kopf))
@@ -192,7 +206,8 @@ static func _schlage(r: Raid, c: Charakter, arg: int) -> void:
 	var schaden := float(FAUST.schaden)
 	if nk != null:
 		schaden = float(nk.data().get("schaden", 0.0))
-		nk.zustand = snappedf(maxf(nk.zustand - float(nk.data().get("verschleiss", 0.0)), 0.0), 0.001)
+		nk.zustand = snappedf(maxf(nk.zustand - _verschleiss(c, float(nk.data().get("verschleiss", 0.0))), 0.0), 0.001)
+	schaden *= Boni.faktor(c, "nahkampf")
 	if r.rng.chance(treffer_chance(c, nk, false) / 100.0):
 		_log(r, "Dein Schlag trifft.")
 		_treffe(r, ziel, schaden)
@@ -228,6 +243,7 @@ static func benutze_item(r: Raid, c: Charakter, index: int) -> bool:
 ## Zug aller lebenden Gegner. gewaehlt=false (Ueberfall) laesst mindestens 1 Leben.
 static func gegner_zug(r: Raid, c: Charakter, gewaehlt: bool) -> void:
 	var abzug := ruestung_abzug(c)
+	var durch := schaden_faktor(c)
 	var abgefangen := 0.0
 	for g in lebende(r):
 		if bool(g.get("neu", false)):
@@ -239,7 +255,7 @@ static func gegner_zug(r: Raid, c: Charakter, gewaehlt: bool) -> void:
 				_log(r, "%s verfehlt dich." % g.name)
 				continue
 			var roh := r.rng.randf_range(float(d.schaden[0]), float(d.schaden[1]))
-			var menge := roh * (1.0 - abzug)
+			var menge := roh * durch
 			if not gewaehlt:
 				# Ueberfall: der Erstschlag nimmt hoechstens die Haelfte des aktuellen Lebens.
 				menge = minf(menge, c.werte.leben * UEBERFALL_ANTEIL)
@@ -259,7 +275,7 @@ static func gegner_zug(r: Raid, c: Charakter, gewaehlt: bool) -> void:
 	if abgefangen > 0.0:
 		for s in [c.inventar.weste, c.inventar.helm]:
 			if s != null:
-				s.zustand = snappedf(maxf(s.zustand - abgefangen * RUESTUNG_VERSCHLEISS, 0.0), 0.001)
+				s.zustand = snappedf(maxf(s.zustand - _verschleiss(c, abgefangen * RUESTUNG_VERSCHLEISS), 0.0), 0.001)
 
 static func _verstaerkung(r: Raid) -> void:
 	if bool(r.kampf.verstaerkung) or r.kampf.gegner.size() >= MAX_GEGNER:
@@ -284,6 +300,7 @@ static func _sieg(r: Raid, c: Charakter) -> void:
 		r.xp_plus(int(d.get("xp", 0)), c)
 		var extra := 1 if (c.hat("jagd_plus") and g.id == "hund") else 0
 		beute.append_array(Beute.wuerfle(str(d.get("beute_tabelle", "")), r.rng, q, extra))
+	Beute.reste(beute, c, r.rng)
 	for sd in r.kampf.get("danach", []):
 		beute.append(ItemStack.from_dict(sd))
 	r.kampf = {}
@@ -311,6 +328,11 @@ static func tue(r: Raid, c: Charakter, aktion: String, arg := -1) -> String:
 			_schlage(r, c, arg)
 		"nachladen":
 			_lade_nach(r, c)
+			# Perk "Schnelllader": manchmal kostet das Nachladen die Runde nicht.
+			var frei := Boni.summe(c, "nachladen_frei")
+			if frei > 0.0 and r.rng.chance(frei):
+				_log(r, "Schnell nachgeladen – du bist sofort wieder dran.")
+				return ""
 		"item":
 			if not benutze_item(r, c, arg):
 				return ""

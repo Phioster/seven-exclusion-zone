@@ -20,7 +20,8 @@
    "Ein abgemagerter Hund kommt knurrend aus einer Einfahrt.",
    "Hinter einem Zaun springt ein Hund hervor. Das Fell ist struppig, die Zähne sind gebleckt.",
    "Ein Hund hat dich gewittert. Er senkt den Kopf und kommt näher."
-  ]
+  ],
+  "tier": true
  },
  {
   "id": "pluenderer",

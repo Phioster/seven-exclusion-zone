@@ -8,6 +8,8 @@ const DIETRICH_PLUS := 20
 const AUFBRECHEN_LAERM := 0.30
 const FALLE_SCHADEN := 15.0
 const FALLE_FEHLER := 0.30
+const FALLE_BEMERKEN := 50.0
+const DIETRICH_MAX := 95
 const ORT_SCHRITTE := 3
 const UEBERLEBENDER_FEINDLICH := 0.10
 const UEBERLEBENDER_BRAUCHT := 0.5
@@ -75,6 +77,7 @@ static func _beute_oder_schluss(r: Raid, titel: String, text: String, beute: Arr
 		r.offen = beute_fenster(titel, text, beute)
 
 static func _kampf_mit_beute(r: Raid, c: Charakter, gegner: Array, danach: Array[ItemStack], ueberfall := false) -> void:
+	Beute.reste(danach, c, r.rng)
 	Kampf.beginne(r, c, gegner, ueberfall)
 	var liste := []
 	for s in danach:
@@ -101,16 +104,23 @@ static func beginne(typ: String, r: Raid, c: Charakter, friedlich := false) -> v
 		"fund":
 			r.xp_plus(1, c)
 			r.schreibe("Du findest etwas.")
-			_beute_oder_schluss(r, "Fund", "Zwischen Gerümpel liegt etwas Brauchbares.", Beute.wuerfle("fund", r.rng, SchrittRegeln.qualitaet(r, c)))
+			var fund := Beute.wuerfle("fund", r.rng, SchrittRegeln.qualitaet(r, c))
+			Beute.reste(fund, c, r.rng)
+			_beute_oder_schluss(r, "Fund", "Zwischen Gerümpel liegt etwas Brauchbares.", fund)
 		"versteck":
 			var z := str(r.rng.pick_weighted({"offen": 60, "verschlossen": 30, "falle": 10}))
 			if z == "falle":
-				z = "falle_bemerkt" if r.rng.chance(0.5) else "falle_unbemerkt"
+				z = "falle_bemerkt" if r.rng.chance((FALLE_BEMERKEN + Boni.summe(c, "falle_bemerken")) / 100.0) else "falle_unbemerkt"
 			versteck(r, c, z)
 		"ort":
 			ort(r, c, str(r.rng.pick(r.daten().get("orte", []))))
 		"gegner":
-			Kampf.beginne(r, c, _gegner_aus(r.daten().get("gegner", {}), r))
+			var gruppe := _gegner_aus(r.daten().get("gegner", {}), r)
+			var blick := Boni.summe(c, "tiere_bemerken")
+			if blick > 0.0 and _nur_tiere(gruppe) and r.rng.chance(blick):
+				spuren(r, gruppe)
+			else:
+				Kampf.beginne(r, c, gruppe)
 		"ueberfall":
 			Kampf.beginne(r, c, [str(r.rng.pick_weighted(r.daten().get("gegner", {})))], true)
 		"ueberlebender":
@@ -124,7 +134,7 @@ static func beginne(typ: String, r: Raid, c: Charakter, friedlich := false) -> v
 				_opt("umgehen", "Umgehen (20 Minuten)", _zeit_risiko(r, c, ANOMALIE_SCHRITTE)),
 				_opt("durchgehen", "Durchgehen", "%d %% Verletzung (%d Schaden)" % [int(ANOMALIE_CHANCE * 100), int(ANOMALIE_SCHADEN)])])
 		"strahlung":
-			var dosis := STRAHLUNG_DOSIS * (0.5 if c.hat("strahlung_minus") else 1.0)
+			var dosis := STRAHLUNG_DOSIS * Boni.faktor(c, "strahlung")
 			r.offen = _ereignis("strahlung", "Ein Warnschild",
 				"Ein verrostetes Warnschild hängt schief am Zaun. Dahinter ist das Gras gelb und tot.", [
 				_opt("durchgehen", "Durchgehen", "+%d Strahlung" % int(round(dosis))),
@@ -139,13 +149,15 @@ static func beginne(typ: String, r: Raid, c: Charakter, friedlich := false) -> v
 # ---------- Versteck ----------
 
 static func _versteck_beute(r: Raid, c: Charakter) -> Array[ItemStack]:
-	return Beute.wuerfle("versteck", r.rng, SchrittRegeln.qualitaet(r, c))
+	var b := Beute.wuerfle("versteck", r.rng, SchrittRegeln.qualitaet(r, c))
+	Beute.reste(b, c, r.rng)
+	return b
 
 static func _hat_brecheisen(c: Charakter) -> bool:
 	return (c.inventar.nahkampf != null and c.inventar.nahkampf.id == "brecheisen") or c.inventar.count_of("brecheisen") > 0
 
 static func _dietrich_chance(c: Charakter) -> int:
-	return DIETRICH_CHANCE + (DIETRICH_PLUS if c.hat("schloss_plus") else 0)
+	return mini(DIETRICH_CHANCE + int(Boni.summe(c, "dietrich")), DIETRICH_MAX)
 
 static func _versteck_verschlossen(r: Raid, c: Charakter) -> void:
 	r.offen = _ereignis("versteck", "Ein verschlossenes Versteck",
@@ -237,13 +249,45 @@ static func _waehle_ort(r: Raid, c: Charakter, id: String) -> void:
 	if not _zeit(r, c, ORT_SCHRITTE):
 		return
 	r.xp_plus(3, c)
-	var beute := Beute.wuerfle(str(o.get("beute_tabelle", "")), r.rng, SchrittRegeln.qualitaet(r, c))
+	# Perk "Ortskenntnis": manchmal ein zusaetzlicher Fund.
+	var kenntnis := Boni.summe(c, "ort_extra")
+	var extra := 1 if kenntnis > 0.0 and r.rng.chance(kenntnis) else 0
+	var beute := Beute.wuerfle(str(o.get("beute_tabelle", "")), r.rng, SchrittRegeln.qualitaet(r, c), extra)
 	if r.rng.chance(float(o.get("begegnung_chance", 0.0))):
 		r.schreibe("Du bist hier nicht allein.")
 		_kampf_mit_beute(r, c, _gegner_aus(o.get("gegner", {}), r), beute)
 	else:
 		r.schreibe("Du durchsuchst alles gründlich.")
+		Beute.reste(beute, c, r.rng)
 		_beute_oder_schluss(r, str(o.get("name", "Ort")), "Das hast du gefunden.", beute)
+
+# ---------- Spuren (Perk "Jaegerblick") ----------
+
+static func _nur_tiere(gruppe: Array) -> bool:
+	for id in gruppe:
+		if not bool(Daten.gegner(str(id)).get("tier", false)):
+			return false
+	return not gruppe.is_empty()
+
+## Der Spieler hat Tiere bemerkt, bevor sie ihn bemerken.
+static func spuren(r: Raid, gruppe: Array) -> void:
+	r.schreibe("Du bemerkst frische Spuren.")
+	r.offen = _ereignis("spuren", "Frische Spuren",
+		"Abdrücke im Schlamm, ganz frisch. Hinter der nächsten Ecke scharrt etwas. Noch hat es dich nicht bemerkt.", [
+		_opt("ausweichen", "Ausweichen (10 Minuten)"),
+		_opt("anschleichen", "Anschleichen und zuerst zuschlagen", "Kampf")], {"gegner": gruppe.duplicate()})
+
+static func _waehle_spuren(r: Raid, c: Charakter, id: String) -> void:
+	var gruppe: Array = r.offen.daten.get("gegner", [])
+	r.offen = {}
+	if id == "ausweichen":
+		r.schreibe("Du machst einen weiten Bogen.")
+		_zeit(r, c, 1)
+		return
+	Kampf.beginne(r, c, gruppe)
+	for g in r.kampf.gegner:
+		g["neu"] = true   # sie setzen in der ersten Runde aus
+	Kampf._log(r, "Du bist nah dran, bevor sie dich bemerken. Der erste Zug gehört dir.")
 
 # ---------- Ueberlebender ----------
 
@@ -460,6 +504,8 @@ static func waehle(r: Raid, c: Charakter, option_id: String) -> void:
 			_waehle_strahlung(r, c, option_id)
 		"besonders":
 			_waehle_besonders(r, c, option_id)
+		"spuren":
+			_waehle_spuren(r, c, option_id)
 		_:
 			r.offen = {}
 

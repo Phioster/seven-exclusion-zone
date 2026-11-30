@@ -15,6 +15,7 @@ var helm: ItemStack
 var weste: ItemStack
 var rucksack: ItemStack
 var bonus_tragkraft := 0.0
+var gewicht_faktor := 1.0   ## Perk "Platzsparend"; setzt Charakter.aktualisiere_boni()
 
 func plaetze() -> int:
 	return BASIS_PLAETZE + (int(rucksack.data().get("plaetze", 0)) if rucksack != null else 0)
@@ -39,7 +40,7 @@ func gewicht() -> float:
 		g += s.gewicht()
 	for s in ausruestung():
 		g += s.gewicht()
-	return g
+	return g * gewicht_faktor
 
 func last() -> float:
 	return gewicht() / tragkraft()

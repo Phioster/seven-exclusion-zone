@@ -38,6 +38,15 @@ static func _stapel(id: String, n: int, rng: Rng) -> ItemStack:
 		s.zustand = snappedf(rng.randf_range(ZUSTAND_MIN, ZUSTAND_MAX), 0.1)
 	return s
 
+## Perk "Resteverwerter": Materialfunde bringen manchmal ein Stueck mehr.
+static func reste(liste: Array, c: Charakter, rng: Rng) -> void:
+	var chance := Boni.summe(c, "material_extra")
+	if chance <= 0.0:
+		return
+	for s in liste:
+		if str((s as ItemStack).data().get("kat", "")) == "material" and rng.chance(chance):
+			s.n += 1
+
 static func kleinfund(rng: Rng) -> ItemStack:
 	var b := wuerfle("kleinfund", rng)
 	return b[0] if not b.is_empty() else null

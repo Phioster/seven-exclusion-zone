@@ -32,6 +32,13 @@ var waerme := 70.0
 var strahlung := 0.0
 var bonus_leben := 0.0
 var zustaende := {}   ## Name -> verbleibende Schritte, -1 = bis geheilt
+## Faktoren aus Perks und Paket (nur Abweichungen von 1,0). Setzt Charakter.aktualisiere_boni().
+## Sie stehen hier und nicht im Schritt-Kontext, damit auch jede Probe-Kopie mit ihnen rechnet.
+var f := {}
+const FAKTOR_NAMEN := ["hunger_durst", "energie_schritt", "energie_kampf", "zustand_schaden", "mangel_schaden", "krankheit", "strahlung"]
+
+func fk(name: String) -> float:
+	return float(f.get(name, 1.0))
 
 func max_leben() -> float:
 	return maxf(100.0 - strahlung * STRAHLUNG_MAX_ABZUG + bonus_leben, 1.0)
@@ -74,26 +81,26 @@ func schritt(ctx: Dictionary, rng: Rng = null) -> Array[String]:
 	var meldungen: Array[String] = []
 	var in_basis := bool(ctx.get("in_basis", false))
 	if not in_basis:
-		hunger -= HUNGER_PRO_SCHRITT
-		durst -= DURST_PRO_SCHRITT
-		energie -= ENERGIE_PRO_SCHRITT * (2.0 if ctx.get("ueberladen", false) else 1.0)
+		hunger -= HUNGER_PRO_SCHRITT * fk("hunger_durst")
+		durst -= DURST_PRO_SCHRITT * fk("hunger_durst")
+		energie -= ENERGIE_PRO_SCHRITT * fk("energie_schritt") * (2.0 if ctx.get("ueberladen", false) else 1.0)
 	var ziel := float(ctx.get("ziel_waerme", 70.0))
 	waerme = move_toward(waerme, ziel, WAERME_SCHRITT)
 	aktualisiere(in_basis)
 
 	var schaden_summe := 0.0
 	if hunger <= 0.0:
-		schaden_summe += MANGEL_SCHADEN
+		schaden_summe += MANGEL_SCHADEN * fk("mangel_schaden")
 	if durst <= 0.0:
-		schaden_summe += MANGEL_SCHADEN
+		schaden_summe += MANGEL_SCHADEN * fk("mangel_schaden")
 	if hat("blutung_leicht"):
-		schaden_summe += BLUTUNG_LEICHT
+		schaden_summe += BLUTUNG_LEICHT * fk("zustand_schaden")
 	if hat("blutung_schwer"):
-		schaden_summe += BLUTUNG_SCHWER
+		schaden_summe += BLUTUNG_SCHWER * fk("zustand_schaden")
 	if hat("krank"):
-		schaden_summe += KRANK_SCHADEN
+		schaden_summe += KRANK_SCHADEN * fk("zustand_schaden")
 	if hat("vergiftet"):
-		schaden_summe += GIFT_SCHADEN
+		schaden_summe += GIFT_SCHADEN * fk("zustand_schaden")
 		zustaende["vergiftet"] = int(zustaende["vergiftet"]) - 1
 		if int(zustaende["vergiftet"]) <= 0:
 			zustaende.erase("vergiftet")
@@ -102,7 +109,7 @@ func schritt(ctx: Dictionary, rng: Rng = null) -> Array[String]:
 		schaden_summe += STRAHLENKRANK_SCHADEN
 	if waerme <= 0.0:
 		schaden_summe += KAELTE_SCHADEN
-		if rng != null and not hat("krank") and rng.chance(KAELTE_KRANK_CHANCE):
+		if rng != null and not hat("krank") and rng.chance(KAELTE_KRANK_CHANCE * fk("krankheit")):
 			setze("krank")
 			meldungen.append("Du hast dich erkältet und wirst krank.")
 
@@ -114,16 +121,13 @@ func schritt(ctx: Dictionary, rng: Rng = null) -> Array[String]:
 	return meldungen
 
 func kampfrunde() -> void:
-	if hat("blutung_leicht"):
-		leben -= KAMPF_BLUTUNG_LEICHT
-	if hat("blutung_schwer"):
-		leben -= KAMPF_BLUTUNG_SCHWER
-	energie -= KAMPF_ENERGIE
+	leben -= kampf_blutung()
+	energie -= KAMPF_ENERGIE * fk("energie_kampf")
 	aktualisiere()
 
 ## Blutungsschaden der naechsten Kampfrunde.
 func kampf_blutung() -> float:
-	return (KAMPF_BLUTUNG_LEICHT if hat("blutung_leicht") else 0.0) + (KAMPF_BLUTUNG_SCHWER if hat("blutung_schwer") else 0.0)
+	return ((KAMPF_BLUTUNG_LEICHT if hat("blutung_leicht") else 0.0) + (KAMPF_BLUTUNG_SCHWER if hat("blutung_schwer") else 0.0)) * fk("zustand_schaden")
 
 ## Ungewaehlter Schaden laesst mindestens 1 Leben. Gibt den echten Schaden zurueck.
 func schaden(menge: float, gewaehlt: bool) -> float:
@@ -153,12 +157,13 @@ func wirkung(w: Dictionary, faktor := 1.0, rng: Rng = null) -> bool:
 		return false
 	for z in w.get("heilt", []):
 		heile(str(z))
-	strahlung += float(w.get("strahlung", 0.0))
+	var dosis := float(w.get("strahlung", 0.0))
+	strahlung += dosis * (fk("strahlung") if dosis > 0.0 else 1.0)
 	strahlung = clampf(strahlung, 0.0, 100.0)
 	leben = minf(leben + float(w.get("leben", 0.0)) * faktor, max_leben())
 	for k in ["hunger", "durst", "energie", "waerme"]:
 		set(k, float(get(k)) + float(w.get(k, 0.0)))
-	if rng != null and float(w.get("risiko_krank", 0.0)) > 0.0 and rng.chance(float(w.risiko_krank)):
+	if rng != null and float(w.get("risiko_krank", 0.0)) > 0.0 and rng.chance(float(w.risiko_krank) * fk("krankheit")):
 		setze("krank")
 	aktualisiere()
 	return true
@@ -170,12 +175,17 @@ func naechster_schritt_toedlich(ctx: Dictionary) -> bool:
 
 func to_dict() -> Dictionary:
 	return {"leben": leben, "energie": energie, "hunger": hunger, "durst": durst, "waerme": waerme,
-		"strahlung": strahlung, "bonus_leben": bonus_leben, "zustaende": zustaende.duplicate()}
+		"strahlung": strahlung, "bonus_leben": bonus_leben, "zustaende": zustaende.duplicate(), "f": f.duplicate()}
 
 static func from_dict(d: Dictionary) -> Werte:
 	var w := Werte.new()
 	for k in ["leben", "energie", "hunger", "durst", "waerme", "strahlung", "bonus_leben"]:
 		w.set(k, float(d.get(k, w.get(k))))
+	var fd: Variant = d.get("f", {})
+	if fd is Dictionary:
+		for k in fd:
+			if FAKTOR_NAMEN.has(str(k)):
+				w.f[str(k)] = clampf(float(fd[k]), 0.1, 1.0)
 	var z: Dictionary = d.get("zustaende", {})
 	for k in z:
 		if ZUSTAENDE.has(str(k)):

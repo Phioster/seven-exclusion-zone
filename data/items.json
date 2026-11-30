@@ -177,7 +177,8 @@
    "heilt": [
     "blutung_leicht"
    ]
-  }
+  },
+  "einfach": true
  },
  {
   "id": "druckverband",
@@ -193,7 +194,8 @@
     "blutung_schwer",
     "blutung_leicht"
    ]
-  }
+  },
+  "einfach": true
  },
  {
   "id": "schmerzmittel",
@@ -205,7 +207,8 @@
   "selten": 0,
   "wirkung": {
    "leben": 15
-  }
+  },
+  "einfach": true
  },
  {
   "id": "antibiotikum",
@@ -233,7 +236,8 @@
    "heilt": [
     "vergiftet"
    ]
-  }
+  },
+  "einfach": true
  },
  {
   "id": "jodtabletten",

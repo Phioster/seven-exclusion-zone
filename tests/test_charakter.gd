@@ -72,7 +72,7 @@ func test_level_formula_and_carry_bonus() -> void:
 	var c := Charakter.neu("A", "streuner", false)
 	assert_eq(c.level(), 1)
 	var base := c.inventar.tragkraft()
-	c.xp = 200
+	c.xp = Erfahrung.fuer_level(3)
 	assert_eq(c.level(), 3)
 	c.aktualisiere_boni()
 	assert_almost_eq(c.inventar.tragkraft(), base + 2.0)

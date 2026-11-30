@@ -1,0 +1,627 @@
+[
+ {
+  "id": "zaeh",
+  "name": "Zäh",
+  "kat": "ueberleben",
+  "text": [
+   "Hunger und Durst sinken 10 % langsamer",
+   "Hunger und Durst sinken 20 % langsamer"
+  ],
+  "boni": [
+   {
+    "bonus": "hunger_durst",
+    "art": "senkung",
+    "werte": [
+     0.1,
+     0.2
+    ]
+   }
+  ]
+ },
+ {
+  "id": "packesel",
+  "name": "Packesel",
+  "kat": "ueberleben",
+  "text": [
+   "+2 kg Tragkraft",
+   "+4 kg Tragkraft"
+  ],
+  "boni": [
+   {
+    "bonus": "tragkraft",
+    "art": "punkte",
+    "werte": [
+     2,
+     4
+    ]
+   }
+  ]
+ },
+ {
+  "id": "leichtfuss",
+  "name": "Leichtfuß",
+  "kat": "ueberleben",
+  "text": [
+   "+8 Prozentpunkte Fluchtchance",
+   "+15 Prozentpunkte Fluchtchance"
+  ],
+  "boni": [
+   {
+    "bonus": "flucht",
+    "art": "punkte",
+    "werte": [
+     8,
+     15
+    ]
+   }
+  ]
+ },
+ {
+  "id": "eisenlunge",
+  "name": "Eisenlunge",
+  "kat": "ueberleben",
+  "text": [
+   "Energieverbrauch pro Schritt 10 % geringer",
+   "Energieverbrauch pro Schritt 20 % geringer"
+  ],
+  "boni": [
+   {
+    "bonus": "energie_schritt",
+    "art": "senkung",
+    "werte": [
+     0.1,
+     0.2
+    ]
+   }
+  ]
+ },
+ {
+  "id": "wetterfest",
+  "name": "Wetterfest",
+  "kat": "ueberleben",
+  "text": [
+   "Kälte, Regen und Nacht kühlen dich 15 % weniger aus",
+   "Kälte, Regen und Nacht kühlen dich 30 % weniger aus"
+  ],
+  "boni": [
+   {
+    "bonus": "kaelte",
+    "art": "senkung",
+    "werte": [
+     0.15,
+     0.3
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ruhige_hand",
+  "name": "Ruhige Hand",
+  "kat": "kampf",
+  "text": [
+   "+5 Prozentpunkte Trefferchance",
+   "+10 Prozentpunkte Trefferchance"
+  ],
+  "boni": [
+   {
+    "bonus": "treffer",
+    "art": "punkte",
+    "werte": [
+     5,
+     10
+    ]
+   }
+  ]
+ },
+ {
+  "id": "messerkaempfer",
+  "name": "Messerkämpfer",
+  "kat": "kampf",
+  "text": [
+   "+15 % Nahkampfschaden",
+   "+30 % Nahkampfschaden"
+  ],
+  "boni": [
+   {
+    "bonus": "nahkampf",
+    "art": "mehr",
+    "werte": [
+     0.15,
+     0.3
+    ]
+   }
+  ]
+ },
+ {
+  "id": "schnelllader",
+  "name": "Schnelllader",
+  "kat": "kampf",
+  "text": [
+   "15 % Chance, dass Nachladen die Runde nicht kostet",
+   "30 % Chance, dass Nachladen die Runde nicht kostet"
+  ],
+  "boni": [
+   {
+    "bonus": "nachladen_frei",
+    "art": "chance",
+    "werte": [
+     0.15,
+     0.3
+    ]
+   }
+  ]
+ },
+ {
+  "id": "deckungssucher",
+  "name": "Deckungssucher",
+  "kat": "kampf",
+  "text": [
+   "Erhaltener Schaden 5 % geringer",
+   "Erhaltener Schaden 10 % geringer"
+  ],
+  "boni": [
+   {
+    "bonus": "schaden_erhalten",
+    "art": "senkung",
+    "werte": [
+     0.05,
+     0.1
+    ]
+   }
+  ]
+ },
+ {
+  "id": "nerven_aus_stahl",
+  "name": "Nerven aus Stahl",
+  "kat": "kampf",
+  "text": [
+   "Waffenstörungen treten 20 % seltener auf",
+   "Waffenstörungen treten 40 % seltener auf"
+  ],
+  "boni": [
+   {
+    "bonus": "klemmen",
+    "art": "senkung",
+    "werte": [
+     0.2,
+     0.4
+    ]
+   }
+  ]
+ },
+ {
+  "id": "kampferprobt",
+  "name": "Kampferprobt",
+  "kat": "kampf",
+  "text": [
+   "Energieverbrauch pro Kampfrunde 10 % geringer",
+   "Energieverbrauch pro Kampfrunde 20 % geringer"
+  ],
+  "boni": [
+   {
+    "bonus": "energie_kampf",
+    "art": "senkung",
+    "werte": [
+     0.1,
+     0.2
+    ]
+   }
+  ]
+ },
+ {
+  "id": "spuernase",
+  "name": "Spürnase",
+  "kat": "pluendern",
+  "text": [
+   "Kleinfunde 10 % häufiger",
+   "Kleinfunde 20 % häufiger"
+  ],
+  "boni": [
+   {
+    "bonus": "kleinfund",
+    "art": "mehr",
+    "werte": [
+     0.1,
+     0.2
+    ]
+   }
+  ]
+ },
+ {
+  "id": "wachsam",
+  "name": "Wachsam",
+  "kat": "pluendern",
+  "text": [
+   "Fallen zu 75 % bemerkt. Ein Überfall verliert zu 50 % seinen Erstschlag",
+   "Fallen immer bemerkt. Ein Überfall verliert immer seinen Erstschlag"
+  ],
+  "boni": [
+   {
+    "bonus": "falle_bemerken",
+    "art": "punkte",
+    "werte": [
+     25,
+     50
+    ]
+   },
+   {
+    "bonus": "ueberfall_abwehr",
+    "art": "chance",
+    "werte": [
+     0.5,
+     1.0
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ortskenntnis",
+  "name": "Ortskenntnis",
+  "kat": "pluendern",
+  "text": [
+   "10 % Chance auf einen zusätzlichen Fund beim Durchsuchen von Orten",
+   "20 % Chance auf einen zusätzlichen Fund beim Durchsuchen von Orten"
+  ],
+  "boni": [
+   {
+    "bonus": "ort_extra",
+    "art": "chance",
+    "werte": [
+     0.1,
+     0.2
+    ]
+   }
+  ]
+ },
+ {
+  "id": "schlossknacker",
+  "name": "Schlossknacker",
+  "kat": "pluendern",
+  "text": [
+   "+15 Prozentpunkte Erfolg mit dem Dietrich",
+   "+30 Prozentpunkte Erfolg mit dem Dietrich"
+  ],
+  "boni": [
+   {
+    "bonus": "dietrich",
+    "art": "punkte",
+    "werte": [
+     15,
+     30
+    ]
+   }
+  ]
+ },
+ {
+  "id": "resteverwerter",
+  "name": "Resteverwerter",
+  "kat": "pluendern",
+  "text": [
+   "15 % Chance auf ein zusätzliches Stück bei Materialfunden",
+   "30 % Chance auf ein zusätzliches Stück bei Materialfunden"
+  ],
+  "boni": [
+   {
+    "bonus": "material_extra",
+    "art": "chance",
+    "werte": [
+     0.15,
+     0.3
+    ]
+   }
+  ]
+ },
+ {
+  "id": "jaegerblick",
+  "name": "Jägerblick",
+  "kat": "pluendern",
+  "text": [
+   "10 % Chance, Tiere vorher zu bemerken: ausweichen oder zuerst zuschlagen",
+   "20 % Chance, Tiere vorher zu bemerken: ausweichen oder zuerst zuschlagen"
+  ],
+  "boni": [
+   {
+    "bonus": "tiere_bemerken",
+    "art": "chance",
+    "werte": [
+     0.1,
+     0.2
+    ]
+   }
+  ]
+ },
+ {
+  "id": "pfleglich",
+  "name": "Pfleglich",
+  "kat": "ausruestung",
+  "text": [
+   "Waffen und Rüstung nutzen sich 15 % langsamer ab",
+   "Waffen und Rüstung nutzen sich 30 % langsamer ab"
+  ],
+  "boni": [
+   {
+    "bonus": "abnutzung",
+    "art": "senkung",
+    "werte": [
+     0.15,
+     0.3
+    ]
+   }
+  ]
+ },
+ {
+  "id": "waffenwart",
+  "name": "Waffenwart",
+  "kat": "ausruestung",
+  "text": [
+   "Waffenreparaturen stellen 10 % mehr Haltbarkeit wieder her",
+   "Waffenreparaturen stellen 20 % mehr Haltbarkeit wieder her"
+  ],
+  "boni": [],
+  "ab": "werkbank"
+ },
+ {
+  "id": "ruestungsexperte",
+  "name": "Rüstungsexperte",
+  "kat": "ausruestung",
+  "text": [
+   "Rüstungen bieten 5 % mehr Schadensreduktion",
+   "Rüstungen bieten 10 % mehr Schadensreduktion"
+  ],
+  "boni": [
+   {
+    "bonus": "ruestung",
+    "art": "mehr",
+    "werte": [
+     0.05,
+     0.1
+    ]
+   }
+  ]
+ },
+ {
+  "id": "improvisationstalent",
+  "name": "Improvisationstalent",
+  "kat": "ausruestung",
+  "text": [
+   "Reparaturmaterialien werden 10 % effizienter genutzt",
+   "Reparaturmaterialien werden 20 % effizienter genutzt"
+  ],
+  "boni": [],
+  "ab": "werkbank"
+ },
+ {
+  "id": "werkzeugprofi",
+  "name": "Werkzeugprofi",
+  "kat": "ausruestung",
+  "text": [
+   "Werkzeuge verlieren 15 % langsamer Haltbarkeit",
+   "Werkzeuge verlieren 30 % langsamer Haltbarkeit"
+  ],
+  "boni": [],
+  "ab": "werkbank"
+ },
+ {
+  "id": "platzsparend",
+  "name": "Platzsparend",
+  "kat": "ausruestung",
+  "text": [
+   "Alles Getragene wiegt 5 % weniger",
+   "Alles Getragene wiegt 10 % weniger"
+  ],
+  "boni": [
+   {
+    "bonus": "gewicht",
+    "art": "senkung",
+    "werte": [
+     0.05,
+     0.1
+    ]
+   }
+  ]
+ },
+ {
+  "id": "feldscher",
+  "name": "Feldscher",
+  "kat": "medizin",
+  "text": [
+   "Medizin heilt 15 % mehr Leben",
+   "Medizin heilt 30 % mehr Leben"
+  ],
+  "boni": [
+   {
+    "bonus": "heilung",
+    "art": "mehr",
+    "werte": [
+     0.15,
+     0.3
+    ]
+   }
+  ]
+ },
+ {
+  "id": "strahlenkundig",
+  "name": "Strahlenkundig",
+  "kat": "medizin",
+  "text": [
+   "Strahlenbelastung steigt 10 % langsamer",
+   "Strahlenbelastung steigt 20 % langsamer"
+  ],
+  "boni": [
+   {
+    "bonus": "strahlung",
+    "art": "senkung",
+    "werte": [
+     0.1,
+     0.2
+    ]
+   }
+  ]
+ },
+ {
+  "id": "robuster_koerper",
+  "name": "Robuster Körper",
+  "kat": "medizin",
+  "text": [
+   "Schaden durch Blutung, Krankheit und Gift 10 % geringer",
+   "Schaden durch Blutung, Krankheit und Gift 20 % geringer"
+  ],
+  "boni": [
+   {
+    "bonus": "zustand_schaden",
+    "art": "senkung",
+    "werte": [
+     0.1,
+     0.2
+    ]
+   }
+  ]
+ },
+ {
+  "id": "erste_hilfe",
+  "name": "Erste Hilfe",
+  "kat": "medizin",
+  "text": [
+   "15 % Chance, dass ein Verband oder einfaches Heilmittel nicht verbraucht wird",
+   "30 % Chance, dass ein Verband oder einfaches Heilmittel nicht verbraucht wird"
+  ],
+  "boni": [
+   {
+    "bonus": "verband_sparen",
+    "art": "chance",
+    "werte": [
+     0.15,
+     0.3
+    ]
+   }
+  ]
+ },
+ {
+  "id": "abgehaertet",
+  "name": "Abgehärtet",
+  "kat": "medizin",
+  "text": [
+   "Schaden durch Hunger und Durst 10 % geringer",
+   "Schaden durch Hunger und Durst 20 % geringer"
+  ],
+  "boni": [
+   {
+    "bonus": "mangel_schaden",
+    "art": "senkung",
+    "werte": [
+     0.1,
+     0.2
+    ]
+   }
+  ]
+ },
+ {
+  "id": "krankheitsresistent",
+  "name": "Krankheitsresistent",
+  "kat": "medizin",
+  "text": [
+   "Krankheiten treffen dich 15 % seltener",
+   "Krankheiten treffen dich 30 % seltener"
+  ],
+  "boni": [
+   {
+    "bonus": "krankheit",
+    "art": "senkung",
+    "werte": [
+     0.15,
+     0.3
+    ]
+   }
+  ]
+ },
+ {
+  "id": "feilscher",
+  "name": "Feilscher",
+  "kat": "handel",
+  "text": [
+   "Einkäufe bei Händlern 5 % günstiger",
+   "Einkäufe bei Händlern 10 % günstiger"
+  ],
+  "boni": [
+   {
+    "bonus": "kauf",
+    "art": "senkung",
+    "werte": [
+     0.05,
+     0.1
+    ]
+   }
+  ]
+ },
+ {
+  "id": "schrottkenner",
+  "name": "Schrottkenner",
+  "kat": "handel",
+  "text": [
+   "Verkauf von Schrott und Materialien bringt 10 % mehr Geld",
+   "Verkauf von Schrott und Materialien bringt 20 % mehr Geld"
+  ],
+  "boni": [
+   {
+    "bonus": "verkauf_material",
+    "art": "mehr",
+    "werte": [
+     0.1,
+     0.2
+    ]
+   }
+  ]
+ },
+ {
+  "id": "guter_kontakt",
+  "name": "Guter Kontakt",
+  "kat": "handel",
+  "text": [
+   "Händler füllen ihr Angebot 10 % schneller auf",
+   "Händler füllen ihr Angebot 20 % schneller auf"
+  ],
+  "boni": [
+   {
+    "bonus": "auffuellen",
+    "art": "senkung",
+    "werte": [
+     0.1,
+     0.2
+    ]
+   }
+  ]
+ },
+ {
+  "id": "werkstattmeister",
+  "name": "Werkstattmeister",
+  "kat": "handel",
+  "text": [
+   "Handwerksrezepte benötigen 5 % weniger Materialien",
+   "Handwerksrezepte benötigen 10 % weniger Materialien"
+  ],
+  "boni": [],
+  "ab": "werkbank"
+ },
+ {
+  "id": "organisator",
+  "name": "Organisator",
+  "kat": "handel",
+  "text": [
+   "Helfer benötigen für ihre Ausflüge 5 % weniger Zeit",
+   "Helfer benötigen für ihre Ausflüge 10 % weniger Zeit"
+  ],
+  "boni": [],
+  "ab": "funk"
+ },
+ {
+  "id": "funkexperte",
+  "name": "Funkexperte",
+  "kat": "handel",
+  "text": [
+   "Helfer haben 10 % höhere Chance auf einen zusätzlichen Kleinfund",
+   "Helfer haben 20 % höhere Chance auf einen zusätzlichen Kleinfund"
+  ],
+  "boni": [],
+  "ab": "funk"
+ }
+]

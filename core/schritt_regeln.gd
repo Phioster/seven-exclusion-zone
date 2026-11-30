@@ -40,12 +40,13 @@ static func kleidung_waerme(c: Charakter) -> float:
 
 static func ziel_waerme(r: Raid, c: Charakter) -> float:
 	var z := WAERME_TAG + kleidung_waerme(c)
+	var k := Boni.faktor(c, "kaelte")   # Perk "Wetterfest"
 	if ist_nacht(c.minuten):
-		z += WAERME_NACHT
+		z += WAERME_NACHT * k
 	if r.wetter == "regen":
-		z += WAERME_REGEN
+		z += WAERME_REGEN * k
 	elif r.wetter == "kaelte":
-		z += WAERME_KAELTE
+		z += WAERME_KAELTE * k
 	return clampf(z, 0.0, 100.0)
 
 static func ctx(r: Raid, c: Charakter) -> Dictionary:
@@ -151,9 +152,10 @@ static func _nichts(r: Raid, c: Charakter) -> void:
 	if r.rueckweg:
 		r.schreibe(Texte.zufall("rueckweg", r.rng))
 		return
-	if r.rng.chance(float(d.get("kleinfund_chance", 0.0))):
+	if r.rng.chance(float(d.get("kleinfund_chance", 0.0)) * Boni.faktor(c, "kleinfund")):
 		var s := Beute.kleinfund(r.rng)
 		if s != null:
+			Beute.reste([s], c, r.rng)
 			var rest := c.inventar.add(s.id, s.n, false, s.zustand, s.herkunft)
 			if rest < s.n:
 				s.n -= rest

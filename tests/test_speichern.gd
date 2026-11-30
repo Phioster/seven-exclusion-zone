@@ -133,7 +133,7 @@ func test_three_slots_independent_and_summary() -> void:
 		assert_eq(s.status, "frei")
 	var a := _spiel()
 	var c: Charakter = a[1]
-	c.xp = 200
+	c.xp = Erfahrung.fuer_level(3)
 	assert_true(sm.speichere(1, c, a[0]))
 	var hart := Charakter.neu("Hart", "soldat", true)
 	assert_true(sm.speichere(2, hart, null))
