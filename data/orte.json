@@ -9,7 +9,12 @@
    "pluenderer": 60,
    "hund": 30,
    "einzelgaenger": 10
-  }
+  },
+  "ankunft": [
+   "Rote Backsteinhäuser, eines wie das andere. In den Vorgärten steht das Unkraut hüfthoch.",
+   "Du stehst vor einer Zeile Zechenhäuser. Eine Haustür steht offen.",
+   "Ein Garagenhof zwischen den Häusern. Drei Tore sind aufgebrochen, die anderen nicht."
+  ]
  },
  {
   "id": "zechenhof",
@@ -21,7 +26,12 @@
    "pluenderer": 50,
    "einzelgaenger": 40,
    "hund": 10
-  }
+  },
+  "ankunft": [
+   "Der Förderturm ragt rostig in den Himmel. Das Tor zum Zechenhof hängt schief in den Angeln.",
+   "In der Waschkaue hängen noch Ketten von der Decke. Die Werkstatt daneben ist dunkel.",
+   "Vor dem Verwaltungsbau liegen Akten im Dreck. Jemand hat hier schon gesucht."
+  ]
  },
  {
   "id": "dorfkern",
@@ -33,7 +43,12 @@
    "pluenderer": 70,
    "einzelgaenger": 20,
    "hund": 10
-  }
+  },
+  "ankunft": [
+   "Bäckerei, Lebensmittelladen, Kneipe. Am „Zum Förderturm“ hängt noch die Speisekarte.",
+   "Der Dorfplatz mit der Bushaltestelle. Die Schaufenster sind blind vor Staub.",
+   "An der Kirche steht die Tür offen. Gegenüber liegt der Laden mit eingeschlagener Scheibe."
+  ]
  },
  {
   "id": "kleingarten",
@@ -44,7 +59,12 @@
   "gegner": {
    "hund": 70,
    "einzelgaenger": 30
-  }
+  },
+  "ankunft": [
+   "Ein Tor mit dem Schild „Kleingartenverein Glück auf“. Dahinter verwilderte Parzellen.",
+   "Gartenhäuser, Gewächshäuser, Regentonnen. Zwischen den Hecken steht das Gras kniehoch.",
+   "In einer Parzelle wachsen noch Apfelbäume. Die Laube daneben ist unverschlossen."
+  ]
  },
  {
   "id": "bahnhof",
@@ -56,7 +76,12 @@
    "pluenderer": 50,
    "hund": 30,
    "einzelgaenger": 20
-  }
+  },
+  "ankunft": [
+   "Ein kleiner Haltepunkt mit einem Bahnsteig. Die Bahnhofsuhr ist um zehn nach vier stehen geblieben.",
+   "Das Stellwerk am Bahnübergang. Die Treppe nach oben ist verrostet, aber sie trägt.",
+   "Im Wartehäuschen liegt ein vergessener Koffer. Das Wartungsgebäude dahinter steht offen."
+  ]
  },
  {
   "id": "feldmark",
@@ -68,6 +93,11 @@
    "hund": 70,
    "einzelgaenger": 25,
    "infizierter": 5
-  }
+  },
+  "ankunft": [
+   "Ein Bauernhof zwischen brachen Feldern. Das Scheunentor klappert im Wind.",
+   "Ein Feldweg führt zu einer Scheune. Davor rostet ein Traktor ohne Räder.",
+   "Am Rand eines kleinen Waldstücks steht ein Hof. Die Stalltür ist nur angelehnt."
+  ]
  }
 ]

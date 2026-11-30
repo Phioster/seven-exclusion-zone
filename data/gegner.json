@@ -15,7 +15,12 @@
   "xp": 4,
   "beute_tabelle": "gegner_hund",
   "flucht_malus": 10,
-  "laut": false
+  "laut": false,
+  "auftritt": [
+   "Ein abgemagerter Hund kommt knurrend aus einer Einfahrt.",
+   "Hinter einem Zaun springt ein Hund hervor. Das Fell ist struppig, die Zähne sind gebleckt.",
+   "Ein Hund hat dich gewittert. Er senkt den Kopf und kommt näher."
+  ]
  },
  {
   "id": "pluenderer",
@@ -33,7 +38,12 @@
   "xp": 8,
   "beute_tabelle": "gegner_pluenderer",
   "flucht_malus": 0,
-  "laut": true
+  "laut": true,
+  "auftritt": [
+   "Ein Mann mit einem Sack über der Schulter tritt aus einem Haus. Er lässt den Sack fallen und greift an den Gürtel.",
+   "„Stehen bleiben. Rucksack runter.“ Der Plünderer meint es ernst.",
+   "Jemand durchwühlt ein Auto. Als er dich sieht, richtet er sich langsam auf."
+  ]
  },
  {
   "id": "einzelgaenger",
@@ -51,7 +61,12 @@
   "xp": 10,
   "beute_tabelle": "gegner_einzelgaenger",
   "flucht_malus": 0,
-  "laut": true
+  "laut": true,
+  "auftritt": [
+   "Ein Mann steht mitten auf der Straße und starrt dich an. „Das ist meine Straße.“",
+   "Aus einem Hauseingang kommt jemand auf dich zu, schnell und ohne ein Wort.",
+   "„Ihr seid alle gleich“, sagt die Gestalt und hebt die Waffe."
+  ]
  },
  {
   "id": "infizierter",
@@ -69,6 +84,11 @@
   "xp": 15,
   "beute_tabelle": "gegner_infizierter",
   "flucht_malus": 5,
-  "laut": false
+  "laut": false,
+  "auftritt": [
+   "Etwas schlurft aus einem Kellerabgang. Es war einmal ein Mensch.",
+   "Eine Gestalt steht reglos im Hof. Dann dreht sie den Kopf – viel zu weit.",
+   "Du hörst ein feuchtes Röcheln hinter dir. Die Haut der Gestalt ist grau und rissig."
+  ]
  }
 ]

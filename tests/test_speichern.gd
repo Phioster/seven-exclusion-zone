@@ -55,7 +55,11 @@ func test_resume_mid_fight_continues_identically() -> void:
 	for aktion in ["schuss_koerper", "nahkampf", "nachladen", "fliehen"]:
 		Kampf.tue(r, c, aktion)
 		Kampf.tue(e.raid, e.charakter, aktion)
-	assert_true(_gleich(Spielstand.packe(e.charakter, e.raid), Spielstand.packe(c, r)))
+	var x := Spielstand.packe(e.charakter, e.raid)
+	var y := Spielstand.packe(c, r)
+	for teil in ["charakter", "raid"]:
+		for k in y[teil]:
+			assert_eq(JSON.stringify(x[teil][k], "", true), JSON.stringify(y[teil][k], "", true), "%s.%s" % [teil, k])
 
 func test_resume_with_open_loot_window_no_duplicate_loot() -> void:
 	var a := _spiel()

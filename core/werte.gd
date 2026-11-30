@@ -53,12 +53,13 @@ func blutet() -> bool:
 
 ## Abgeleitete Zustaende nachziehen und Werte begrenzen.
 func aktualisiere(in_basis := false) -> void:
-	hunger = clampf(hunger, 0.0, 100.0)
-	durst = clampf(durst, 0.0, 100.0)
-	energie = clampf(energie, 0.0, 100.0)
-	waerme = clampf(waerme, 0.0, 100.0)
-	strahlung = clampf(strahlung, 0.0, 100.0)
-	leben = clampf(leben, 0.0, max_leben())
+	# Auf Tausendstel runden: so ist der gespeicherte Stand exakt der gespielte.
+	hunger = snappedf(clampf(hunger, 0.0, 100.0), 0.001)
+	durst = snappedf(clampf(durst, 0.0, 100.0), 0.001)
+	energie = snappedf(clampf(energie, 0.0, 100.0), 0.001)
+	waerme = snappedf(clampf(waerme, 0.0, 100.0), 0.001)
+	strahlung = snappedf(clampf(strahlung, 0.0, 100.0), 0.001)
+	leben = snappedf(clampf(leben, 0.0, max_leben()), 0.001)
 	if strahlung >= STRAHLENKRANK_AB and not in_basis:
 		zustaende["strahlenkrank"] = -1
 	elif strahlung < STRAHLENKRANK_AB:
@@ -130,7 +131,7 @@ func schaden(menge: float, gewaehlt: bool) -> float:
 	leben -= maxf(menge, 0.0)
 	if not gewaehlt and leben < 1.0:
 		leben = minf(vorher, 1.0)
-	leben = maxf(leben, 0.0)
+	leben = snappedf(maxf(leben, 0.0), 0.001)
 	return vorher - leben
 
 func _wuerde_wirken(w: Dictionary) -> bool:

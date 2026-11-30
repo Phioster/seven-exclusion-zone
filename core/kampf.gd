@@ -41,6 +41,9 @@ static func beginne(r: Raid, c: Charakter, gegner_ids: Array, ueberfall := false
 		var e := _gegner_eintrag(str(id))
 		r.kampf.gegner.append(e)
 		namen.append(e.name)
+	var auftritt: Array = Daten.gegner(str(gegner_ids[0])).get("auftritt", []) if not gegner_ids.is_empty() else []
+	if not auftritt.is_empty():
+		_log(r, str(r.rng.pick(auftritt)))
 	_log(r, ("Überfall! " if ueberfall else "") + "Vor dir: " + ", ".join(namen) + ".")
 	if ueberfall:
 		gegner_zug(r, c, false)
@@ -153,7 +156,7 @@ static func _ziel(r: Raid, arg: int) -> Dictionary:
 
 static func _treffe(r: Raid, ziel: Dictionary, schaden: float) -> void:
 	var s := schaden * r.rng.randf_range(1.0 - STREUUNG, 1.0 + STREUUNG)
-	ziel.leben = maxf(float(ziel.leben) - s, 0.0)
+	ziel.leben = snappedf(maxf(float(ziel.leben) - s, 0.0), 0.001)
 	if float(ziel.leben) <= 0.0:
 		_log(r, "%s geht zu Boden." % ziel.name)
 
@@ -170,7 +173,7 @@ static func _schiesse(r: Raid, c: Charakter, kopf: bool, arg: int) -> bool:
 		w.geladen -= 1
 		if w.geladen_gefunden > 0:
 			w.geladen_gefunden -= 1
-		w.zustand = maxf(w.zustand - float(w.data().get("verschleiss", 0.0)), 0.0)
+		w.zustand = snappedf(maxf(w.zustand - float(w.data().get("verschleiss", 0.0)), 0.0), 0.001)
 		var ziel := _ziel(r, arg)
 		if ziel.is_empty():
 			break
@@ -188,7 +191,7 @@ static func _schlage(r: Raid, c: Charakter, arg: int) -> void:
 	var schaden := float(FAUST.schaden)
 	if nk != null:
 		schaden = float(nk.data().get("schaden", 0.0))
-		nk.zustand = maxf(nk.zustand - float(nk.data().get("verschleiss", 0.0)), 0.0)
+		nk.zustand = snappedf(maxf(nk.zustand - float(nk.data().get("verschleiss", 0.0)), 0.0), 0.001)
 	if r.rng.chance(treffer_chance(c, nk, false) / 100.0):
 		_log(r, "Dein Schlag trifft.")
 		_treffe(r, ziel, schaden)
@@ -251,7 +254,7 @@ static func gegner_zug(r: Raid, c: Charakter, gewaehlt: bool) -> void:
 	if abgefangen > 0.0:
 		for s in [c.inventar.weste, c.inventar.helm]:
 			if s != null:
-				s.zustand = maxf(s.zustand - abgefangen * RUESTUNG_VERSCHLEISS, 0.0)
+				s.zustand = snappedf(maxf(s.zustand - abgefangen * RUESTUNG_VERSCHLEISS, 0.0), 0.001)
 
 static func _verstaerkung(r: Raid) -> void:
 	if bool(r.kampf.verstaerkung) or r.kampf.gegner.size() >= MAX_GEGNER:

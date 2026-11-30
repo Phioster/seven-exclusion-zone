@@ -221,7 +221,9 @@ static func ort_daten(id: String) -> Dictionary:
 static func ort(r: Raid, c: Charakter, id: String) -> void:
 	var o := ort_daten(id)
 	r.schreibe("Du erreichst: %s." % o.get("name", id))
-	r.offen = _ereignis("ort", str(o.get("name", id)), str(o.get("text", "")), [
+	var ankunft: Array = o.get("ankunft", [])
+	var text := str(r.rng.pick(ankunft)) if not ankunft.is_empty() else str(o.get("text", ""))
+	r.offen = _ereignis("ort", str(o.get("name", id)), text, [
 		_opt("durchsuchen", "Durchsuchen (30 Minuten)", _zeit_risiko(r, c, ORT_SCHRITTE)),
 		_opt("weiter", "Weitergehen")], {"ort": id})
 

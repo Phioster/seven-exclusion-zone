@@ -2,23 +2,70 @@
  "nichts_tag": [
   "Du gehst an einer Reihe roter Backsteinhäuser vorbei. In keinem Fenster brennt Licht.",
   "Ein Fahrrad lehnt an einer Bushaltestelle, als käme gleich jemand zurück.",
-  "Der Wind treibt Laub über den Garagenhof."
+  "Der Wind treibt Laub über den Garagenhof.",
+  "An einer Hauswand steht in weißer Farbe: „WIR SIND NOCH DA“.",
+  "Ein Kinderroller liegt im Vorgarten. Das Gras ist durch die Speichen gewachsen.",
+  "Am Fahrplan der Bushaltestelle hängt ein Zettel: „Suche meinen Bruder Jürgen. Bin bei Tante Else.“",
+  "Eine Wäscheleine spannt sich zwischen zwei Häusern. Die Klammern hängen noch daran.",
+  "Auf einem Garagentor steht mit Sprühfarbe: „HIER GIBT ES NICHTS MEHR“.",
+  "Der Förderturm der Zeche steht still über den Dächern.",
+  "Ein Auto parkt ordentlich am Bordstein. Alle vier Reifen sind platt.",
+  "Durch einen Riss im Asphalt wächst eine junge Birke.",
+  "In einem Schaufenster stehen noch Preisschilder. Die Ware fehlt.",
+  "Ein Briefkasten quillt über vor Prospekten, die niemand mehr liest.",
+  "Irgendwo bellt ein Hund, weit weg. Dann ist es wieder still.",
+  "An einer Mauer kleben Zettel mit Fotos. Die Gesichter sind ausgeblichen.",
+  "Zwischen den Gehwegplatten wächst Löwenzahn.",
+  "Du kommst an einer Litfaßsäule vorbei. Das letzte Plakat wirbt für ein Schützenfest.",
+  "Jemand hat „GLAUBT IHNEN KEIN WORT“ an die Trafostation gemalt.",
+  "Ein Gartenzwerg steht umgekippt im Beet und lächelt in den Himmel.",
+  "Aus einem Schornstein am Ende der Straße steigt dünner Rauch. Du bist nicht allein hier.",
+  "Die Schranke am Bahnübergang steht offen. Die Gleise sind rostrot.",
+  "Auf einer Fensterbank steht ein Blumentopf mit vertrockneter Erde.",
+  "Über der Straße hängt noch eine Lichterkette vom letzten Winter vor der Sperrung.",
+  "Ein gelbes Schild am Zaun: „Betreten auf eigene Gefahr“. Jemand hat „Welche Gefahr?“ daruntergeschrieben.",
+  "Du gehst durch einen Hinterhof. Teppichstangen, Mülltonnen, eine Bank.",
+  "Am Kiosk sind die Rollläden unten. Davor liegen alte Zeitungen in einem Bündel."
  ],
  "nichts_nacht": [
   "Es ist dunkel. Irgendwo schlägt ein Fensterladen.",
-  "Du hörst nur deine eigenen Schritte auf dem Pflaster."
+  "Du hörst nur deine eigenen Schritte auf dem Pflaster.",
+  "Hinter einer Gardine flackert kurz ein Licht und geht wieder aus.",
+  "Die Straßenlaternen sind seit zwölf Jahren aus. Du tastest dich an den Zäunen entlang.",
+  "Ein Käuzchen ruft vom Kirchturm.",
+  "Der Mond steht über dem Förderturm. Die Schatten sind lang.",
+  "Etwas raschelt in einer Hecke. Du bleibst stehen, bis es still ist.",
+  "In der Ferne siehst du ein Feuer. Jemand wacht dort.",
+  "Deine Hände sind kalt. Der Atem steht dir vor dem Gesicht.",
+  "Ein Fenster steht offen. Der Vorhang weht nach draußen.",
+  "Du stolperst über einen Bordstein und fluchst leise.",
+  "Ganz weit weg knallt etwas. Vielleicht ein Schuss, vielleicht eine Tür."
  ],
  "nichts_regen": [
   "Regen tropft aus einer kaputten Dachrinne.",
-  "Die Straße glänzt nass. Deine Jacke wird schwer."
+  "Die Straße glänzt nass. Deine Jacke wird schwer.",
+  "Du stellst dich kurz unter das Dach der Bushaltestelle. Es hat Löcher.",
+  "Das Wasser läuft in den Gully und gurgelt.",
+  "Der Regen trommelt auf ein Wellblechdach.",
+  "In den Pfützen spiegeln sich die Backsteinfassaden.",
+  "Deine Schuhe sind durch. Du gehst weiter.",
+  "Der Regen wäscht den Staub von einem Autodach. Darunter ist es rot.",
+  "An einer Hauswand läuft die Farbe eines Spruchs herunter: „KOMMT NICHT ZURÜCK“.",
+  "Es riecht nach nasser Erde und altem Rauch."
  ],
  "rueckweg": [
   "Du gehst den Weg zurück, den du gekommen bist.",
-  "Die Straße kommt dir bekannt vor. Du bist auf dem Heimweg."
+  "Die Straße kommt dir bekannt vor. Du bist auf dem Heimweg.",
+  "Du erkennst die Bushaltestelle wieder. Es ist nicht mehr weit.",
+  "Schritt für Schritt zurück. Der Rucksack drückt auf die Schultern.",
+  "Du gehst zügig. Nach Hause will man schneller als weg."
  ],
  "kleinfund": [
   "Am Straßenrand liegt etwas Brauchbares: {item}.",
-  "In einem Blumenkübel findest du {item}."
+  "In einem Blumenkübel findest du {item}.",
+  "Unter einer Bank liegt {item}.",
+  "In einem offenen Handschuhfach findest du {item}.",
+  "Auf einer Fensterbank liegt {item}. Du steckst es ein."
  ],
  "kleinfund_voll": [
   "Du siehst {item}, aber du hast keinen Platz mehr."
