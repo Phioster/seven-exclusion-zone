@@ -1,0 +1,419 @@
+extends TestCase
+
+const ORDNER := "user://test_ui2"
+
+func _main(groesse := Vector2(720, 1280), paket := "streuner") -> Control:
+	var sm := tree.root.get_node("SaveManager")
+	sm.ordner = ORDNER
+	if DirAccess.dir_exists_absolute(ORDNER):
+		for f in DirAccess.get_files_at(ORDNER):
+			DirAccess.remove_absolute(ORDNER + "/" + f)
+	var host := Control.new()
+	host.size = groesse
+	spawn(host)
+	var m: Control = load("res://scenes/main.tscn").instantiate()
+	host.add_child(m)
+	await frames(1)
+	m.neuer_charakter(0, "Erna", paket, false)
+	await frames(2)
+	return m
+
+func _raid(groesse := Vector2(720, 1280), paket := "streuner") -> Control:
+	var m := await _main(groesse, paket)
+	m.raid = SchrittRegeln.start(m.charakter, 7, 4)
+	m.zeige("raid")
+	await frames(2)
+	return m
+
+func _k(m: Node, name: String) -> Button:
+	return m.find_child(name, true, false) as Button
+
+func _n(m: Node, name: String) -> Node:
+	return m.find_child(name, true, false)
+
+func _gespeichert(_m: Node) -> Dictionary:
+	return tree.root.get_node("SaveManager").lade(0)
+
+# ---------- Basis ----------
+
+func test_base_shows_character_and_layout() -> void:
+	for groesse in [Vector2(720, 1280), Vector2(720, 1600)]:
+		var m := await _main(groesse)
+		assert_eq(m.aktuell_name, "basis")
+		assert_true((_n(m, "kopf") as Label).text.contains("Erna"))
+		assert_true((_n(m, "kopf") as Label).text.contains("Level 1"))
+		assert_eq(pruefe_layout(m, groesse), "", str(groesse))
+		_k(m, "aufbruch").pressed.emit()
+		await frames(2)
+		assert_eq(pruefe_layout(m, groesse), "", "Sektionen %s" % groesse)
+		await cleanup()
+
+func test_departure_starts_raid_and_saves() -> void:
+	var m := await _main()
+	_k(m, "aufbruch").pressed.emit()
+	await frames(1)
+	assert_false(_k(m, "sektion_7").disabled)
+	for nr in [6, 5, 4, 3, 2, 1]:
+		assert_true(_k(m, "sektion_%d" % nr).disabled, str(nr))
+		assert_true(_k(m, "sektion_%d" % nr).text.contains("gesperrt"))
+	_k(m, "sektion_7").pressed.emit()
+	await frames(2)
+	assert_eq(m.aktuell_name, "raid")
+	assert_true(_gespeichert(m).raid != null)
+
+func test_departure_blocked_when_overloaded() -> void:
+	var m := await _main()
+	(m.charakter as Charakter).inventar.bonus_tragkraft = -21.0
+	_k(m, "aufbruch").pressed.emit()
+	await frames(1)
+	assert_true(_k(m, "sektion_7").disabled)
+	assert_true(_k(m, "sektion_7").text.contains("schwer"))
+
+func test_sleep_from_base() -> void:
+	var m := await _main()
+	(m.charakter as Charakter).werte.leben = 20.0
+	_k(m, "schlafen").pressed.emit()
+	await frames(1)
+	_k(m, "bis_abend").pressed.emit()
+	await frames(1)
+	assert_eq((m.charakter as Charakter).minuten, 20 * 60)
+	assert_almost_eq((m.charakter as Charakter).werte.leben, 100.0)
+	assert_eq((_gespeichert(m).charakter as Charakter).minuten, 20 * 60)
+
+func test_stash_window_moves_items_both_ways() -> void:
+	var m := await _main()
+	var c: Charakter = m.charakter
+	_k(m, "lager").pressed.emit()
+	await frames(1)
+	var n := c.inventar.stapel.size()
+	_k(m, "inv_0").pressed.emit()
+	await frames(1)
+	_k(m, "akt_lager").pressed.emit()
+	await frames(1)
+	assert_eq(c.inventar.stapel.size(), n - 1)
+	assert_eq(c.lager.size(), 1)
+	assert_eq((_gespeichert(m).charakter as Charakter).lager.size(), 1)
+	_k(m, "lager_0").pressed.emit()
+	await frames(1)
+	assert_eq(c.lager.size(), 0)
+	assert_eq(c.inventar.stapel.size(), n)
+	_k(m, "aus_weste").pressed.emit()
+	await frames(1)
+	_k(m, "akt_lager").pressed.emit()
+	await frames(1)
+	assert_true(c.inventar.weste == null)
+	_k(m, "schliessen").pressed.emit()
+	await frames(1)
+	assert_true(_n(m, "Inventar") == null)
+
+func test_switch_character_returns_to_select() -> void:
+	var m := await _main()
+	_k(m, "auswahl").pressed.emit()
+	await frames(1)
+	assert_eq(m.aktuell_name, "auswahl")
+	assert_true(_k(m, "slot_0").text.contains("Erna"))
+
+# ---------- Raid ----------
+
+func test_raid_layout() -> void:
+	for groesse in [Vector2(720, 1280), Vector2(720, 1600)]:
+		var m := await _raid(groesse)
+		assert_eq(pruefe_layout(m, groesse), "", str(groesse))
+		assert_true(_k(m, "weiter").get_global_rect().position.y > groesse.y * 0.5, "Weiter liegt unten")
+		assert_true((_n(m, "kopf") as Label).text.contains("Kaiserfeld"))
+		await cleanup()
+
+func test_step_button_advances_and_saves() -> void:
+	var m := await _raid()
+	_k(m, "weiter").pressed.emit()
+	await frames(1)
+	assert_eq((m.raid as Raid).tiefe, 1)
+	assert_true((_n(m, "kopf") as Label).text.contains("Tiefe 1"))
+	assert_true((_n(m, "log") as Label).text.length() > 20)
+	assert_eq((_gespeichert(m).raid as Raid).tiefe, 1)
+
+func test_open_event_shows_panel_and_blocks_walking() -> void:
+	var m := await _raid()
+	EreignisRegeln.ort(m.raid, m.charakter, "dorfkern")
+	m.aktuell.aktualisiere()
+	await frames(1)
+	assert_true(_n(m, "Ereignis") != null)
+	assert_true(_k(m, "weiter").disabled)
+	assert_true(_k(m, "opt_durchsuchen") != null)
+	_k(m, "opt_weiter").pressed.emit()
+	await frames(1)
+	assert_true(_n(m, "Ereignis") == null)
+	assert_false(_k(m, "weiter").disabled)
+
+func test_event_layout_with_many_options() -> void:
+	for groesse in [Vector2(720, 1280), Vector2(720, 1600)]:
+		var m := await _raid(groesse)
+		EreignisRegeln.ueberlebender(m.raid, m.charakter, false, 0, 1)
+		m.aktuell.aktualisiere()
+		await frames(2)
+		assert_eq(pruefe_layout(m, groesse), "", str(groesse))
+		await cleanup()
+
+func test_risky_option_shows_risk_and_inactive_is_disabled() -> void:
+	var m := await _raid()
+	EreignisRegeln.versteck(m.raid, m.charakter, "verschlossen")
+	m.aktuell.aktualisiere()
+	await frames(1)
+	assert_true(_k(m, "opt_dietrich").disabled)
+	assert_true(_k(m, "opt_aufbrechen").text.contains("⚠"))
+	assert_false(_k(m, "opt_lassen").disabled)
+
+func test_loot_window_take_full_and_partial_messages() -> void:
+	var m := await _raid()
+	var c: Charakter = m.charakter
+	c.inventar.stapel.clear()
+	c.inventar.add("verband", 3)
+	while c.inventar.frei() > 0:
+		c.inventar.stapel.append(ItemStack.make("werkzeugkasten"))
+	var b: Array[ItemStack] = [ItemStack.make("verband", 4), ItemStack.make("armbanduhr")]
+	(m.raid as Raid).offen = EreignisRegeln.beute_fenster("Test", "x", b)
+	m.aktuell.aktualisiere()
+	await frames(1)
+	assert_true(_n(m, "Inventar") != null)
+	_k(m, "beute_0").pressed.emit()
+	await frames(1)
+	assert_true((_n(m, "meldung") as Label).text.contains("Nur 2 von 4"))
+	_k(m, "beute_1").pressed.emit()
+	await frames(1)
+	assert_true((_n(m, "meldung") as Label).text.contains("Kein Platz"))
+	assert_eq((m.raid as Raid).offen.beute.size(), 2, "nichts verloren")
+	_k(m, "schliessen").pressed.emit()
+	await frames(1)
+	assert_true((m.raid as Raid).offen.is_empty())
+	assert_true(_n(m, "Inventar") == null)
+
+func test_take_all_closes_window() -> void:
+	var m := await _raid()
+	var b: Array[ItemStack] = [ItemStack.make("armbanduhr")]
+	(m.raid as Raid).offen = EreignisRegeln.beute_fenster("Test", "x", b)
+	m.aktuell.aktualisiere()
+	await frames(1)
+	_k(m, "alles_nehmen").pressed.emit()
+	await frames(1)
+	assert_eq((m.charakter as Charakter).inventar.count_of("armbanduhr"), 1)
+	assert_true(_n(m, "Inventar") == null)
+	assert_eq((_gespeichert(m).charakter as Charakter).inventar.count_of("armbanduhr"), 1)
+
+func test_backpack_use_equip_drop_read() -> void:
+	var m := await _raid()
+	var c: Charakter = m.charakter
+	c.werte.hunger = 40.0
+	c.inventar.add("dok_brief", 1)
+	_k(m, "rucksack").pressed.emit()
+	await frames(1)
+	var idx := -1
+	var brief := -1
+	for i in c.inventar.stapel.size():
+		if c.inventar.stapel[i].id == "dosenbohnen":
+			idx = i
+		if c.inventar.stapel[i].id == "dok_brief":
+			brief = i
+	_k(m, "inv_%d" % brief).pressed.emit()
+	await frames(1)
+	_k(m, "akt_lesen").pressed.emit()
+	await frames(1)
+	assert_true(_n(m, "Hinweis") != null)
+	_k(m, "ok").pressed.emit()
+	await frames(1)
+	_k(m, "inv_%d" % idx).pressed.emit()
+	await frames(1)
+	_k(m, "akt_benutzen").pressed.emit()
+	await frames(1)
+	assert_almost_eq(c.werte.hunger, 70.0)
+	var n := c.inventar.stapel.size()
+	_k(m, "inv_0").pressed.emit()
+	await frames(1)
+	_k(m, "akt_ablegen").pressed.emit()
+	await frames(1)
+	assert_eq(c.inventar.stapel.size(), n - 1)
+	assert_eq(str((m.raid as Raid).offen.typ), "beute", "liegt am Boden und ist rueckholbar")
+
+func test_lethal_warning_visible() -> void:
+	var m := await _raid()
+	var c: Charakter = m.charakter
+	c.werte.leben = 2.0
+	c.werte.setze("blutung_schwer")
+	m.aktuell.aktualisiere()
+	await frames(1)
+	assert_true((_n(m, "hinweis") as Label).text.contains("tödlich"))
+	assert_true((_n(m, "Zustaende") as Label).text.contains("Starke Blutung"))
+
+func test_rest_asks_when_lethal() -> void:
+	var m := await _raid()
+	var c: Charakter = m.charakter
+	c.werte.leben = 10.0
+	c.werte.setze("blutung_schwer")
+	_k(m, "rasten").pressed.emit()
+	await frames(1)
+	assert_true(_n(m, "Frage") != null)
+	assert_eq(c.minuten, 480, "noch nicht gerastet")
+	_k(m, "nein").pressed.emit()
+	await frames(1)
+	assert_eq(m.aktuell_name, "raid")
+
+func test_return_home_shows_result_then_base() -> void:
+	var m := await _raid()
+	var c: Charakter = m.charakter
+	c.inventar.add("armbanduhr", 1, false)
+	(m.raid as Raid).tiefe = 2
+	(m.raid as Raid).xp = 60
+	_k(m, "umkehren").pressed.emit()
+	await frames(1)
+	assert_true(_k(m, "weiter").text.contains("Zurück"))
+	_k(m, "weiter").pressed.emit()
+	await frames(2)
+	assert_eq(m.aktuell_name, "ergebnis")
+	assert_true((_n(m, "titel") as Label).text.contains("Zurück"))
+	assert_true((_n(m, "liste") as Label).text.contains("Armbanduhr"))
+	assert_true((_n(m, "info") as Label).text.contains("LEVEL 2"))
+	assert_true(_gespeichert(m).raid == null)
+	assert_eq(pruefe_layout(m, Vector2(720, 1280)), "")
+	_k(m, "weiter").pressed.emit()
+	await frames(1)
+	assert_eq(m.aktuell_name, "basis")
+
+func test_death_shows_result_with_losses() -> void:
+	var m := await _raid()
+	var c: Charakter = m.charakter
+	c.inventar.add("armbanduhr", 1, false)
+	c.werte.leben = 2.0
+	c.werte.setze("blutung_schwer")
+	_k(m, "weiter").pressed.emit()
+	await frames(2)
+	assert_eq(m.aktuell_name, "ergebnis")
+	assert_true((_n(m, "titel") as Label).text.contains("gestorben"))
+	assert_true((_n(m, "liste") as Label).text.contains("Armbanduhr"))
+	assert_eq(c.inventar.count_of("armbanduhr"), 0)
+	assert_true(_gespeichert(m).raid == null)
+
+# ---------- Kampf ----------
+
+func _kampf(gegner := ["pluenderer"], groesse := Vector2(720, 1280)) -> Control:
+	var m := await _raid(groesse)
+	Kampf.beginne(m.raid, m.charakter, gegner)
+	m.aktuell.aktualisiere()
+	await frames(2)
+	return m
+
+func test_fight_panel_layout_and_buttons() -> void:
+	for groesse in [Vector2(720, 1280), Vector2(720, 1600)]:
+		var m := await _kampf(["pluenderer", "hund", "einzelgaenger"], groesse)
+		assert_true(_n(m, "Kampf") != null)
+		assert_eq(pruefe_layout(m, groesse), "", str(groesse))
+		assert_true(_k(m, "k_schuss_koerper").text.contains("70"))
+		assert_true(_k(m, "k_fliehen").text.contains("%"))
+		assert_true(_k(m, "k_nachladen").disabled)
+		await cleanup()
+
+func test_fight_action_button_plays_round_and_saves() -> void:
+	var m := await _kampf()
+	(m.raid as Raid).kampf.gegner[0].leben = 100000.0
+	_k(m, "k_schuss_koerper").pressed.emit()
+	await frames(1)
+	assert_eq((m.charakter as Charakter).inventar.waffe.geladen, 6)
+	assert_eq(int((_gespeichert(m).raid as Raid).kampf.runde), 1)
+	assert_true((_n(m, "kampf_log") as Label).text.length() > 5)
+
+func test_auto_runs_and_stops_with_message() -> void:
+	var m := await _kampf()
+	var c: Charakter = m.charakter
+	(m.raid as Raid).kampf.gegner[0].leben = 100000.0
+	_k(m, "k_auto").pressed.emit()
+	await frames(1)
+	assert_true(bool((m.raid as Raid).kampf.auto))
+	assert_true(_k(m, "k_auto").text.contains("AN"))
+	m.aktuell.auto_tick()
+	await frames(1)
+	assert_eq(int((m.raid as Raid).kampf.runde), 1)
+	c.werte.leben = 30.0
+	m.aktuell.auto_tick()
+	await frames(1)
+	assert_false(bool((m.raid as Raid).kampf.auto))
+	assert_true((_n(m, "auto_meldung") as Label).visible)
+	assert_true((_n(m, "auto_meldung") as Label).text.contains("Auto gestoppt"))
+	assert_almost_eq(c.werte.leben, 30.0, 0.001, "beim Halt keine Aktion")
+	assert_eq(int((m.raid as Raid).kampf.runde), 1)
+
+func test_manual_action_turns_auto_off() -> void:
+	var m := await _kampf()
+	(m.raid as Raid).kampf.gegner[0].leben = 100000.0
+	_k(m, "k_auto").pressed.emit()
+	await frames(1)
+	_k(m, "k_nahkampf").pressed.emit()
+	await frames(1)
+	assert_false(bool((m.raid as Raid).kampf.auto))
+
+func test_item_in_fight_via_panel() -> void:
+	var m := await _kampf()
+	var c: Charakter = m.charakter
+	(m.raid as Raid).kampf.gegner[0].leben = 100000.0
+	c.werte.setze("blutung_leicht")
+	_k(m, "k_item").pressed.emit()
+	await frames(1)
+	var idx := -1
+	for i in c.inventar.stapel.size():
+		if c.inventar.stapel[i].id == "verband":
+			idx = i
+	assert_true(_k(m, "inv_%d" % idx) != null)
+	_k(m, "inv_%d" % idx).pressed.emit()
+	await frames(1)
+	assert_eq(c.inventar.count_of("verband"), 1)
+	assert_eq(int((m.raid as Raid).kampf.runde), 1)
+	assert_true(_n(m, "Kampf") != null)
+
+func test_victory_shows_loot_window() -> void:
+	var m := await _kampf()
+	(m.raid as Raid).kampf.gegner[0].leben = 0.1
+	for i in 30:
+		if (m.raid as Raid).kampf.is_empty():
+			break
+		(m.charakter as Charakter).inventar.waffe.geladen = 8
+		(m.charakter as Charakter).werte.leben = 100.0
+		_k(m, "k_schuss_koerper").pressed.emit()
+		await frames(1)
+	assert_true((m.raid as Raid).kampf.is_empty())
+	assert_true(_n(m, "Kampf") == null)
+	assert_true(_n(m, "Inventar") != null, "Beute-Fenster")
+
+func test_death_in_fight_goes_to_result() -> void:
+	var m := await _kampf(["einzelgaenger", "einzelgaenger", "einzelgaenger"])
+	(m.charakter as Charakter).werte.leben = 3.0
+	for i in 40:
+		if m.aktuell_name != "raid":
+			break
+		for g in (m.raid as Raid).kampf.gegner:
+			g.leben = 100000.0
+		_k(m, "k_nahkampf").pressed.emit()
+		await frames(1)
+	assert_eq(m.aktuell_name, "ergebnis")
+
+func test_settings_slider_changes_threshold() -> void:
+	var m := await _raid()
+	var e := tree.root.get_node("Einstellungen")
+	var alt: int = e.auto_schwelle
+	_k(m, "einstellungen").pressed.emit()
+	await frames(1)
+	(_n(m, "schwelle") as HSlider).value = 60
+	assert_eq(e.auto_schwelle, 60)
+	assert_true((_n(m, "schwelle_text") as Label).text.contains("60"))
+	assert_eq(pruefe_layout(m, Vector2(720, 1280)), "")
+	_k(m, "einst_zu").pressed.emit()
+	e.setze_schwelle(alt)
+
+func test_resume_running_fight_from_save() -> void:
+	var m := await _kampf(["pluenderer", "hund"])
+	_k(m, "k_schuss_koerper").pressed.emit()
+	await frames(1)
+	var vorher := JSON.stringify((m.raid as Raid).to_dict(), "", true)
+	m.zur_auswahl()
+	await frames(1)
+	_k(m, "slot_0").pressed.emit()
+	await frames(2)
+	assert_eq(m.aktuell_name, "raid")
+	assert_true(_n(m, "Kampf") != null)
+	assert_eq(JSON.stringify((m.raid as Raid).to_dict(), "", true), vorher)
