@@ -1,0 +1,16 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Godot installieren
+        run: bash tools/setup_godot.sh
+      - name: Importieren
+        run: godot --headless --path . --import || true
+      - name: Tests
+        run: bash tools/test.sh

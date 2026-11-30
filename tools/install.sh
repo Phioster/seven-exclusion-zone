@@ -8,5 +8,5 @@ ID=$(gh run list --workflow build.yml --limit 1 --json databaseId -q '.[0].datab
 gh run watch "$ID" --exit-status
 rm -rf build/dl && mkdir -p build/dl
 gh run download "$ID" -n seven-apk -D build/dl
-tools/sign.sh build/dl/seven.apk build/seven-signed.apk
+bash tools/sign.sh build/dl/seven.apk build/seven-signed.apk
 adb install -r build/seven-signed.apk

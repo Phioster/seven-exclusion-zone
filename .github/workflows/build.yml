@@ -1,0 +1,52 @@
+name: APK bauen
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Godot und Exportvorlagen
+        run: |
+          bash tools/setup_godot.sh
+          V=4.7.2-stable
+          curl -sSLo /tmp/tpl.tpz "https://github.com/godotengine/godot/releases/download/$V/Godot_v${V}_export_templates.tpz"
+          mkdir -p ~/.local/share/godot/export_templates
+          cd ~/.local/share/godot/export_templates && unzip -oq /tmp/tpl.tpz && mv templates 4.7.2.stable
+      - name: Wegwerf-Schluessel und Editor-Einstellungen
+        run: |
+          keytool -genkeypair -keystore /tmp/ci.keystore -alias ci -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass cipass -keypass cipass -dname "CN=CI"
+          mkdir -p ~/.config/godot
+          for f in editor_settings-4.tres editor_settings-4.7.tres; do
+          cat > ~/.config/godot/$f <<EOT
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/debug_keystore = "/tmp/ci.keystore"
+          export/android/debug_keystore_user = "ci"
+          export/android/debug_keystore_pass = "cipass"
+          EOT
+          sed -i 's/^          //' ~/.config/godot/$f
+          done
+      - name: Exportieren
+        env:
+          GODOT_ANDROID_KEYSTORE_RELEASE_PATH: /tmp/ci.keystore
+          GODOT_ANDROID_KEYSTORE_RELEASE_USER: ci
+          GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD: cipass
+        run: |
+          mkdir -p build
+          godot --headless --path . --import || true
+          godot --headless --path . --export-release Android build/seven.apk
+          ls -la build/seven.apk
+          unzip -l build/seven.apk | grep -q "data/" || (echo "Daten fehlen in der APK"; exit 1)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seven-apk
+          path: build/seven.apk
