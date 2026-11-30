@@ -1,0 +1,261 @@
+[
+ {
+  "id": "kraemer",
+  "name": "Krämer",
+  "text": "Ein alter Mann mit einem Handkarren voller Kisten. Er wiegt alles zweimal ab.",
+  "gruppen": [
+   "essen",
+   "trinken",
+   "werkzeug",
+   "material",
+   "wertsache"
+  ],
+  "angebot": [
+   {
+    "id": "dosenbohnen",
+    "n": 4,
+    "pack": 1,
+    "ab_level": 1
+   },
+   {
+    "id": "graubrot",
+    "n": 4,
+    "pack": 1,
+    "ab_level": 1
+   },
+   {
+    "id": "zwieback",
+    "n": 4,
+    "pack": 1,
+    "ab_level": 1
+   },
+   {
+    "id": "schokolade",
+    "n": 2,
+    "pack": 1,
+    "ab_level": 1
+   },
+   {
+    "id": "wasser",
+    "n": 5,
+    "pack": 1,
+    "ab_level": 1
+   },
+   {
+    "id": "sprudel",
+    "n": 3,
+    "pack": 1,
+    "ab_level": 1
+   },
+   {
+    "id": "feuerzeug",
+    "n": 1,
+    "pack": 1,
+    "ab_level": 1
+   },
+   {
+    "id": "muni_9mm",
+    "n": 2,
+    "pack": 10,
+    "ab_level": 1
+   },
+   {
+    "id": "dietrich",
+    "n": 2,
+    "pack": 1,
+    "ab_level": 2
+   },
+   {
+    "id": "dosenwurst",
+    "n": 3,
+    "pack": 1,
+    "ab_level": 2
+   },
+   {
+    "id": "kaffee",
+    "n": 2,
+    "pack": 1,
+    "ab_level": 3
+   },
+   {
+    "id": "korn",
+    "n": 1,
+    "pack": 1,
+    "ab_level": 4
+   }
+  ]
+ },
+ {
+  "id": "arzt",
+  "name": "Arzt",
+  "text": "Sie war Betriebsärztin auf der Zeche. Ihre Hände riechen nach Desinfektionsmittel.",
+  "gruppen": [
+   "med",
+   "rucksack"
+  ],
+  "angebot": [
+   {
+    "id": "verband",
+    "n": 5,
+    "pack": 1,
+    "ab_level": 1
+   },
+   {
+    "id": "schmerzmittel",
+    "n": 3,
+    "pack": 1,
+    "ab_level": 1
+   },
+   {
+    "id": "kohletabletten",
+    "n": 2,
+    "pack": 1,
+    "ab_level": 1
+   },
+   {
+    "id": "wollmuetze",
+    "n": 1,
+    "pack": 1,
+    "ab_level": 1
+   },
+   {
+    "id": "druckverband",
+    "n": 2,
+    "pack": 1,
+    "ab_level": 2
+   },
+   {
+    "id": "wanderrucksack",
+    "n": 1,
+    "pack": 1,
+    "ab_level": 2
+   },
+   {
+    "id": "antibiotikum",
+    "n": 2,
+    "pack": 1,
+    "ab_level": 3
+   },
+   {
+    "id": "jodtabletten",
+    "n": 2,
+    "pack": 1,
+    "ab_level": 4
+   },
+   {
+    "id": "verbandskasten",
+    "n": 1,
+    "pack": 1,
+    "ab_level": 5
+   },
+   {
+    "id": "grosser_rucksack",
+    "n": 1,
+    "pack": 1,
+    "ab_level": 6
+   }
+  ]
+ },
+ {
+  "id": "waffenmeister",
+  "name": "Waffenmeister",
+  "text": "Früher Werkschutz. Er legt jede Waffe auf ein sauberes Tuch, bevor er darüber redet.",
+  "gruppen": [
+   "waffe",
+   "ruestung",
+   "munition"
+  ],
+  "angebot": [
+   {
+    "id": "muni_9mm",
+    "n": 4,
+    "pack": 10,
+    "ab_level": 1
+   },
+   {
+    "id": "muni_22",
+    "n": 3,
+    "pack": 15,
+    "ab_level": 1
+   },
+   {
+    "id": "kuechenmesser",
+    "n": 1,
+    "pack": 1,
+    "ab_level": 1
+   },
+   {
+    "id": "brecheisen",
+    "n": 1,
+    "pack": 1,
+    "ab_level": 1
+   },
+   {
+    "id": "pistole_9mm",
+    "n": 1,
+    "pack": 1,
+    "ab_level": 1
+   },
+   {
+    "id": "bauhelm",
+    "n": 1,
+    "pack": 1,
+    "ab_level": 1
+   },
+   {
+    "id": "beil",
+    "n": 1,
+    "pack": 1,
+    "ab_level": 2
+   },
+   {
+    "id": "lederjacke",
+    "n": 1,
+    "pack": 1,
+    "ab_level": 2
+   },
+   {
+    "id": "muni_schrot",
+    "n": 3,
+    "pack": 5,
+    "ab_level": 3
+   },
+   {
+    "id": "kk_gewehr",
+    "n": 1,
+    "pack": 1,
+    "ab_level": 3
+   },
+   {
+    "id": "dienstpistole",
+    "n": 1,
+    "pack": 1,
+    "ab_level": 4
+   },
+   {
+    "id": "muni_762",
+    "n": 2,
+    "pack": 10,
+    "ab_level": 5
+   },
+   {
+    "id": "doppelflinte",
+    "n": 1,
+    "pack": 1,
+    "ab_level": 5
+   },
+   {
+    "id": "schutzweste_leicht",
+    "n": 1,
+    "pack": 1,
+    "ab_level": 6
+   },
+   {
+    "id": "jagdgewehr",
+    "n": 1,
+    "pack": 1,
+    "ab_level": 7
+   }
+  ]
+ }
+]

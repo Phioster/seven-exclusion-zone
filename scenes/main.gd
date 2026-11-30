@@ -8,6 +8,7 @@ const BILDSCHIRME := {
 	"raid": "res://scenes/raid/raid_bildschirm.gd",
 	"ergebnis": "res://scenes/ergebnis/ergebnis.gd",
 	"perks": "res://scenes/perks/perks.gd",
+	"handel": "res://scenes/handel/handel.gd",
 }
 
 var slot := -1
@@ -107,6 +108,20 @@ func starte_raid(sektion: int) -> void:
 	speichern()
 	zeige("raid")
 
+## Was ein Aufstieg ausser den festen Boni freischaltet: Sektionen und Haendlerware.
+static func neu_durch_aufstieg(vorher: int, nachher: int) -> Array:
+	var out := []
+	if nachher <= vorher:
+		return out
+	for nr in Daten.db().SEKTIONEN:
+		var ab := int(Daten.sektion(nr).get("ab_level", 1))
+		if ab > vorher and ab <= nachher:
+			out.append("Neue Sektion offen: %02d %s" % [nr, Daten.sektion(nr).get("name", "")])
+	var ware := Handel.neu_ab(vorher, nachher)
+	if not ware.is_empty():
+		out.append("Neu bei den Händlern: " + ", ".join(ware))
+	return out
+
 ## Wertet einen beendeten Raid genau einmal aus und speichert das Ergebnis zusammen mit "kein Raid mehr".
 func raid_beenden() -> void:
 	if raid == null or raid.beendet == "":
@@ -118,6 +133,7 @@ func raid_beenden() -> void:
 		ergebnis = Ausgang.tod(charakter, raid)
 		ergebnis["art"] = "tot"
 	ergebnis["tiefe"] = raid.max_tiefe
+	ergebnis["neu"] = neu_durch_aufstieg(int(ergebnis.get("level_vorher", 1)), int(ergebnis.get("level_nachher", 1)))
 	raid = null
 	speichern()
 	zeige("ergebnis")

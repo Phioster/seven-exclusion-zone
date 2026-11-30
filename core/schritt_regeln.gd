@@ -21,6 +21,7 @@ static func start(c: Charakter, sektion: int, seed_value: int) -> Raid:
 	var r := Raid.new()
 	r.sektion = sektion
 	r.rng = Rng.new(seed_value)
+	r.start_minuten = c.minuten
 	for s in c.inventar.stapel + c.inventar.ausruestung():
 		s.gebracht = true
 		s.geladen_gefunden = 0

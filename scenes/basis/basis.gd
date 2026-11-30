@@ -40,6 +40,9 @@ func _ready() -> void:
 	_perks = UI.knopf("Perks", "perks")
 	_perks.pressed.connect(func() -> void: main.zeige("perks"))
 	z2.add_child(_perks)
+	var handel := UI.knopf("Händler", "handel")
+	handel.pressed.connect(_zeige_haendler)
+	z2.add_child(handel)
 	v.add_child(z2)
 	var auf := UI.faerbe(UI.knopf("Aufbruch", "aufbruch"), UI.GRUEN)
 	auf.custom_minimum_size.y = 130
@@ -61,6 +64,19 @@ func aktualisiere() -> void:
 	_perks.text = "Perks (%d frei)" % frei if frei > 0 else "Perks"
 	if frei > 0:
 		UI.faerbe(_perks, UI.BLAU)
+
+func _zeige_haendler() -> void:
+	var v := UI.ueberlagerung(self, "Haendler")
+	v.add_child(UI.label("Händler", UI.SCHRIFT_TITEL))
+	v.add_child(UI.label("Vor dem Haus treffen sich die, die etwas zu tauschen haben. Bargeld: %d" % Handel.geld(c()), UI.SCHRIFT_KLEIN, UI.TEXT_MATT))
+	for h in Handel.alle():
+		var id := str(h.id)
+		var b := UI.knopf(str(h.name), "haendler_%s" % id)
+		b.pressed.connect(func() -> void: main.zeige("handel", {"haendler": id}))
+		v.add_child(b)
+	var zu := UI.knopf("Zurück", "haendler_zu")
+	zu.pressed.connect(func() -> void: UI.schliesse(self, "Haendler"))
+	v.add_child(zu)
 
 func _oeffne_lager() -> void:
 	UI.schliesse(self, "Inventar")

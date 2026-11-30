@@ -171,3 +171,82 @@ func test_restart_before_result_credits_exactly_once() -> void:
 	await frames(2)
 	assert_eq((m.charakter as Charakter).xp, 40)
 	assert_true(_gespeichert().raid == null)
+
+# ---------- Haendler ----------
+
+func _zum_haendler(m: Control, id: String) -> void:
+	m.zeige("basis")
+	await frames(2)
+	_k(m, "handel").pressed.emit()
+	await frames(1)
+	_k(m, "haendler_%s" % id).pressed.emit()
+	await frames(2)
+
+func test_trader_choice_and_layout() -> void:
+	for groesse in [Vector2(720, 1280), Vector2(720, 1600)]:
+		var m := await _main(groesse)
+		_k(m, "handel").pressed.emit()
+		await frames(1)
+		for id in ["kraemer", "arzt", "waffenmeister"]:
+			assert_true(_k(m, "haendler_%s" % id) != null, id)
+		assert_eq(pruefe_layout(m, groesse), "", "Auswahl %s" % groesse)
+		_k(m, "haendler_arzt").pressed.emit()
+		await frames(2)
+		assert_eq(m.aktuell_name, "handel")
+		assert_eq(pruefe_layout(m, groesse), "", "Handel %s" % groesse)
+		await cleanup()
+
+func test_buying_updates_money_stock_and_save() -> void:
+	var m := await _main()
+	(m.charakter as Charakter).inventar.add("bargeld", 50)
+	await _zum_haendler(m, "kraemer")
+	assert_eq((_n(m, "geld") as Label).text, "Bargeld: 50")
+	assert_true(_k(m, "kauf_0").text.contains("Dosenbohnen"))
+	assert_true(_k(m, "kauf_0").text.contains("noch 4"))
+	_k(m, "kauf_0").pressed.emit()
+	await frames(2)
+	assert_eq((_n(m, "geld") as Label).text, "Bargeld: 38")
+	assert_true(_k(m, "kauf_0").text.contains("noch 3"))
+	assert_true((_n(m, "meldung") as Label).text.contains("Gekauft"))
+	var e := _gespeichert()
+	assert_eq(Handel.geld(e.charakter), 38)
+	assert_eq((e.charakter as Charakter).inventar.count_of("dosenbohnen"), 2)
+
+func test_unaffordable_goods_are_disabled() -> void:
+	var m := await _main()
+	await _zum_haendler(m, "waffenmeister")
+	assert_eq((_n(m, "geld") as Label).text, "Bargeld: 0")
+	assert_true(_k(m, "kauf_0").disabled)
+
+func test_selling_asks_first_and_warns_for_found_items() -> void:
+	var m := await _main()
+	var c: Charakter = m.charakter
+	c.inventar.stapel.clear()
+	c.inventar.add("schrott", 6, false, 100.0, "fund")
+	c.inventar.add("dok_brief", 1)
+	await _zum_haendler(m, "kraemer")
+	assert_true(_k(m, "verkauf_0").text.contains("Raidfund"))
+	assert_true(_k(m, "verkauf_1") == null, "Dokumente nimmt er nicht")
+	_k(m, "verkauf_0").pressed.emit()
+	await frames(1)
+	assert_true(_n(m, "warnung") != null)
+	assert_eq(c.inventar.count_of("schrott"), 6, "noch nichts verkauft")
+	_k(m, "verkauf_alle").pressed.emit()
+	await frames(2)
+	assert_eq(c.inventar.count_of("schrott"), 0)
+	assert_eq(Handel.geld(c), 8)
+	assert_true((_n(m, "meldung") as Label).text.contains("Verkauft"))
+	assert_eq(Handel.geld(_gespeichert().charakter), 8)
+	assert_true(_n(m, "kopf_nichts") != null)
+
+func test_back_from_trader_returns_to_base() -> void:
+	var m := await _main()
+	await _zum_haendler(m, "arzt")
+	_k(m, "zurueck").pressed.emit()
+	await frames(1)
+	assert_eq(m.aktuell_name, "basis")
+
+func test_level_up_box_names_new_trader_goods() -> void:
+	var m := await _main()
+	await _beende_raid(m, Erfahrung.fuer_level(2))
+	assert_true((_n(m, "aufstieg_text") as Label).text.contains("Neu bei den Händlern"))

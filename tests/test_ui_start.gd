@@ -78,6 +78,8 @@ func test_all_eight_packages_selectable_with_description() -> void:
 	assert_true(str(m.aktuell.detail_text()).contains("späteren Version"))
 	_k(m, "paket_streuner").pressed.emit()
 	assert_false(str(m.aktuell.detail_text()).contains("späteren Version"))
+	_k(m, "paket_schmuggler").pressed.emit()
+	assert_false(str(m.aktuell.detail_text()).contains("späteren Version"), "Händler gibt es jetzt")
 
 ## Auf einem 20:9-Handy (abzueglich Kamera-Aussparung) passt jede Paket-Beschreibung ohne Rollen.
 func test_package_description_fits_without_scrolling() -> void:

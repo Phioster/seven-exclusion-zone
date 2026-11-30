@@ -17,6 +17,7 @@ var kampf := {}     ## laufender Kampf; leer = keiner
 var xp := 0
 var log: Array[String] = []
 var rng := Rng.new(0)
+var start_minuten := 0   ## Uhrzeit des Charakters beim Aufbruch; fuer die im Raid verbrachte Zeit
 var beendet := ""   ## "" | "heim" | "tot"
 
 func schreibe(zeile: String) -> void:
@@ -35,11 +36,12 @@ func daten() -> Dictionary:
 func to_dict() -> Dictionary:
 	return {"sektion": sektion, "tiefe": tiefe, "max_tiefe": max_tiefe, "rueckweg": rueckweg, "wetter": wetter,
 		"pech": pech, "nach_kampf": nach_kampf, "offen": offen.duplicate(true), "kampf": kampf.duplicate(true),
-		"xp": xp, "log": log.duplicate(), "rng": rng.to_dict(), "beendet": beendet}
+		"xp": xp, "log": log.duplicate(), "rng": rng.to_dict(), "beendet": beendet, "start_minuten": start_minuten}
 
 static func from_dict(d: Dictionary) -> Raid:
 	var r := Raid.new()
 	r.sektion = int(d.get("sektion", 7))
+	r.start_minuten = int(d.get("start_minuten", -1))
 	r.tiefe = int(d.get("tiefe", 0))
 	r.max_tiefe = int(d.get("max_tiefe", 0))
 	r.rueckweg = bool(d.get("rueckweg", false))

@@ -33,7 +33,7 @@ static func make(item_id: String, anzahl := 1, ist_gebracht := false, z := 100.0
 	return s
 
 ## Verbrauchsgueter, bei denen die Herkunft keine Rolle spielt und die deshalb immer zusammen stapeln.
-const OHNE_HERKUNFT := ["med", "munition"]
+const OHNE_HERKUNFT := ["med", "munition", "geld"]
 
 ## Markiert den Stapel als im Raid gefunden (ausser Medizin und Munition). Gibt sich selbst zurueck.
 func als_fund() -> ItemStack:

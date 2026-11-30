@@ -1,7 +1,7 @@
 extends TestCase
 
 const KATEGORIEN := ["essen", "trinken", "med", "munition", "waffe", "aufsatz", "ruestung", "rucksack",
-	"material", "werkzeug", "wertsache", "dokument", "quest"]
+	"material", "werkzeug", "wertsache", "geld", "dokument", "quest"]
 
 func test_items_loaded() -> void:
 	assert_true(db().all_items().size() >= 55)

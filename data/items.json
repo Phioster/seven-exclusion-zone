@@ -712,11 +712,11 @@
  },
  {
   "id": "bargeld",
-  "name": "Bündel Bargeld",
-  "kat": "wertsache",
-  "gewicht": 0.01,
-  "stapel": 50,
-  "wert": 5,
+  "name": "Bargeld",
+  "kat": "geld",
+  "gewicht": 0.002,
+  "stapel": 9999,
+  "wert": 1,
   "selten": 0
  },
  {

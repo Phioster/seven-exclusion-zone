@@ -285,7 +285,7 @@
    ],
    [
     "bargeld",
-    30
+    150
    ],
    [
     "korn",
@@ -304,9 +304,7 @@
    "handel_plus",
    "flucht_plus"
   ],
-  "spaeter": [
-   "handel_plus"
-  ]
+  "spaeter": []
  },
  {
   "id": "forscher",

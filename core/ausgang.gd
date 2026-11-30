@@ -29,6 +29,7 @@ static func heimkehr(c: Charakter, r: Raid) -> Dictionary:
 	for s in _alle(c):
 		if s.n - s.mit > 0:
 			gefunden.append(_teil(s, s.n - s.mit))
+	_raid_zeit(c, r)
 	var vorher := c.level()
 	var bonus := Erfahrung.heimkehr_bonus(r, c)
 	c.xp += r.xp
@@ -42,7 +43,14 @@ static func _naechster_morgen(minuten: int) -> int:
 		tag += 1
 	return tag * 1440 + MORGEN
 
+## Schreibt die im Raid verbrachte Zeit gut und laesst die Haendler auffuellen, wenn genug vergangen ist.
+static func _raid_zeit(c: Charakter, r: Raid) -> void:
+	if r.start_minuten >= 0:
+		c.raid_minuten += maxi(c.minuten - r.start_minuten, 0)
+	Handel.fuelle_auf(c)
+
 static func tod(c: Charakter, r: Raid) -> Dictionary:
+	_raid_zeit(c, r)
 	var verloren: Array[ItemStack] = []
 	var inv := c.inventar
 	if c.hart:
