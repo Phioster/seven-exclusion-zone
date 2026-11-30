@@ -99,9 +99,8 @@ static func charakter(paket: String, level: int, perks := {}, ausruestung := {},
 	c.werte.leben = c.werte.max_leben()
 	return c
 
-static func spiele_mit(c: Charakter, sektion: int, ziel_tiefe: int, seed_value: int) -> Dictionary:
-	var r := SchrittRegeln.start(c, sektion, seed_value)
-	var gegner := {}
+## Spielt einen begonnenen Raid zu Ende. Gibt "heim", "tot", "haengt" oder "sackgasse" zurueck.
+static func _spiele_raid(r: Raid, c: Charakter, ziel_tiefe: int, gegner := {}, zaehler := [0]) -> String:
 	var aktionen := 0
 	var ende := "haengt"
 	while aktionen < MAX_AKTIONEN:
@@ -155,8 +154,112 @@ static func spiele_mit(c: Charakter, sektion: int, ziel_tiefe: int, seed_value: 
 		else:
 			ende = "sackgasse"
 			break
+	zaehler[0] = aktionen
+	return ende
+
+static func spiele_mit(c: Charakter, sektion: int, ziel_tiefe: int, seed_value: int) -> Dictionary:
+	var r := SchrittRegeln.start(c, sektion, seed_value)
+	var gegner := {}
+	var zaehler := [0]
+	var ende := _spiele_raid(r, c, ziel_tiefe, gegner, zaehler)
+	var aktionen: int = zaehler[0]
 	var wert := 0.0
 	for s in c.inventar.stapel + c.inventar.ausruestung():
 		if not s.gebracht:
 			wert += float(s.data().get("wert", 0.0)) * s.n
 	return {"ende": ende, "wert": wert if ende == "heim" else 0.0, "tiefe": r.max_tiefe, "aktionen": aktionen, "gegner": gegner, "xp": r.xp}
+
+# ---------- Karriere: viele Raids hintereinander mit Leveln, Perks und Handel ----------
+
+const PERK_FOLGE := ["deckungssucher", "zaeh", "ruhige_hand", "robuster_koerper", "feldscher", "leichtfuss", "packesel", "eisenlunge",
+	"wachsam", "spuernase", "ortskenntnis", "pfleglich", "ruestungsexperte", "erste_hilfe", "abgehaertet", "kampferprobt"]
+
+static func _kaufe_perks(c: Charakter) -> void:
+	while c.perk_punkte() > 0:
+		var gekauft := false
+		for id in PERK_FOLGE:
+			if c.kaufe_perk(id):
+				gekauft = true
+				break
+		if not gekauft:
+			for p in Boni.alle_perks():
+				if c.kaufe_perk(str(p.id)):
+					gekauft = true
+					break
+		if not gekauft:
+			return
+
+static func _bester_preis(c: Charakter, s: ItemStack) -> Array:
+	var best := ["", 0]
+	for h in Handel.alle():
+		var p := Handel.verkaufspreis(c, str(h.id), s, s.n)
+		if p > int(best[1]):
+			best = [str(h.id), p]
+	return best
+
+## Zwischen zwei Raids: verkaufen, was man nicht braucht; bessere Ruestung anlegen; Vorraete nachkaufen; schlafen.
+static func _basis(c: Charakter) -> void:
+	_kaufe_perks(c)
+	var i := 0
+	while i < c.inventar.stapel.size():
+		var s := c.inventar.stapel[i]
+		var d := s.data()
+		var kat := str(d.get("kat", ""))
+		var platz := Inventar.platz_fuer(d)
+		if kat == "ruestung" or kat == "rucksack":
+			var alt: ItemStack = c.inventar.get(platz)
+			var feld := "schutz" if kat == "ruestung" else "plaetze"
+			if alt == null or float(d.get(feld, 0)) > float(alt.data().get(feld, 0)):
+				if c.inventar.anlegen(i):
+					continue
+		if ["material", "wertsache", "waffe", "ruestung", "rucksack", "werkzeug"].has(kat) and s.id != "dietrich":
+			var b := _bester_preis(c, s)
+			if int(b[1]) > 0 and Handel.verkaufe(c, str(b[0]), i, s.n) > 0:
+				continue
+		i += 1
+	var kaliber := str(c.inventar.waffe.data().get("kaliber", "")) if c.inventar.waffe != null else ""
+	var wuensche := [["verband", 3, "arzt"], ["schmerzmittel", 2, "arzt"], ["druckverband", 1, "arzt"], ["dosenbohnen", 2, "kraemer"], ["wasser", 2, "kraemer"]]
+	if kaliber != "":
+		wuensche.append([kaliber, 24, "waffenmeister"])
+	for w in wuensche:
+		var versuche := 0
+		while c.inventar.count_of(str(w[0])) < int(w[1]) and versuche < 6:
+			versuche += 1
+			if Handel.kaufe(c, str(w[2]), str(w[0])) != "":
+				break
+	LagerAktionen.schlafen(c, "morgen")
+
+## Spielt `raids` Raids hintereinander, immer in der hoechsten offenen Sektion.
+## Ergebnis: {level: [Level nach jedem Raid], offen: {6: Raid-Nr, 5: Raid-Nr}, tode, geld, xp_pro_raid}
+static func karriere(paket: String, raids: int, seed_value: int) -> Dictionary:
+	var c := Charakter.neu("Bot", paket, false)
+	var level := []
+	var offen := {}
+	var tode := 0
+	var vorsicht := 0   # nach einem Tod geht der Bot wie ein Spieler erst einmal eine Sektion zurueck
+	var raids_in := {}
+	for n in raids:
+		_basis(c)
+		var sektion := 7
+		for nr in [6, 5]:
+			if LagerAktionen.sektion_grund(c, nr) == "":
+				sektion = nr
+				if not offen.has(nr):
+					offen[nr] = n
+		if vorsicht > 0:
+			vorsicht -= 1
+			sektion = mini(sektion + 1, 7)
+		if LagerAktionen.aufbruch_grund(c, sektion) != "":
+			sektion = 7
+		raids_in[sektion] = int(raids_in.get(sektion, 0)) + 1
+		var r := SchrittRegeln.start(c, sektion, seed_value * 1000 + n)
+		var e := _spiele_raid(r, c, 12)
+		if e == "heim":
+			Ausgang.heimkehr(c, r)
+		else:
+			tode += 1
+			vorsicht = 2
+			r.beendet = "tot"
+			Ausgang.tod(c, r)
+		level.append(c.level())
+	return {"level": level, "offen": offen, "tode": tode, "geld": Handel.geld(c), "xp": c.xp, "raids_in": raids_in}

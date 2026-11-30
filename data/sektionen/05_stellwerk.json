@@ -54,7 +54,7 @@
  "qualitaet_pro_tiefe": 0.02,
  "qualitaet_max": 0.6,
  "xp_faktor": 1.6,
- "ab_level": 6,
+ "ab_level": 8,
  "tabellen": {
   "fund": "fund_05",
   "versteck": "versteck_05",

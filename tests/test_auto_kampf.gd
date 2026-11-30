@@ -139,6 +139,14 @@ func test_no_death_in_auto_mode_mass() -> void:
 	var stopps := 0
 	for seed in 3000:
 		var c := Charakter.neu("T", pakete[seed % 8], false)
+		if seed % 2 == 1:
+			# Jeder zweite Charakter traegt drei zufaellige Perks: die Sicherung muss auch damit halten.
+			c.xp = Erfahrung.fuer_level(10)
+			for i in 3:
+				var p: Dictionary = w.pick(Boni.alle_perks())
+				if str(p.get("ab", "")) == "":
+					c.perks[p.id] = w.randi_range(1, 2)
+			c.aktualisiere_boni()
 		var r := SchrittRegeln.start(c, 7, seed)
 		var gruppe := []
 		for i in w.randi_range(1, 3):

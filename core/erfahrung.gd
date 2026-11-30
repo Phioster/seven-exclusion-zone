@@ -3,8 +3,8 @@ extends RefCounted
 ## Level-Kurve und alles, was Erfahrung vergibt.
 
 ## Erfahrung fuer den Schritt von Level 1 auf 2; jeder weitere Schritt kostet ZUWACHS mehr.
-const ERSTER_SCHRITT := 30
-const ZUWACHS := 10
+const ERSTER_SCHRITT := 40
+const ZUWACHS := 12
 const MAX_LEVEL := 200
 
 ## Gesamterfahrung, die man fuer dieses Level braucht.

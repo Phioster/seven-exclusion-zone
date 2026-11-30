@@ -9,6 +9,8 @@
 
 ## Stand
 
+Version 0.2.0 (Abschnitt 2 „Fortschritt“): Level mit neuer Kurve, 35 Perks in sechs Kategorien (29 wirksam, 6 warten auf Werkbank und Funkstation), Erfahrung für Heimkehr und „erstes Mal“, Bargeld und drei Händler in der Basis, Sektionen 06 Kaltwasser und 05 Stellwerk mit eigenen Schauplätzen, Gegnern, Beute und Ereignissen, Raidfund-Markierung an Gegenständen.
+
 Version 0.1.0 (Abschnitt 1 „Kern“): drei Charakterplätze, acht Startpakete, normaler und harter Modus, Sektion 07 Kaiserfeld mit sechs Schauplätzen, alle Ereignisarten, rundenbasierter Kampf mit abgesichertem Auto-Kampf, Überlebenswerte, Rucksack mit Plätzen und Gewicht, Rückweg, Tod, Kellerunterschlupf mit Lager und Schlafen, Speichern nach jeder Aktion. Grafik: Platzhalter.
 
 ## Aufbau

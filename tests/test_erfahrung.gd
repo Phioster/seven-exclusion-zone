@@ -12,7 +12,7 @@ func test_curve_is_monotonic_and_starts_fast() -> void:
 	assert_eq(Erfahrung.level(-5), 1)
 
 func test_all_70_points_reachable() -> void:
-	assert_true(Erfahrung.fuer_level(71) < 60000)
+	assert_true(Erfahrung.fuer_level(71) < 90000)
 
 func test_level_gives_carry_life_and_point() -> void:
 	var c := Charakter.neu("T", "streuner", false)

@@ -13,22 +13,26 @@ func _c(level := 1, perks := {}, paket := "streuner") -> Charakter:
 
 func test_sections_unlock_by_level() -> void:
 	assert_eq(LagerAktionen.sektion_grund(_c(1), 7), "")
-	assert_eq(LagerAktionen.sektion_grund(_c(2), 6), "Ab Level 3")
-	assert_eq(LagerAktionen.sektion_grund(_c(3), 6), "")
-	assert_eq(LagerAktionen.sektion_grund(_c(5), 5), "Ab Level 6")
-	assert_eq(LagerAktionen.sektion_grund(_c(6), 5), "")
-	assert_eq(LagerAktionen.aufbruch_grund(_c(3), 6), "")
-	assert_true(LagerAktionen.aufbruch_grund(_c(2), 6) != "")
+	var ab6 := int(db().sektion(6).ab_level)
+	var ab5 := int(db().sektion(5).ab_level)
+	assert_true(ab6 > 1 and ab5 > ab6)
+	assert_eq(LagerAktionen.sektion_grund(_c(ab6 - 1), 6), "Ab Level %d" % ab6)
+	assert_eq(LagerAktionen.sektion_grund(_c(ab6), 6), "")
+	assert_eq(LagerAktionen.sektion_grund(_c(ab5 - 1), 5), "Ab Level %d" % ab5)
+	assert_eq(LagerAktionen.sektion_grund(_c(ab5), 5), "")
+	assert_eq(LagerAktionen.aufbruch_grund(_c(ab6), 6), "")
+	assert_true(LagerAktionen.aufbruch_grund(_c(ab6 - 1), 6) != "")
 
 func test_inner_sections_stay_closed() -> void:
 	for nr in [4, 3, 2, 1]:
 		assert_eq(LagerAktionen.sektion_grund(_c(60), nr), "Noch nicht erreichbar")
 
 func test_level_up_names_new_section() -> void:
-	var neu: Array = load("res://scenes/main.gd").neu_durch_aufstieg(2, 3)
+	var ab6 := int(db().sektion(6).ab_level)
+	var neu: Array = load("res://scenes/main.gd").neu_durch_aufstieg(ab6 - 1, ab6)
 	var text := "\n".join(neu)
 	assert_true(text.contains("06 Kaltwasser"), text)
-	assert_false("\n".join(load("res://scenes/main.gd").neu_durch_aufstieg(3, 4)).contains("Sektion"))
+	assert_false("\n".join(load("res://scenes/main.gd").neu_durch_aufstieg(ab6, ab6 + 1)).contains("Sektion"))
 
 func test_first_visit_gives_discovery_xp_scaled_by_section() -> void:
 	var c := _c(3)
@@ -267,10 +271,10 @@ func _serie(sektion: int, bauer: Callable, tiefe: int, n: int) -> Dictionary:
 	return {"rate": heim / float(n), "wert": wert / maxf(heim, 1), "xp": xp / maxf(heim, 1), "gegner": gegner, "schlecht": schlecht}
 
 func _stufe3() -> Charakter:
-	return SimBot.charakter("streuner", 3, {"deckungssucher": 1, "zaeh": 1}, {"weste": "lederjacke"}, [["verband", 2], ["druckverband", 1], ["muni_9mm", 20]])
+	return SimBot.charakter("streuner", 4, {"deckungssucher": 1, "zaeh": 1, "ruhige_hand": 1}, {"weste": "lederjacke"}, [["verband", 2], ["druckverband", 1], ["muni_9mm", 20]])
 
 func _stufe6() -> Charakter:
-	return SimBot.charakter("streuner", 6, {"deckungssucher": 2, "ruhige_hand": 2, "robuster_koerper": 1},
+	return SimBot.charakter("streuner", 8, {"deckungssucher": 2, "ruhige_hand": 2, "robuster_koerper": 1, "zaeh": 2},
 		{"weste": "schutzweste_leicht", "helm": "bauhelm", "rucksack": "wanderrucksack", "waffe": "doppelflinte"},
 		[["verband", 3], ["druckverband", 2], ["schmerzmittel", 2], ["muni_schrot", 20], ["fischkonserve", 1], ["wasser", 1]])
 
@@ -281,7 +285,7 @@ func test_sim_kaltwasser() -> void:
 	for id in s.gegner:
 		alle += int(s.gegner[id])
 	var selten := int(s.gegner.get("infizierter", 0)) + int(s.gegner.get("sumpflaeufer", 0))
-	print("  Sim Kaltwasser Level 3, Tiefe 10: Heimkehr %.2f (Kaiserfeld %.2f), Beutewert %.0f (Kaiserfeld %.0f), Erfahrung %.0f (Kaiserfeld %.0f), Infizierte+Mutanten %.0f %%" % [
+	print("  Sim Kaltwasser Level 4, Tiefe 10: Heimkehr %.2f (Kaiserfeld %.2f), Beutewert %.0f (Kaiserfeld %.0f), Erfahrung %.0f (Kaiserfeld %.0f), Infizierte+Mutanten %.0f %%" % [
 		s.rate, kaiser.rate, s.wert, kaiser.wert, s.xp, kaiser.xp, 100.0 * selten / maxi(alle, 1)])
 	assert_eq(s.schlecht, [])
 	assert_between(s.rate, 0.70, 0.95)
@@ -294,7 +298,7 @@ func test_sim_stellwerk() -> void:
 	var frisch := _serie(5, func() -> Charakter: return SimBot.charakter("streuner", 1), 10, 300)
 	var kalt := _serie(6, _stufe6, 10, 300)
 	var gruppen := int(s.gegner.get("bandit", 0))
-	print("  Sim Stellwerk Level 6, Tiefe 10: Heimkehr %.2f (Level 1: %.2f; Kaltwasser: %.2f), Beutewert %.0f (Kaltwasser %.0f), Erfahrung %.0f, Banditen %d" % [
+	print("  Sim Stellwerk Level 8, Tiefe 10: Heimkehr %.2f (Level 1: %.2f; Kaltwasser: %.2f), Beutewert %.0f (Kaltwasser %.0f), Erfahrung %.0f, Banditen %d" % [
 		s.rate, frisch.rate, kalt.rate, s.wert, kalt.wert, s.xp, gruppen])
 	assert_eq(s.schlecht, [])
 	assert_between(s.rate, 0.60, 0.90)
