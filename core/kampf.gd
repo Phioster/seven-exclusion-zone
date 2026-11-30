@@ -226,6 +226,9 @@ static func gegner_zug(r: Raid, c: Charakter, gewaehlt: bool) -> void:
 	var abzug := ruestung_abzug(c)
 	var abgefangen := 0.0
 	for g in lebende(r):
+		if bool(g.get("neu", false)):
+			g.erase("neu")
+			continue
 		var d := Daten.gegner(str(g.id))
 		for i in int(d.get("angriffe", 1)):
 			if not r.rng.chance(float(d.treffer) / 100.0):
@@ -259,6 +262,7 @@ static func _verstaerkung(r: Raid) -> void:
 	if id == null:
 		return
 	var e := _gegner_eintrag(str(id))
+	e["neu"] = true   # greift in der Runde der Ankunft noch nicht an
 	r.kampf.gegner.append(e)
 	r.kampf.verstaerkung = true
 	r.kampf.neu_verstaerkung = true
