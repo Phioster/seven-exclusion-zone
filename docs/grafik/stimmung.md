@@ -32,3 +32,16 @@ Der Spieler hat ein Moodboard geliefert. Das Bild selbst liegt nur lokal in `ref
   und daneben die Tasche mit den Start-Items als volle Anzeige (Bilder statt Aufzählung).
 - **Inventar:** keine Liste, sondern ein echtes Inventar mit Fächern (Raster mit Item-Bildern,
   Ausrüstungsplätze an der Figur). Gefundenes und Eigenes müssen klar getrennt bleiben.
+
+## Freigegebener Stil (30.11.2026)
+
+Nach drei Proberunden hat der Spieler freigegeben: `proben/siedlung-tag.png`, `proben/siedlung-daemmerung.png`,
+`proben/siedlung-abgedunkelt.png`, dazu `proben/figur.png` und `proben/hund.png`.
+
+- **Grobheit:** große, klar sichtbare Pixel. Schauplätze etwa 160 bis 180 Pixel breit, auf die volle Bildschirmbreite vergrößert.
+- **Farben:** feste dunkle Palette (`palette.png`): Grau, stumpfes Grün, Rost, wenig Gelb. Kein heller oder mintgrüner Himmel.
+- **Stimmung:** schwerer bedeckter Himmel, schwarze Fensterhöhlen, Nebel zwischen den Häusern, Rauch in der Ferne.
+- **Abgelehnt:** feiner Stil mit vielen Details, helle freundliche Farben, sehr grobe Bilder unter 100 Pixel Breite.
+- **Rezept (PixelLab `create_image_pixflux`):** `detail` low detail, `shading` basic shading, `outline` selective outline,
+  `view` side, Palette über `color_image` erzwingen, in der Beschreibung „heavy dark overcast sky, thick fog, gloomy, bleak, dystopian“.
+- **Noch zu richten:** Rucksack der Figur weniger orange.
