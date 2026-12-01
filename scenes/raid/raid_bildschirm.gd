@@ -228,7 +228,7 @@ func _oeffne_inventar(modus: String) -> void:
 	if modus == "kampf" and not r().kampf.is_empty():
 		r().kampf.auto = false   # waehrend man ein Item sucht, laeuft kein Auto-Kampf
 		_timer.stop()
-	var p := InventarPanel.new(main, modus)
+	var p := InventarPanel.new(main, modus, _unter_buehne() if modus == "beute" or modus == "kampf" else 0.0)
 	add_child(p)
 	p.geaendert.connect(func() -> void:
 		main.speichern()

@@ -14,6 +14,7 @@ var _zustand: ProgressBar
 var _fund: Polygon2D
 var _wahl: Panel
 var _rand := Color(0, 0, 0, 0)
+var leer_text := ""   ## Beschriftung, wenn das Fach leer ist (z. B. Name des Ausruestungsplatzes)
 
 static func _kasten(farbe: Color, kante: Color, breite := 2) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -107,7 +108,11 @@ func zeige(s: ItemStack) -> void:
 	_zustand.visible = false
 	_fund.visible = false
 	if s == null:
+		_kurz.text = leer_text
+		_kurz.visible = leer_text != ""
+		_kurz.add_theme_color_override("font_color", UI.TEXT_MATT)
 		return
+	_kurz.add_theme_color_override("font_color", UI.TEXT)
 	var d := s.data()
 	_kurz.text = str(d.get("name", s.id))
 	if Bilder.hat("item", s.id):

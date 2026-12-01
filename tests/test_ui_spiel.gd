@@ -214,12 +214,16 @@ func test_loot_window_separates_found_from_own() -> void:
 	var angelegt := _n(m, "kopf_angelegt") as Label
 	assert_true(gefunden.text.contains("Gefunden") and gefunden.text.contains("mitnehmen"))
 	assert_true(meins.text.contains("Dein Rucksack"))
-	assert_true(_k(m, "beute_0").text.begins_with("+"))
-	assert_true(gefunden.get_index() < _k(m, "beute_0").get_index())
-	assert_true(_k(m, "beute_1").get_index() < meins.get_index())
-	assert_true(meins.get_index() < _k(m, "inv_0").get_index())
-	assert_true(_k(m, "inv_0").get_index() < angelegt.get_index(), "Angelegtes steht im Beute-Fenster ganz unten")
-	assert_true(_k(m, "aus_waffe").get_index() > angelegt.get_index())
+	var fund := _n(m, "raster_fund") as Raster
+	var eigen := _n(m, "raster_meins") as Raster
+	assert_true(fund != null and eigen != null and fund != eigen)
+	assert_true(_k(m, "beute_0").get_parent() == fund)
+	assert_true(_k(m, "inv_0").get_parent() == eigen)
+	assert_true(gefunden.global_position.y < _k(m, "beute_0").global_position.y)
+	assert_true(_k(m, "beute_1").global_position.y < meins.global_position.y)
+	assert_true(meins.global_position.y < _k(m, "inv_0").global_position.y)
+	assert_true(_k(m, "inv_0").global_position.y < angelegt.global_position.y, "Angelegtes steht im Beute-Fenster ganz unten")
+	assert_true(_k(m, "aus_waffe").global_position.y > angelegt.global_position.y)
 
 func test_taking_last_loot_item_closes_window() -> void:
 	var m := await _raid()
@@ -241,7 +245,7 @@ func test_backpack_keeps_equipped_first_outside_loot() -> void:
 	_k(m, "rucksack").pressed.emit()
 	await frames(1)
 	assert_true(_n(m, "kopf_gefunden") == null)
-	assert_true((_n(m, "kopf_angelegt") as Label).get_index() < (_n(m, "kopf_meins") as Label).get_index())
+	assert_true((_n(m, "kopf_angelegt") as Label).global_position.y < (_n(m, "kopf_meins") as Label).global_position.y)
 
 func test_backpack_use_equip_drop_read() -> void:
 	var m := await _raid()
@@ -606,3 +610,81 @@ func test_fight_ends_and_stage_is_empty_again() -> void:
 	await frames(1)
 	assert_true(_n(m, "Kampf") == null)
 	assert_false((_n(m, "gegner_0") as CanvasItem).visible)
+
+
+# --- Inventar als Raster ---
+
+func test_loot_window_leaves_stage_uncovered() -> void:
+	var m := await _raid()
+	var b: Array[ItemStack] = [ItemStack.make("armbanduhr")]
+	(m.raid as Raid).offen = EreignisRegeln.beute_fenster("Test", "x", b)
+	m.aktuell.aktualisiere()
+	await frames(2)
+	assert_true(_frei(m, "Inventar"))
+	assert_eq(pruefe_layout(m, Vector2(720, 1280)), "")
+
+func test_backpack_grid_has_one_slot_per_place() -> void:
+	var m := await _raid()
+	var c: Charakter = m.charakter
+	_k(m, "rucksack").pressed.emit()
+	await frames(1)
+	var g := _n(m, "raster_meins") as Raster
+	assert_eq(g.get_child_count(), c.inventar.plaetze())
+	assert_true((_n(m, "kopf_meins") as Label).text.contains("%d/%d" % [c.inventar.stapel.size(), c.inventar.plaetze()]))
+
+func test_28_places_scroll_without_overflow() -> void:
+	var m := await _raid()
+	var c: Charakter = m.charakter
+	c.inventar.rucksack = ItemStack.make("armeerucksack")
+	assert_eq(c.inventar.plaetze(), 28)
+	_k(m, "rucksack").pressed.emit()
+	await frames(2)
+	assert_eq((_n(m, "raster_meins") as Raster).get_child_count(), 28)
+	assert_eq(pruefe_layout(m, Vector2(720, 1280)), "")
+	var roll := _n(m, "liste_rollen") as ScrollContainer
+	assert_true(roll.get_global_rect().end.y <= 1281.0)
+
+func test_storage_grid_grows_beyond_limit() -> void:
+	var m := await _main()
+	var c: Charakter = m.charakter
+	for i in Charakter.LAGER_PLAETZE + 3:
+		c.lager.append(ItemStack.make("armbanduhr"))
+	_k(m, "lager").pressed.emit()
+	await frames(2)
+	assert_eq((_n(m, "raster_lager") as Raster).get_child_count(), Charakter.LAGER_PLAETZE + 3)
+	assert_true(_k(m, "lager_%d" % (Charakter.LAGER_PLAETZE + 2)) != null)
+
+func test_equipment_slots_show_equipped_and_empty_names() -> void:
+	var m := await _raid(Vector2(720, 1280), "soldat")
+	var c: Charakter = m.charakter
+	_k(m, "rucksack").pressed.emit()
+	await frames(1)
+	assert_true(_n(m, "ausruestung") != null)
+	for platz in Inventar.AUSRUESTUNG:
+		var f := _k(m, "aus_%s" % platz) as Fach
+		assert_eq(f.leer(), c.inventar.get(platz) == null, platz)
+		assert_eq(f.disabled, c.inventar.get(platz) == null, platz)
+
+func test_weapon_detail_shows_magazine() -> void:
+	var m := await _raid(Vector2(720, 1280), "soldat")
+	var c: Charakter = m.charakter
+	_k(m, "rucksack").pressed.emit()
+	await frames(1)
+	_k(m, "aus_waffe").pressed.emit()
+	await frames(1)
+	var d := _n(m, "detail") as Label
+	assert_true(d.text.contains(str(c.inventar.waffe.data().name)))
+	assert_true(d.text.contains("%d/%d" % [c.inventar.waffe.geladen, int(c.inventar.waffe.data().magazin)]))
+	assert_true(_k(m, "akt_abnehmen") != null and _k(m, "akt_nachladen") != null)
+
+func test_fight_mode_only_allows_food_drink_meds() -> void:
+	var m := await _kampf_b(["hund"])
+	var c: Charakter = m.charakter
+	c.inventar.stapel.clear()
+	c.inventar.add("verband", 1)
+	c.inventar.add("werkzeugkasten", 1)
+	_k(m, "k_item").pressed.emit()
+	await frames(1)
+	assert_false(_k(m, "inv_0").disabled)
+	assert_true(_k(m, "inv_1").disabled)
+	assert_true(_n(m, "ausruestung") == null or not (_n(m, "ausruestung") as CanvasItem).visible)
