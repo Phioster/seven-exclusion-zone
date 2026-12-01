@@ -29,9 +29,8 @@ Ziel: Jeder Bildschirm sieht aus, als sei er aus demselben abgenutzten Stahlblec
 
 ## Nicht-Ziele
 
-- Keine neuen Funktionen. Die Reihe aus sechs Schnellfächern in der Probe ist **nicht** Teil dieses Abschnitts
-  (Entscheidung des Entwicklers, dem Spieler genannt); der Raid-Bildschirm behält seine Bedienelemente.
-- Keine Änderung an Regeln, Daten, Spielständen oder an den Bildern der Schauplätze, Figuren und Gegenstände.
+- Außer den Schnellfächern (siehe unten) keine neuen Funktionen.
+- Keine Änderung an Regeln und Daten; am Spielstand nur das neue Feld der Schnellfächer (mit Migration). Keine Änderung an den Bildern der Schauplätze, Figuren und Gegenstände.
 - Keine Animationen der Oberfläche, kein Ton.
 
 ## Anti-Ziele
@@ -119,6 +118,26 @@ drei Zeilen. Zustände (Blutung, Krank, …) bleiben als Text darunter.
 - **Händler:** Kopf mit Figur auf Blech; Karten sind Knöpfe mit Fach für das Bild.
 - **Basis, Auswahl, Erstellung, Perks, Ergebnis, Menü:** dieselben Bausteine; je ein Hauptknopf.
 - **Fenster:** Blech mit Nieten über abgedunkeltem Hintergrund.
+
+## Schnellfächer
+
+Vom Spieler nach der Probe gewünscht („Die Schnellfächer sind schon geil“). Die Einzelheiten sind Vorschlag des
+Entwicklers:
+
+- **Was:** sechs Fächer in einer Reihe auf dem Raid-Bildschirm, zwischen Protokoll und Knopfreihe. Jedes Fach ist an
+  eine Gegenstandsart gebunden (nur Essen, Trinken, Medizin) und zeigt Bild und Gesamtmenge im Rucksack.
+- **Tippen auf ein belegtes Fach** benutzt ein Stück – genau wie „Benutzen“ im Rucksack, mit derselben Protokollzeile
+  und derselben Meldung „Das würde gerade nichts bringen.“, wenn es nichts brächte (dann wird nichts verbraucht).
+- **Im Kampf** steht dieselbe Reihe im Kampffenster; ein Tipp kostet wie bisher die Runde (Aktion „item“) und hält
+  den Auto-Kampf an.
+- **Menge 0:** Das Fach bleibt zugewiesen und wird ausgegraut; es füllt sich wieder, sobald man die Art findet.
+- **Tippen auf ein leeres Fach** öffnet den Rucksack.
+- **Zuweisen:** im Rucksack bei Essen, Trinken und Medizin die Aktion „Auf Schnellfach legen“ (erstes freies Fach;
+  sind alle belegt: Meldung) bzw. „Vom Schnellfach nehmen“.
+- **Start:** Ein neuer Charakter bekommt die verbrauchbaren Gegenstände seiner Starttasche der Reihe nach zugewiesen.
+  Bestehende Spielstände ebenso beim Laden (Migration auf Spielstand-Version 3), damit die Reihe nicht leer beginnt.
+- **Speichern:** `Charakter.schnell` (sechs Kennungen, leer = "") im Spielstand.
+- In Ereignisfenstern erscheint die Reihe nicht; dort bleibt der Rucksack.
 
 ## Dem Bauenden überlassen
 
