@@ -88,7 +88,7 @@ func _lauf() -> void:
 	m.aktuell.aktualisiere()
 	await _foto("14_ereignis_ort")
 	m.raid.offen = {}
-	Kampf.beginne(m.raid, c, ["hund", "pluenderer", "hund"])
+	Kampf.beginne(m.raid, c, ["bandit", "pluenderer_bewaffnet", "hund"])
 	m.aktuell.aktualisiere()
 	await _foto("20_kampf")
 	m.raid.kampf = {}

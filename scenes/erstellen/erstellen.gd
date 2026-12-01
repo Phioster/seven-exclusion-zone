@@ -53,9 +53,9 @@ func _ready() -> void:
 		b.toggle_mode = true
 		b.icon = figur_bild(str(p.id))
 		b.expand_icon = true
-		b.add_theme_constant_override("icon_max_width", 28)
+		b.add_theme_constant_override("icon_max_width", 24)
 		b.add_theme_constant_override("h_separation", 4)
-		b.add_theme_font_size_override("font_size", 19)
+		b.add_theme_font_size_override("font_size", 17)
 		b.autowrap_mode = TextServer.AUTOWRAP_OFF
 		b.clip_text = true
 		b.pressed.connect(_waehle.bind(str(p.id)))

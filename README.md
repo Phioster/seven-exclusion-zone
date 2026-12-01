@@ -9,9 +9,11 @@
 
 ## Stand
 
+Version 0.3.0 (Abschnitt 3 „Bild“): Bühne im Raid mit Schauplatzbild, Figur, Gegnern, Licht nach Uhrzeit und Wetter; Kampf auf der Bühne mit Zielwahl durch Antippen; Rucksack, Beute und Lager als Raster; Händler als Karten; Charakter-Erstellung mit Figur und Tasche; Bilder für alle 21 Schauplätze, 10 Gegner, 85 Gegenstände und 8 Startpakete; Schablonenschrift und App-Symbol. Die Bilder wurden mit PixelLab erzeugt und von Hand nachbearbeitet; Schrift für Überschriften: Saira Stencil One (SIL Open Font License, siehe `assets/schrift/OFL.txt`).
+
 Version 0.2.0 (Abschnitt 2 „Fortschritt“): Level mit neuer Kurve, 35 Perks in sechs Kategorien (29 wirksam, 6 warten auf Werkbank und Funkstation), Erfahrung für Heimkehr und „erstes Mal“, Bargeld und drei Händler in der Basis, Sektionen 06 Kaltwasser und 05 Stellwerk mit eigenen Schauplätzen, Gegnern, Beute und Ereignissen, Raidfund-Markierung an Gegenständen.
 
-Version 0.1.0 (Abschnitt 1 „Kern“): drei Charakterplätze, acht Startpakete, normaler und harter Modus, Sektion 07 Kaiserfeld mit sechs Schauplätzen, alle Ereignisarten, rundenbasierter Kampf mit abgesichertem Auto-Kampf, Überlebenswerte, Rucksack mit Plätzen und Gewicht, Rückweg, Tod, Kellerunterschlupf mit Lager und Schlafen, Speichern nach jeder Aktion. Grafik: Platzhalter.
+Version 0.1.0 (Abschnitt 1 „Kern“): drei Charakterplätze, acht Startpakete, normaler und harter Modus, Sektion 07 Kaiserfeld mit sechs Schauplätzen, alle Ereignisarten, rundenbasierter Kampf mit abgesichertem Auto-Kampf, Überlebenswerte, Rucksack mit Plätzen und Gewicht, Rückweg, Tod, Kellerunterschlupf mit Lager und Schlafen, Speichern nach jeder Aktion.
 
 ## Aufbau
 

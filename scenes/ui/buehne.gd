@@ -6,6 +6,7 @@ extends Control
 signal gegner_getippt(index: int)
 
 const PIXEL := 4
+const PIXEL_ENG := 3   ## Gegner bei drei Gegnern
 const BREITE := 720.0
 const HOEHE := 400.0
 const BLENDE_ZEIT := 0.2
@@ -15,7 +16,8 @@ const LICHT := {
 	"daemmerung": Color(0.72, 0.6, 0.62),
 	"nacht": Color(0.32, 0.38, 0.55),
 }
-const GEGNER_VERSATZ := 140.0
+const GEGNER_VERSATZ := 170.0
+const GEGNER_VERSATZ_ENG := 150.0
 
 var kopf: Label
 var _hintergrund: TextureRect
@@ -29,6 +31,7 @@ var _kopfzeile: Label
 var _leiste: ColorRect
 var _tween: Tween
 var _ort := ""
+var _abstand := GEGNER_VERSATZ
 
 func _init() -> void:
 	name = "Buehne"
@@ -165,9 +168,9 @@ func _einstellungen() -> Node:
 func _versatz() -> float:
 	return maxf((size.x - BREITE) / 2.0, 0.0)
 
-func _stelle(t: TextureRect, tex: Texture2D) -> Vector2:
+func _stelle(t: TextureRect, tex: Texture2D, pixel := PIXEL) -> Vector2:
 	t.texture = tex
-	var g := Vector2(tex.get_width(), tex.get_height()) * PIXEL
+	var g := Vector2(tex.get_width(), tex.get_height()) * pixel
 	t.size = g
 	return g
 
@@ -180,7 +183,7 @@ func _ordne() -> void:
 		var b := _gegner[i]
 		var g := b.size
 		var hinten := 16.0 if i == 1 else 0.0
-		b.position = Vector2(x0 + BREITE - 24 - g.x - i * GEGNER_VERSATZ, HOEHE - 8 - hinten - g.y)
+		b.position = Vector2(x0 + BREITE - 16 - g.x - i * _abstand, HOEHE - 8 - hinten - g.y)
 
 func zeige(z: Dictionary, sofort := false) -> void:
 	var ort := str(z.get("ort", ""))
@@ -199,9 +202,10 @@ func zeige(z: Dictionary, sofort := false) -> void:
 		var g: Dictionary = gegner[i]
 		_gegner_index[i] = int(g.get("index", i))
 		var bild := b.get_node("bild") as TextureRect
-		var groesse := _stelle(bild, Bilder.gegner_bild(str(g.get("id", "")), _gegner_index[i]))
-		b.size = groesse
+		# Zu dritt stehen die Gegner etwas kleiner, damit sie nebeneinander passen und die Figur frei bleibt.
+		var groesse := _stelle(bild, Bilder.gegner_bild(str(g.get("id", "")), _gegner_index[i]), PIXEL_ENG if gegner.size() >= 3 else PIXEL)
 		b.custom_minimum_size = groesse
+		b.size = groesse
 		var leben := b.get_node("leben") as ProgressBar
 		leben.position = Vector2((groesse.x - 110) / 2.0, -22)
 		leben.size = Vector2(110, 14)
@@ -212,6 +216,7 @@ func zeige(z: Dictionary, sofort := false) -> void:
 		# Der mittlere Name sitzt hoeher, damit sich die Namen nicht verdecken.
 		schild.position = Vector2(-40, -52 - (26 if i == 1 else 0))
 		schild.size = Vector2(groesse.x + 80, 28)
+	_abstand = GEGNER_VERSATZ_ENG if gegner.size() >= 3 else GEGNER_VERSATZ
 	_ordne()
 	_licht.color = LICHT.get(str(z.get("licht", "tag")), Color.WHITE)
 	var wetter := str(z.get("wetter", "klar"))

@@ -40,3 +40,40 @@ func test_heading_font_has_german_letters() -> void:
 	assert_true(f != null)
 	for z in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß0123456789·–".to_utf32_buffer().to_int32_array():
 		assert_true(f.has_char(z), char(z))
+
+# --- Vollstaendigkeit: zu allem, was das Spiel kennt, gibt es ein Bild im richtigen Mass ---
+
+func _mass(art: String, id: String) -> Vector2i:
+	var t := Bilder.hole(art, id)
+	return Vector2i(t.get_width(), t.get_height())
+
+func test_every_place_has_image() -> void:
+	for o in db().tabelle("orte"):
+		assert_true(Bilder.hat("ort", str(o.id)), str(o.id))
+		assert_eq(_mass("ort", str(o.id)), Vector2i(180, 100), str(o.id))
+	for id in ["basis", "weg_05", "weg_06", "weg_07"]:
+		assert_true(Bilder.hat("ort", id), id)
+		assert_eq(_mass("ort", id), Vector2i(180, 100), id)
+
+func test_every_enemy_has_image() -> void:
+	for g in db().tabelle("gegner"):
+		var id := str(g.id)
+		assert_true(Bilder.hat("gegner", id), id)
+		var m := _mass("gegner", id)
+		assert_true(m.x <= 64 and m.y <= 64 and m.x >= 32 and m.y >= 32, "%s: %s" % [id, m])
+	assert_eq(Bilder.varianten("gegner", "bewohner"), 4)
+	assert_eq(Bilder.varianten("gegner", "pluenderer"), 2)
+
+func test_every_item_has_image() -> void:
+	for i in db().tabelle("items"):
+		assert_true(Bilder.hat("item", str(i.id)), str(i.id))
+		assert_eq(_mass("item", str(i.id)), Vector2i(32, 32), str(i.id))
+
+func test_every_package_has_figure() -> void:
+	for p in db().tabelle("pakete"):
+		assert_true(Bilder.hat("figur", str(p.id)), str(p.id))
+		assert_eq(_mass("figur", str(p.id)), Vector2i(48, 64), str(p.id))
+
+func test_app_icon_exists() -> void:
+	assert_eq(str(ProjectSettings.get_setting("application/config/icon")), "res://icon.png")
+	assert_true(ResourceLoader.exists("res://icon.png"))

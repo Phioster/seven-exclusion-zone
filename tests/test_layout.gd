@@ -92,3 +92,22 @@ func test_enemy_sprites_stay_inside_stage() -> void:
 		var g := b.get_node("gegner_%d" % i) as Control
 		assert_true(g.visible)
 		assert_true(g.get_global_rect().position.x >= 0.0 and g.get_global_rect().end.x <= 720.5, "Gegner %d: %s" % [i, g.get_global_rect()])
+
+func test_three_enemies_are_smaller_and_do_not_cover_the_figure() -> void:
+	var m := await _main(Vector2(720, 1280))
+	m.raid = SchrittRegeln.start(m.charakter, 7, 4)
+	m.zeige("raid")
+	Kampf.beginne(m.raid, m.charakter, ["bandit", "pluenderer_bewaffnet"])
+	m.aktuell.aktualisiere()
+	await frames(2)
+	var b := m.find_child("Buehne", true, false) as Buehne
+	var zu_zweit := (b.get_node("gegner_0") as Control).size.x
+	Kampf.beginne(m.raid, m.charakter, ["bandit", "pluenderer_bewaffnet", "einzelgaenger"])
+	m.aktuell.aktualisiere()
+	await frames(2)
+	assert_true((b.get_node("gegner_0") as Control).size.x < zu_zweit)
+	var figur := (b.get_node("figur") as Control).get_global_rect()
+	for i in 3:
+		var g := (b.get_node("gegner_%d" % i) as Control).get_global_rect()
+		assert_false(g.intersects(figur), "Gegner %d verdeckt die Figur" % i)
+		assert_true(g.position.x >= 0.0 and g.end.x <= 720.5)

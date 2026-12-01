@@ -2,7 +2,7 @@ class_name Fach
 extends Button
 ## Ein Fach im Inventar-Raster: Bild, Menge, Zustand und Raidfund-Ecke eines Stapels.
 
-const FARBE := Color("1a1f1c")
+const FARBE := Color("2a322e")
 const FARBE_LEER := Color("131715")
 const KANTE_FARBE := Color("3c4841")
 
