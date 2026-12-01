@@ -9,6 +9,7 @@ const ARTEN := {
 	"item": "res://assets/items/",
 	"figur": "res://assets/figuren/",
 	"haendler": "res://assets/haendler/",
+	"perk": "res://assets/perks/",
 }
 const ERSATZ_PFAD := "res://assets/ui/ersatz.png"
 ## Gegner, deren Bild 64 statt 48 Pixel breit ist.

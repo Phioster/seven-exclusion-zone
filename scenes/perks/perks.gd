@@ -1,6 +1,9 @@
 extends Control
 ## Perks ansehen und mit Perkpunkten freischalten. Nur in der Basis erreichbar.
 
+## Kantenlaenge der Medaille in der Liste (32 Bildpixel mal 2); im Detailfenster doppelt so gross.
+const MEDAILLE := 64
+
 var main: Node
 var _punkte: Label
 var _liste: VBoxContainer
@@ -50,6 +53,10 @@ func zeige() -> void:
 			b.mouse_filter = Control.MOUSE_FILTER_PASS
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			b.custom_minimum_size.y = 92
+			b.icon = Bilder.hole("perk", id)
+			b.expand_icon = true
+			b.add_theme_constant_override("icon_max_width", MEDAILLE)
+			b.add_theme_constant_override("h_separation", 14)
 			var grund := c().kann_kaufen(id)
 			if grund == "Kommt später":
 				b.disabled = true
@@ -64,7 +71,17 @@ func _detail(id: String) -> void:
 	var p := Boni.perk(id)
 	var stufe := c().perk_stufe(id)
 	var v := UI.ueberlagerung(self, "PerkDetail")
-	v.add_child(UI.label(str(p.name), UI.SCHRIFT_TITEL))
+	var bild := TextureRect.new()
+	bild.name = "medaille"
+	bild.texture = Bilder.hole("perk", id)
+	bild.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	bild.custom_minimum_size = Vector2(MEDAILLE * 2, MEDAILLE * 2)
+	bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	v.add_child(bild)
+	var kopf := UI.label(str(p.name), UI.SCHRIFT_TITEL)
+	kopf.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(kopf)
 	for i in 2:
 		var zustand := "freigeschaltet" if stufe > i else ("1 Perkpunkt" if stufe == i else "1 Perkpunkt, braucht Stufe 1")
 		var l := UI.label("Stufe %d (%s)\n%s" % [i + 1, zustand, p.text[i]], UI.SCHRIFT_KLEIN, UI.GRUEN.lightened(0.3) if stufe > i else UI.TEXT)

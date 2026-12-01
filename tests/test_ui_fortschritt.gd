@@ -61,6 +61,19 @@ func test_perk_screen_lists_all_and_layout_fits() -> void:
 		assert_eq(pruefe_layout(m, groesse), "", "Detail %s" % groesse)
 		await cleanup()
 
+func test_perks_show_their_medal_in_list_and_detail() -> void:
+	var m := await _main()
+	_k(m, "perks").pressed.emit()
+	await frames(2)
+	var b := _k(m, "perk_zaeh")
+	assert_true(b.icon == Bilder.hole("perk", "zaeh"))
+	assert_true(b.icon != Bilder.ersatz())
+	b.pressed.emit()
+	await frames(2)
+	var bild := _n(m, "medaille") as TextureRect
+	assert_true(bild.texture == Bilder.hole("perk", "zaeh"))
+	assert_true(bild.size.y >= 128.0, "Medaille gross genug: %s" % str(bild.size))
+
 func test_buying_a_perk_saves_and_updates_points() -> void:
 	var m := await _main()
 	await _mit_level(m, 3)

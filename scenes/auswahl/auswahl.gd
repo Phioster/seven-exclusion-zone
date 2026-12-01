@@ -18,6 +18,7 @@ func baue() -> void:
 	var worte := UI.spalte(0)
 	var titel := UI.label("SEVEN", 114, UI.TEXT)
 	titel.name = "logo"
+	titel.add_theme_font_override("font", UI.titel_schrift())
 	titel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	worte.add_child(titel)
 	var unter := UI.label("EXCLUSION ZONE", UI.SCHRIFT_SCHILD, UI.GELB)

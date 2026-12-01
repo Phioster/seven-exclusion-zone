@@ -9,6 +9,8 @@
 
 ## Stand
 
+Version 0.3.6: Wertefarben nach Erwartung (Strahlung gelb, Wärme feuerrot, Energie grün), Startbildschirm mit Titelschild und dem Logo wieder in der Schablonenschrift Saira Stencil One (SIL Open Font License, siehe `assets/schrift/OFL-Saira.txt`), Medaillen für alle 35 Perks in der Liste und im Detailfenster.
+
 Version 0.3.5 (Abschnitt 3b „Oberfläche“): alle Bildschirme aus genietetem Rostblech (Bilder aus `tools/oberflaeche.py`), Pixelschrift Jersey 10 für alle Texte (SIL Open Font License, siehe `assets/schrift/OFL.txt`), Werte mit Sinnbildern und Segmentbalken, Bühne im Blechrahmen mit Ortsschild, Hauptknopf mit Warnstreifen, sechs Schnellfächer für Essen, Trinken und Medizin im Raid und im Kampf (Spielstand-Version 3).
 
 Version 0.3.1: Händler mit eigener Figur, App-Symbol mit heller Sieben und einfarbiger Ebene für Design-Symbole, Nebel gleitet stufenlos, lange Namen brechen nicht mehr im Wort um.

@@ -33,6 +33,7 @@ const FEUER := Color("d2542b")   ## Waerme: heller und oranger als das Rot des L
 
 static var _thema: Theme
 static var _schrift: Font
+static var _titel_schrift: Font
 static var _stile: Dictionary = {}
 
 const SIGNALFARBEN := {"rot": ROT, "gelb": GELB, "tuerkis": TUERKIS, "gruen": GRUEN, "blau": BLAU, "orange": ORANGE}
@@ -44,8 +45,12 @@ static func schrift() -> Font:
 		_schrift = load(pfad) if ResourceLoader.exists(pfad) else ThemeDB.fallback_font
 	return _schrift
 
+## Schablonenschrift nur fuer das Logo (Saira Stencil One, OFL): wie mit der Schablone aufgespruehlt.
 static func titel_schrift() -> Font:
-	return schrift()
+	if _titel_schrift == null:
+		var pfad := "res://assets/schrift/SairaStencilOne-Regular.ttf"
+		_titel_schrift = load(pfad) if ResourceLoader.exists(pfad) else schrift()
+	return _titel_schrift
 
 ## Neun-Felder-Stil aus einem Bild der Blech-Oberflaeche. Raender und Mitte werden gekachelt, nie gestreckt.
 ## rand: Breite des festen Rahmens im Bild; innen: Abstand des Inhalts zur Kante.

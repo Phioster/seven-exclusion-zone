@@ -35,11 +35,18 @@ func test_enemy_variants_cycle_and_fall_back() -> void:
 	assert_true(Bilder.gegner_bild("hund", n) == Bilder.gegner_bild("hund", 0), "nach der letzten Variante wieder die erste")
 	assert_true(Bilder.gegner_bild("gibt_es_nicht", 3) == Bilder.ersatz())
 
-func test_heading_font_has_german_letters() -> void:
+func test_logo_font_has_the_letters_of_the_title() -> void:
 	var f := UI.titel_schrift()
 	assert_true(f != null)
-	for z in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÄÖÜäöüß0123456789·–".to_utf32_buffer().to_int32_array():
+	for z in "SEVEN".to_utf32_buffer().to_int32_array():
 		assert_true(f.has_char(z), char(z))
+
+func test_every_perk_has_a_medal() -> void:
+	assert_true(Boni.alle_perks().size() >= 35)
+	for p in Boni.alle_perks():
+		var id := str(p.id)
+		assert_true(Bilder.hat("perk", id), "Medaille fehlt: %s" % id)
+		assert_eq(_mass("perk", id), Vector2i(32, 32), id)
 
 # --- Vollstaendigkeit: zu allem, was das Spiel kennt, gibt es ein Bild im richtigen Mass ---
 

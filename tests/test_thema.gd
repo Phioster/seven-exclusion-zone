@@ -118,7 +118,16 @@ func test_font_licence_ships_with_the_app() -> void:
 	assert_true(FileAccess.file_exists("res://assets/schrift/OFL.txt"))
 	assert_true(FileAccess.get_file_as_string("res://assets/schrift/OFL.txt").to_lower().contains("jersey"))
 	assert_true(FileAccess.get_file_as_string("res://export_presets.cfg").contains("assets/schrift/*.txt"))
-	assert_false(FileAccess.file_exists("res://assets/schrift/SairaStencilOne-Regular.ttf"))
+	assert_true(FileAccess.get_file_as_string("res://assets/schrift/OFL-Saira.txt").to_lower().contains("saira"))
+
+func test_logo_is_stencilled_and_everything_else_is_pixel_font() -> void:
+	assert_true(UI.titel_schrift() != UI.schrift(), "die Schablonenschrift ist geladen")
+	var m := await _main()
+	var logo: Label = m.find_child("logo", true, false)
+	assert_true(logo.get_theme_font("font") == UI.titel_schrift())
+	assert_true(logo.get_minimum_size().x <= 640, "SEVEN passt auf das Schild: %s" % str(logo.get_minimum_size()))
+	var unter: Label = m.find_child("untertitel", true, false)
+	assert_true(unter.get_theme_font("font") == UI.schrift())
 
 func test_only_the_five_font_sizes_are_used() -> void:
 	var m := await _main()
