@@ -2,9 +2,9 @@ class_name Spielstand
 extends RefCounted
 ## Verpackt Charakter und laufenden Raid fuer die Datei, prueft und migriert alte Staende.
 
-const VERSION := 2
+const VERSION := 3
 ## Ausgangsversion -> Callable(Dictionary) -> Dictionary. Jede neue Version bekommt hier einen Eintrag.
-const MIGRATIONEN := {1: "_v1_nach_v2"}
+const MIGRATIONEN := {1: "_v1_nach_v2", 2: "_v2_nach_v3"}
 
 ## Version 2 bringt Perks, "erstes Mal" und Haendler. Erfahrung bleibt; Level und Perkpunkte
 ## ergeben sich beim Laden aus der neuen Kurve.
@@ -29,6 +29,23 @@ static func _v1_nach_v2(d: Dictionary) -> Dictionary:
 					sd["nb"] = int(sd.nb) * 5
 		if not c.has("raid_minuten"):
 			c["raid_minuten"] = 0
+	return d
+
+## Version 3 bringt die Schnellfaecher. Damit die Reihe nicht leer beginnt, werden die verbrauchbaren
+## Arten aus dem Rucksack der Reihe nach zugewiesen.
+static func _v2_nach_v3(d: Dictionary) -> Dictionary:
+	if d.get("charakter") is Dictionary:
+		var c: Dictionary = d.charakter
+		var schnell: Array = []
+		if c.get("inventar") is Dictionary and c.inventar.get("stapel") is Array:
+			for sd in c.inventar.stapel:
+				if sd is Dictionary:
+					var id := str(sd.get("id", ""))
+					if Charakter.schnell_tauglich(id) and not schnell.has(id) and schnell.size() < Charakter.SCHNELL_PLAETZE:
+						schnell.append(id)
+		while schnell.size() < Charakter.SCHNELL_PLAETZE:
+			schnell.append("")
+		c["schnell"] = schnell
 	return d
 
 static func packe(c: Charakter, r: Raid) -> Dictionary:
@@ -56,6 +73,8 @@ static func _eigene_migration(name: String, d: Dictionary) -> Dictionary:
 	match name:
 		"_v1_nach_v2":
 			return _v1_nach_v2(d)
+		"_v2_nach_v3":
+			return _v2_nach_v3(d)
 	return {}
 
 static func _fehler(grund: String) -> Dictionary:

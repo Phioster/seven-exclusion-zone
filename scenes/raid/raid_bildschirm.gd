@@ -11,6 +11,8 @@ var _werte: WerteAnzeige
 var _log: RichTextLabel
 var _hinweis: Label
 var _weiter: Button
+var _schnell: Schnellreihe
+var _schnell_hinweis := ""   ## Meldung nach einem Tipp auf ein Schnellfach
 var _umkehren: Button
 var _rasten: Button
 var _timer: Timer
@@ -72,7 +74,7 @@ func _ready() -> void:
 	_kopf.name = "kopf"
 
 	_werte = WerteAnzeige.new()
-	v.add_child(UI.flaeche(_werte))
+	v.add_child(UI.flaeche(_werte, UI.FLAECHE, 12))
 
 	# Rollt von selbst zur neuesten Zeile; aeltere Zeilen erreicht man durch Wischen.
 	_log = RichTextLabel.new()
@@ -88,6 +90,10 @@ func _ready() -> void:
 	lp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	lp.clip_contents = true
 	v.add_child(lp)
+
+	_schnell = Schnellreihe.new("schnell", 100)
+	_schnell.getippt.connect(_tippe_schnell.bind(false))
+	v.add_child(_schnell)
 
 	_hinweis = UI.label("", UI.SCHRIFT_KLEIN, UI.ROT)
 	_hinweis.name = "hinweis"
@@ -112,7 +118,7 @@ func _ready() -> void:
 	v.add_child(z)
 
 	_weiter = UI.haupt(UI.knopf("Weiter", "weiter"))
-	_weiter.custom_minimum_size.y = 150
+	_weiter.custom_minimum_size.y = 140
 	_weiter.pressed.connect(func() -> void: _tue(func() -> void: SchrittRegeln.weiter(r(), c())))
 	v.add_child(_weiter)
 
@@ -129,6 +135,7 @@ func _ready() -> void:
 func _tue(aktion: Callable) -> void:
 	if r() == null:
 		return
+	_schnell_hinweis = ""
 	aktion.call()
 	nach_aktion()
 
@@ -168,6 +175,11 @@ func aktualisiere() -> void:
 	_umkehren.text = "Tiefer gehen" if r().rueckweg else "Umkehren"
 	_rasten.disabled = not bool(e.rasten)
 	_hinweis.text = str(e.warnung) if str(e.warnung) != "" else str(e.grund)
+	if _schnell_hinweis != "":
+		_hinweis.text = _schnell_hinweis
+	# Ohne Meldung gibt die Zeile ihren Platz dem Protokoll.
+	_hinweis.visible = _hinweis.text != ""
+	_schnell.zeige(c())
 	# Bei einer Warnung wird der Hauptknopf rot lackiert, sonst ist er Blech mit Warnstreifen.
 	if str(e.warnung) != "":
 		UI.faerbe(_weiter, UI.ROT)
@@ -238,7 +250,8 @@ func _oeffne_inventar(modus: String) -> void:
 	add_child(p)
 	p.geaendert.connect(func() -> void:
 		main.speichern()
-		_werte.zeige(c().werte))
+		_werte.zeige(c().werte)
+		_schnell.zeige(c()))
 	p.geschlossen.connect(func() -> void:
 		if modus == "beute":
 			EreignisRegeln.beute_schliessen(r())
@@ -250,6 +263,36 @@ func _oeffne_inventar(modus: String) -> void:
 		p.kampf_item.connect(func(i: int) -> void:
 			UI.schliesse(self, "Inventar")
 			_kampf_aktion("item", i))
+
+# ---------- Schnellfaecher ----------
+
+## Tipp auf ein Schnellfach: leer -> Rucksack, aufgebraucht -> Hinweis, sonst ein Stueck benutzen.
+## Im Kampf ist das die Aktion "item" und kostet wie aus dem Rucksack die Runde.
+func _tippe_schnell(platz: int, im_kampf: bool) -> void:
+	if r() == null:
+		return
+	if c().schnell_id(platz) == "":
+		_oeffne_inventar("kampf" if im_kampf else "raid")
+		return
+	var index := c().schnell_index(platz)
+	if im_kampf:
+		if index < 0:
+			_auto_meldung = "Davon hast du nichts mehr."
+			_schliesse_fenster()
+			aktualisiere()
+		else:
+			_kampf_aktion("item", index)
+		return
+	if index < 0:
+		_schnell_hinweis = "Davon hast du nichts mehr."
+	else:
+		var name := c().benutze(index, r().rng)
+		if name == "":
+			_schnell_hinweis = "Das würde gerade nichts bringen."
+		else:
+			_schnell_hinweis = ""
+			r().schreibe("Du benutzt: %s." % name)
+	nach_aktion()
 
 # ---------- Kampf ----------
 
@@ -276,6 +319,11 @@ func _baue_kampf() -> void:
 	meld.name = "auto_meldung"
 	meld.visible = _auto_meldung != ""
 	v.add_child(meld)
+
+	var reihe := Schnellreihe.new("k_schnell", 96)
+	reihe.zeige(c())
+	reihe.getippt.connect(_tippe_schnell.bind(true))
+	v.add_child(reihe)
 
 	var ak := Kampf.aktionen(r(), c())
 	var gitter := GridContainer.new()

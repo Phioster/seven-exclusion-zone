@@ -21,8 +21,8 @@ func _init(titel := "", balken_farbe := UI.GRUEN, sinnbild := "") -> void:
 	var pfad := "%ssinn_%s.png" % [UI.THEMA_PFAD, sinnbild]
 	if sinnbild != "" and ResourceLoader.exists(pfad):
 		var m := PanelContainer.new()
-		m.add_theme_stylebox_override("panel", UI.stil("mulde", 8, 8))
-		m.custom_minimum_size = Vector2(44, 44)
+		m.add_theme_stylebox_override("panel", UI.stil("mulde", 8, 4))
+		m.custom_minimum_size = Vector2(36, 36)
 		m.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_sinnbild = TextureRect.new()
 		_sinnbild.name = "sinnbild"

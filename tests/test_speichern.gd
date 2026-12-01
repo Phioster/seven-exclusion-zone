@@ -229,3 +229,48 @@ func test_old_save_without_display_place_loads() -> void:
 	var d := _json((a[0] as Raid).to_dict())
 	d.erase("ob")
 	assert_eq(Raid.from_dict(d).ort_bild, "")
+
+# --- Schnellfaecher im Spielstand (Version 3) ---
+
+func test_quick_slots_survive_save_and_load() -> void:
+	var a := _spiel()
+	var c: Charakter = a[1]
+	c.schnell_nimm("dosenbohnen")
+	c.schnell_lege("schokolade")
+	var e := Spielstand.entpacke(_json(Spielstand.packe(c, a[0])))
+	assert_true(e.ok)
+	assert_eq((e.charakter as Charakter).schnell, c.schnell)
+
+func test_v2_save_gets_quick_slots_from_backpack() -> void:
+	var a := _spiel()
+	var d := _json(Spielstand.packe(a[1], a[0]))
+	d.version = 2
+	d.charakter.erase("schnell")
+	var e := Spielstand.entpacke(d)
+	assert_true(e.ok, str(e.grund))
+	assert_true(e.raid != null, "laufender Raid bleibt")
+	assert_eq((e.charakter as Charakter).schnell, ["verband", "dosenbohnen", "wasser", "", "", ""] as Array[String])
+
+func test_v2_save_with_many_kinds_fills_only_six() -> void:
+	var c := Charakter.neu("Erna", "sanitaeter", false)
+	var d := _json(Spielstand.packe(c, null))
+	d.version = 2
+	d.charakter.erase("schnell")
+	var e := Spielstand.entpacke(d)
+	assert_true(e.ok)
+	assert_eq((e.charakter as Charakter).schnell.size(), 6)
+	assert_false((e.charakter as Charakter).schnell.has(""))
+
+func test_v3_save_without_or_with_broken_quick_slot_field_loads() -> void:
+	var a := _spiel()
+	var d := _json(Spielstand.packe(a[1], null))
+	d.charakter.erase("schnell")
+	var e := Spielstand.entpacke(d)
+	assert_true(e.ok)
+	assert_eq((e.charakter as Charakter).schnell, ["", "", "", "", "", ""] as Array[String])
+	for kaputt in ["x", 7, ["verband", "verband", "muni_9mm", "gibt_es_nicht", 3, "wasser", "wasser", "limo", "kaffee"]]:
+		d.charakter["schnell"] = kaputt
+		e = Spielstand.entpacke(d)
+		assert_true(e.ok, str(kaputt))
+		assert_eq((e.charakter as Charakter).schnell.size(), 6, str(kaputt))
+	assert_eq((e.charakter as Charakter).schnell, ["verband", "", "", "", "", "wasser"] as Array[String])

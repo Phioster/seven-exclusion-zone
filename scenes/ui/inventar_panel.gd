@@ -317,6 +317,14 @@ func _aktionen_stapel(i: int) -> void:
 			if name != "" and r() != null:
 				r().schreibe("Du benutzt: %s." % name)
 			_fertig("" if name != "" else "Das würde gerade nichts bringen."))
+	if Charakter.schnell_tauglich(s.id) and modus != "kampf":
+		if c().schnell_hat(s.id):
+			_knopf(v, "Vom Schnellfach nehmen", "akt_schnell", func() -> void:
+				c().schnell_nimm(s.id)
+				_fertig(""))
+		else:
+			_knopf(v, "Auf Schnellfach legen", "akt_schnell", func() -> void:
+				_fertig("" if c().schnell_lege(s.id) else "Alle Schnellfächer sind belegt."))
 	if Inventar.platz_fuer(d) != "":
 		_knopf(v, "Anlegen", "akt_anlegen", func() -> void:
 			_fertig("" if c().inventar.anlegen(i) else "Das geht gerade nicht – zu wenig Platz."))

@@ -247,7 +247,7 @@ func test_main_button_is_not_painted() -> void:
 	await frames(2)
 	var w := m.find_child("weiter", true, false) as Button
 	assert_eq(_stil_bild(w.get_theme_stylebox("normal")), "haupt.png")
-	assert_true(w.size.y >= 150.0 - 0.5, "Hauptknopf bleibt gross")
+	assert_true(w.size.y >= 140.0 - 0.5, "Hauptknopf bleibt gross")
 
 func test_raid_log_and_event_text_sit_in_hollows() -> void:
 	var m := await _main()

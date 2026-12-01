@@ -81,7 +81,7 @@ func test_v1_save_migrates_with_points_from_new_curve() -> void:
 	assert_true(neu.perks.is_empty())
 	assert_true(neu.hart)
 	assert_almost_eq(neu.werte.bonus_leben, 2.0 * (neu.level() - 1))
-	assert_eq(int(Spielstand.packe(neu, null).version), 2)
+	assert_eq(int(Spielstand.packe(neu, null).version), Spielstand.VERSION)
 
 # ---------- Quellen ----------
 

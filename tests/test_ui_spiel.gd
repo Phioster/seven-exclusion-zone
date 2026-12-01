@@ -688,3 +688,125 @@ func test_fight_mode_only_allows_food_drink_meds() -> void:
 	assert_false(_k(m, "inv_0").disabled)
 	assert_true(_k(m, "inv_1").disabled)
 	assert_true(_n(m, "ausruestung") == null or not (_n(m, "ausruestung") as CanvasItem).visible)
+
+# --- Schnellfaecher ---
+
+func _reihe(m: Node, name := "schnellreihe") -> Schnellreihe:
+	return m.find_child(name, true, false) as Schnellreihe
+
+func test_raid_shows_six_quick_slots_with_bag_items() -> void:
+	var m := await _raid()
+	var reihe := _reihe(m)
+	assert_eq(reihe.get_child_count(), 6)
+	assert_eq(reihe.menge(0), 2, "zwei Verbaende")
+	assert_eq(reihe.menge(1), 1)
+	assert_eq(reihe.menge(3), 0)
+	assert_true((_n(m, "schnell_1") as Fach).stapel.id == "dosenbohnen")
+	assert_true((_n(m, "schnell_3") as Fach).leer())
+	assert_eq(pruefe_layout(m, Vector2(720, 1280)), "")
+
+func test_tapping_quick_slot_uses_one_item() -> void:
+	var m := await _raid()
+	m.charakter.werte.hunger = 40.0
+	(_n(m, "schnell_1") as Fach).pressed.emit()
+	await frames(2)
+	assert_eq(m.charakter.inventar.count_of("dosenbohnen"), 0)
+	assert_true(m.charakter.werte.hunger > 40.0)
+	assert_true(m.raid.log[m.raid.log.size() - 1].begins_with("Du benutzt: Dosenbohnen"), m.raid.log[m.raid.log.size() - 1])
+	assert_eq(_reihe(m).menge(1), 0)
+
+func test_used_up_quick_slot_stays_assigned_and_greyed() -> void:
+	var m := await _raid()
+	m.charakter.werte.hunger = 40.0
+	(_n(m, "schnell_1") as Fach).pressed.emit()
+	await frames(2)
+	var f := _n(m, "schnell_1") as Fach
+	assert_eq(m.charakter.schnell[1], "dosenbohnen")
+	assert_true(f.modulate.a < 0.5)
+	assert_false(f.leer(), "das Bild bleibt stehen")
+	var zeilen: int = m.raid.log.size()
+	f.pressed.emit()
+	await frames(2)
+	assert_eq((_n(m, "hinweis") as Label).text, "Davon hast du nichts mehr.")
+	assert_eq(m.raid.log.size(), zeilen)
+	m.charakter.inventar.add("dosenbohnen", 2)
+	m.aktuell.aktualisiere()
+	assert_eq(_reihe(m).menge(1), 2, "fuellt sich wieder")
+	assert_almost_eq((_n(m, "schnell_1") as Fach).modulate.a, 1.0)
+
+func test_quick_slot_without_effect_consumes_nothing() -> void:
+	var m := await _raid()
+	(_n(m, "schnell_0") as Fach).pressed.emit()   # Verband bei voller Gesundheit
+	await frames(2)
+	assert_eq(m.charakter.inventar.count_of("verband"), 2)
+	assert_eq((_n(m, "hinweis") as Label).text, "Das würde gerade nichts bringen.")
+	_k(m, "weiter").pressed.emit()
+	await frames(2)
+	assert_true((_n(m, "hinweis") as Label).text != "Das würde gerade nichts bringen.", "Meldung verschwindet mit der naechsten Aktion")
+
+func test_empty_quick_slot_opens_backpack() -> void:
+	var m := await _raid()
+	(_n(m, "schnell_5") as Fach).pressed.emit()
+	await frames(2)
+	assert_true(_n(m, "Inventar") != null)
+
+func test_quick_slot_in_fight_costs_the_round_and_stops_auto() -> void:
+	var m := await _kampf()
+	m.charakter.werte.hunger = 40.0
+	m.raid.kampf.auto = true
+	var runde := int(m.raid.kampf.runde)
+	assert_eq(_reihe(m, "k_schnellreihe").get_child_count(), 6)
+	(_n(m, "k_schnell_1") as Fach).pressed.emit()
+	await frames(2)
+	assert_eq(m.charakter.inventar.count_of("dosenbohnen"), 0)
+	assert_true(m.raid.kampf.is_empty() or int(m.raid.kampf.runde) > runde, "die Runde ist verbraucht")
+	assert_true(m.raid.kampf.is_empty() or not bool(m.raid.kampf.auto), "Auto haelt an")
+
+func test_quick_slot_in_fight_without_effect_keeps_the_round() -> void:
+	var m := await _kampf()
+	var runde := int(m.raid.kampf.runde)
+	(_n(m, "k_schnell_0") as Fach).pressed.emit()
+	await frames(2)
+	assert_eq(int(m.raid.kampf.runde), runde)
+	assert_eq(m.charakter.inventar.count_of("verband"), 2)
+	assert_eq((_n(m, "auto_meldung") as Label).text, "Das würde gerade nichts bringen.")
+
+func test_fight_window_with_quick_slots_fits() -> void:
+	for groesse in [Vector2(720, 1280), Vector2(720, 1600), Vector2(1000, 1280)]:
+		var m := await _kampf(["pluenderer_bewaffnet", "hund", "bandit"], groesse)
+		assert_eq(pruefe_layout(m, groesse), "", str(groesse))
+		var reihe := _reihe(m, "k_schnellreihe")
+		var fenster := (_n(m, "Kampf") as Control).get_global_rect()
+		assert_true(reihe.get_global_rect().position.x >= fenster.position.x - 0.5 and reihe.get_global_rect().end.x <= fenster.end.x + 0.5, "Reihe im Fenster %s" % groesse)
+		await cleanup()
+
+func test_backpack_can_assign_and_remove_quick_slot() -> void:
+	var m := await _raid()
+	m.charakter.inventar.add("schokolade", 1)
+	_k(m, "rucksack").pressed.emit()
+	await frames(2)
+	var index := -1
+	for i in m.charakter.inventar.stapel.size():
+		if m.charakter.inventar.stapel[i].id == "schokolade":
+			index = i
+	(_n(m, "Inventar") as InventarPanel)._aktionen_stapel(index)
+	await frames(1)
+	assert_eq(_k(m, "akt_schnell").text, "Auf Schnellfach legen")
+	_k(m, "akt_schnell").pressed.emit()
+	await frames(2)
+	assert_true(m.charakter.schnell_hat("schokolade"))
+	assert_eq(_reihe(m).menge(3), 1, "die Reihe im Raid zeigt es sofort")
+	(_n(m, "Inventar") as InventarPanel)._aktionen_stapel(index)
+	await frames(1)
+	assert_eq(_k(m, "akt_schnell").text, "Vom Schnellfach nehmen")
+	_k(m, "akt_schnell").pressed.emit()
+	await frames(2)
+	assert_false(m.charakter.schnell_hat("schokolade"))
+
+func test_weapons_have_no_quick_slot_action() -> void:
+	var m := await _raid()
+	_k(m, "rucksack").pressed.emit()
+	await frames(2)
+	(_n(m, "Inventar") as InventarPanel)._aktionen_stapel(0)   # 9-mm-Patronen
+	await frames(1)
+	assert_true(_k(m, "akt_schnell") == null)

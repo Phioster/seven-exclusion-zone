@@ -6,6 +6,8 @@ const LAGER_PLAETZE := 30
 const MAX_NAME := 16
 const START_MINUTEN := 480   ## 08:00
 const LEBEN_PRO_LEVEL := 2.0
+const SCHNELL_PLAETZE := 6
+const SCHNELL_ARTEN := ["essen", "trinken", "med"]
 
 var name := "Namenlos"
 var paket := "streuner"
@@ -21,6 +23,8 @@ var inventar := Inventar.new()
 var lager: Array[ItemStack] = []
 var werte := Werte.new()
 var minuten := START_MINUTEN
+## Schnellfaecher: je Platz die Kennung einer verbrauchbaren Art, "" = leer. Immer SCHNELL_PLAETZE lang.
+var schnell: Array[String] = ["", "", "", "", "", ""]
 
 static func paket_daten(paket_id: String) -> Dictionary:
 	var liste: Variant = Daten.tabelle("pakete")
@@ -58,7 +62,55 @@ static func neu(roh_name: String, paket_id: String, ist_hart: bool) -> Charakter
 		c.inventar.add(str(e[0]), int(e[1]))
 	c.entdeckt["sektion:7"] = true   # Kaiserfeld ist die Heimat; nur neue Sektionen zaehlen als Entdeckung
 	c.aktualisiere_boni()
+	c.schnell_fuelle()
 	return c
+
+# ---------- Schnellfaecher ----------
+
+## Nur Essen, Trinken und Medizin gehoeren auf ein Schnellfach.
+static func schnell_tauglich(id: String) -> bool:
+	return id != "" and SCHNELL_ARTEN.has(str(Daten.item(id).get("kat", "")))
+
+func schnell_hat(id: String) -> bool:
+	return id != "" and schnell.has(id)
+
+## Legt die Art auf das erste freie Fach. false, wenn sie nicht taugt, schon liegt oder alles belegt ist.
+func schnell_lege(id: String) -> bool:
+	if not schnell_tauglich(id) or schnell_hat(id):
+		return false
+	var frei := schnell.find("")
+	if frei < 0:
+		return false
+	schnell[frei] = id
+	return true
+
+func schnell_nimm(id: String) -> void:
+	var i := schnell.find(id)
+	if id != "" and i >= 0:
+		schnell[i] = ""
+
+func schnell_id(platz: int) -> String:
+	return schnell[platz] if platz >= 0 and platz < schnell.size() else ""
+
+## Wie viele Stueck dieser Art im Rucksack liegen (ueber alle Stapel).
+func schnell_menge(platz: int) -> int:
+	var id := schnell_id(platz)
+	return inventar.count_of(id) if schnell_tauglich(id) else 0
+
+## Index des ersten Rucksack-Stapels dieser Art, sonst -1.
+func schnell_index(platz: int) -> int:
+	var id := schnell_id(platz)
+	if id == "":
+		return -1
+	for i in inventar.stapel.size():
+		if inventar.stapel[i].id == id:
+			return i
+	return -1
+
+## Weist die verbrauchbaren Arten im Rucksack der Reihe nach freien Faechern zu.
+func schnell_fuelle() -> void:
+	for s in inventar.stapel:
+		schnell_lege(s.id)
 
 func hat(vorteil: String) -> bool:
 	return vorteile.has(vorteil)
@@ -145,7 +197,8 @@ func to_dict() -> Dictionary:
 		l.append(s.to_dict())
 	return {"name": name, "paket": paket, "hart": hart, "xp": xp, "karma": karma, "vorteile": vorteile.duplicate(),
 		"inventar": inventar.to_dict(), "lager": l, "werte": werte.to_dict(), "minuten": minuten,
-		"perks": perks.duplicate(), "entdeckt": entdeckt.duplicate(), "haendler": haendler.duplicate(true), "raid_minuten": raid_minuten}
+		"perks": perks.duplicate(), "entdeckt": entdeckt.duplicate(), "haendler": haendler.duplicate(true), "raid_minuten": raid_minuten,
+		"schnell": schnell.duplicate()}
 
 static func from_dict(d: Dictionary) -> Charakter:
 	var c := Charakter.new()
@@ -162,6 +215,13 @@ static func from_dict(d: Dictionary) -> Charakter:
 		c.lager.append(ItemStack.from_dict(sd))
 	c.werte = Werte.from_dict(d.get("werte", {}))
 	c.minuten = int(d.get("minuten", START_MINUTEN))
+	var sd_liste: Variant = d.get("schnell", [])
+	if sd_liste is Array:
+		for i in mini(sd_liste.size(), SCHNELL_PLAETZE):
+			var id := str(sd_liste[i])
+			# unbekannte, untaugliche oder doppelte Kennungen fallen weg
+			if schnell_tauglich(id) and not c.schnell.has(id):
+				c.schnell[i] = id
 	var pd: Variant = d.get("perks", {})
 	if pd is Dictionary:
 		for id in pd:

@@ -89,3 +89,57 @@ func test_roundtrip() -> void:
 	assert_eq(back.name, "Erna")
 	assert_true(back.hart)
 	assert_true(back.hat("flucht_plus"))
+
+# --- Schnellfaecher ---
+
+func test_new_character_has_bag_consumables_on_quick_slots() -> void:
+	var c := Charakter.neu("Erna", "streuner", false)
+	assert_eq(c.schnell.size(), Charakter.SCHNELL_PLAETZE)
+	assert_eq(c.schnell, ["verband", "dosenbohnen", "wasser", "", "", ""] as Array[String])
+
+func test_quick_slots_take_at_most_six_kinds() -> void:
+	var c := Charakter.neu("Erna", "sanitaeter", false)
+	assert_false(c.schnell.has(""), "acht Arten in der Tasche, sechs Faecher")
+	assert_false(c.schnell_lege("schokolade"), "kein siebtes Fach")
+	assert_false(c.schnell_hat("schokolade"))
+
+func test_quick_slot_rejects_weapons_duplicates_and_unknown() -> void:
+	var c := Charakter.neu("Erna", "soldat", false)
+	assert_false(c.schnell_lege("muni_762"))
+	assert_false(c.schnell_lege("kuechenmesser"))
+	assert_false(c.schnell_lege("gibt_es_nicht"))
+	assert_false(c.schnell_lege(""))
+	assert_false(c.schnell_lege("verband"), "liegt schon")
+	assert_true(c.schnell_lege("wasser"))
+	assert_eq(c.schnell.count("wasser"), 1)
+
+func test_quick_slot_can_be_cleared_and_reused() -> void:
+	var c := Charakter.neu("Erna", "streuner", false)
+	c.schnell_nimm("dosenbohnen")
+	assert_eq(c.schnell[1], "")
+	assert_true(c.schnell_lege("schokolade"))
+	assert_eq(c.schnell[1], "schokolade", "erstes freies Fach")
+	c.schnell_nimm("")
+	assert_eq(c.schnell.count(""), 3)
+
+func test_quick_slot_amount_counts_all_stacks() -> void:
+	var c := Charakter.neu("Erna", "streuner", false)
+	var vorher := c.schnell_menge(0)
+	c.inventar.stapel.append(ItemStack.make("verband", 3))
+	assert_eq(c.schnell_menge(0), vorher + 3)
+	assert_eq(c.inventar.stapel[c.schnell_index(0)].id, "verband")
+
+func test_empty_or_unknown_quick_slot_is_harmless() -> void:
+	var c := Charakter.neu("Erna", "streuner", false)
+	assert_eq(c.schnell_menge(5), 0)
+	assert_eq(c.schnell_index(5), -1)
+	assert_eq(c.schnell_menge(-1), 0)
+	assert_eq(c.schnell_index(99), -1)
+	assert_eq(c.schnell_id(99), "")
+	c.schnell[4] = "gibt_es_nicht"
+	assert_eq(c.schnell_menge(4), 0)
+	assert_eq(c.schnell_index(4), -1)
+	c.inventar.remove("wasser", 99)
+	assert_eq(c.schnell_menge(2), 0, "aufgebraucht")
+	assert_eq(c.schnell_index(2), -1)
+	assert_eq(c.schnell[2], "wasser", "bleibt zugewiesen")

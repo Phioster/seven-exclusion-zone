@@ -194,9 +194,9 @@ static func zeile(abstand := ABSTAND) -> HBoxContainer:
 	return h
 
 ## Flaeche aus Blech. Der Farbparameter ist nur noch fuer alte Aufrufe da.
-static func flaeche(inhalt: Control = null, _farbe := FLAECHE) -> PanelContainer:
+static func flaeche(inhalt: Control = null, _farbe := FLAECHE, innen := 20) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", stil("blech", 16, 20))
+	p.add_theme_stylebox_override("panel", stil("blech", 16, innen))
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if inhalt != null:
 		p.add_child(inhalt)
