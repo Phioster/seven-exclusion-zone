@@ -61,7 +61,9 @@ func test_surface_images_use_whole_surface_pixels() -> void:
 			for x in range(0, b.get_width(), 4):
 				var c := b.get_pixel(x, y)
 				for k in 16:
-					if b.get_pixel(x + k % 4, y + k / 4) != c:
+					var p := b.get_pixel(x + k % 4, y + k / 4)
+					# Durchsichtige Pixel duerfen beim Import andere Farbwerte bekommen.
+					if p != c and not (p.a == 0.0 and c.a == 0.0):
 						ok = false
 		assert_true(ok, "%s: jeder 4x4-Block ist einfarbig" % n)
 

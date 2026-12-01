@@ -101,8 +101,10 @@ func setze_rand(farbe: Color) -> void:
 func zeige(s: ItemStack) -> void:
 	stapel = s
 	var bild := "fach" if s != null else "fach_leer"
-	for zustand_name in ["normal", "hover", "focus", "disabled", "pressed"]:
+	for zustand_name in ["normal", "hover", "focus", "disabled"]:
 		add_theme_stylebox_override(zustand_name, UI.stil(bild, 8, 0))
+	# Gedrueckt wird ein belegtes Fach dunkel: so sieht man jeden Tipp.
+	add_theme_stylebox_override("pressed", UI.stil("fach_leer", 8, 0))
 	_rahmen.visible = _rand.a > 0.0 and s != null
 	if _rahmen.visible:
 		_rahmen.add_theme_stylebox_override("panel", _kasten(Color(0, 0, 0, 0), _rand, 4))

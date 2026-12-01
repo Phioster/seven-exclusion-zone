@@ -531,3 +531,58 @@ func test_old_save_inside_place_event_shows_the_place() -> void:
 	EreignisRegeln.ort(r, c, "bahnhof")
 	r.ort_bild = ""   # so kommt ein Spielstand aus 0.2 an
 	assert_eq(BuehneZustand.aus(r, c).ort, "bahnhof")
+
+# ---------- Schlusspruefung Abschnitt 3b ----------
+
+func _raid_3b() -> Control:
+	var m := await _main()
+	m.raid = SchrittRegeln.start(m.charakter, 7, 4)
+	m.zeige("raid")
+	await frames(2)
+	return m
+
+func test_quick_slot_hint_never_hides_the_reason_or_warning() -> void:
+	var m := await _raid_3b()
+	m.charakter.werte.setze("erschoepft")
+	m.aktuell.aktualisiere()
+	var h := _n(m, "hinweis") as Label
+	assert_true(h.text.contains("erschöpft"))
+	(_n(m, "schnell_0") as Fach).pressed.emit()   # Verband bringt nichts
+	await frames(2)
+	assert_true(h.text.contains("erschöpft"), "Grund bleibt sichtbar: %s" % h.text)
+	assert_true(h.text.contains("nichts bringen"), "und die Meldung zum Fach auch: %s" % h.text)
+
+func test_quick_slot_hint_goes_away_when_backpack_closes() -> void:
+	var m := await _raid_3b()
+	(_n(m, "schnell_0") as Fach).pressed.emit()
+	await frames(2)
+	assert_true((_n(m, "hinweis") as Label).text.contains("nichts bringen"))
+	_k(m, "rucksack").pressed.emit()
+	await frames(2)
+	_k(m, "schliessen").pressed.emit()
+	await frames(2)
+	assert_false((_n(m, "hinweis") as Label).text.contains("nichts bringen"))
+
+func test_used_up_quick_slot_in_fight_stops_auto() -> void:
+	var m := await _raid_3b()
+	Kampf.beginne(m.raid, m.charakter, ["pluenderer"])
+	m.charakter.inventar.remove("dosenbohnen", 9)
+	m.aktuell.aktualisiere()
+	await frames(2)
+	_k(m, "k_auto").pressed.emit()
+	await frames(1)
+	assert_true(bool(m.raid.kampf.auto))
+	assert_false((m.aktuell._timer as Timer).is_stopped())
+	(_n(m, "k_schnell_1") as Fach).pressed.emit()
+	await frames(2)
+	assert_false(bool(m.raid.kampf.get("auto", false)), "Auto haelt an")
+	assert_true((m.aktuell._timer as Timer).is_stopped())
+	assert_eq((_n(m, "auto_meldung") as Label).text, "Davon hast du nichts mehr.")
+
+func test_filled_slot_shows_that_it_is_pressed() -> void:
+	var f := Fach.new(100)
+	spawn(f)
+	f.zeige(ItemStack.make("verband", 2))
+	var normal := f.get_theme_stylebox("normal") as StyleBoxTexture
+	var gedrueckt := f.get_theme_stylebox("pressed") as StyleBoxTexture
+	assert_true(normal.texture != gedrueckt.texture, "ein Tipp ist sichtbar")

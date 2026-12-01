@@ -42,7 +42,7 @@ func _waehle_ziel(index: int) -> void:
 ## Oberkante fuer Fenster, die die Buehne frei lassen.
 func _unter_buehne() -> float:
 	var y := _buehne.get_global_rect().end.y - global_position.y
-	return y if y > 1.0 else Buehne.HOEHE
+	return y if y > 1.0 else Buehne.HOEHE + Buehne.SCHILD_UEBERHANG
 
 func _pruefe_ziel() -> void:
 	var liste: Array = r().kampf.get("gegner", [])
@@ -175,8 +175,9 @@ func aktualisiere() -> void:
 	_umkehren.text = "Tiefer gehen" if r().rueckweg else "Umkehren"
 	_rasten.disabled = not bool(e.rasten)
 	_hinweis.text = str(e.warnung) if str(e.warnung) != "" else str(e.grund)
+	# Die Meldung zum Schnellfach kommt dazu; Warnung und Grund bleiben immer stehen.
 	if _schnell_hinweis != "":
-		_hinweis.text = _schnell_hinweis
+		_hinweis.text = _schnell_hinweis if _hinweis.text == "" else "%s\n%s" % [_hinweis.text, _schnell_hinweis]
 	# Ohne Meldung gibt die Zeile ihren Platz dem Protokoll.
 	_hinweis.visible = _hinweis.text != ""
 	_schnell.zeige(c())
@@ -253,6 +254,7 @@ func _oeffne_inventar(modus: String) -> void:
 		_werte.zeige(c().werte)
 		_schnell.zeige(c()))
 	p.geschlossen.connect(func() -> void:
+		_schnell_hinweis = ""
 		if modus == "beute":
 			EreignisRegeln.beute_schliessen(r())
 		UI.schliesse(self, "Inventar")
@@ -277,6 +279,10 @@ func _tippe_schnell(platz: int, im_kampf: bool) -> void:
 	var index := c().schnell_index(platz)
 	if im_kampf:
 		if index < 0:
+			# Auch ein Tipp auf ein aufgebrauchtes Fach haelt den Auto-Kampf an.
+			if not r().kampf.is_empty():
+				r().kampf.auto = false
+			_timer.stop()
 			_auto_meldung = "Davon hast du nichts mehr."
 			_schliesse_fenster()
 			aktualisiere()

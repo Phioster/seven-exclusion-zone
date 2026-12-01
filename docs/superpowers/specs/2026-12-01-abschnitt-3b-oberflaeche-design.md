@@ -17,7 +17,7 @@ Ziel: Jeder Bildschirm sieht aus, als sei er aus demselben abgenutzten Stahlblec
 1. **Ein Material überall:** graugrünes Stahlblech mit Rostflecken, heller Ober- und dunkler Unterkante, Nieten in
    den Ecken. Vertiefte „Mulden“ für Text, Fächer und Balken.
 2. **Eine Pixelschrift für alles:** Jersey 10 (SIL Open Font License) ersetzt die Bildschirmschrift und die
-   Schablonenschrift. Kantenglättung aus.
+   Schablonenschrift. Kantenglättung bleibt an (siehe „Schrift“).
 3. **Sinnbilder statt Wörter bei den Werten:** Leben, Energie, Hunger, Durst, Wärme und Strahlung bekommen je ein
    kleines Pixel-Sinnbild; die Balken sind in Segmente geteilt.
 4. **Hauptknopf sticht heraus:** Der wichtigste Knopf eines Bildschirms („Weiter“, „Raid starten“, „Übernehmen“)
@@ -99,7 +99,7 @@ Saira Stencil One und ihr Lizenztext entfallen; der Lizenztext von Jersey 10 tri
 
 ### Werte
 
-Sechs Sinnbilder (7×7 Oberflächen-Pixel, in einer kleinen Mulde): Herz, Blitz, Brot, Tropfen, Flamme, Strahlenzeichen.
+Sechs Sinnbilder (9×9 Oberflächen-Pixel, direkt auf dem Blech; nach Rückmeldung des Spielers neu gezeichnet): Herz, Blitz, Brot, Tropfen, Flamme, Strahlenzeichen.
 Daneben der Balken in einer Mulde, durch dunkle Striche alle 6 Oberflächen-Pixel in Segmente geteilt (der Füllstand
 endet stufenlos, nicht segmentweise), in der bisherigen Farbe des Werts. Die Zahl bleibt wie heute als eigenes Feld
 rechts neben dem Balken; das Wort („Leben“) entfällt zugunsten des Sinnbilds. Anordnung wie heute: zwei Spalten,

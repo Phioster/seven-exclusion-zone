@@ -20,17 +20,15 @@ func _init(titel := "", balken_farbe := UI.GRUEN, sinnbild := "") -> void:
 	tooltip_text = titel
 	var pfad := "%ssinn_%s.png" % [UI.THEMA_PFAD, sinnbild]
 	if sinnbild != "" and ResourceLoader.exists(pfad):
-		var m := PanelContainer.new()
-		m.add_theme_stylebox_override("panel", UI.stil("mulde", 8, 4))
-		m.custom_minimum_size = Vector2(36, 36)
-		m.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		# Das Sinnbild sitzt direkt auf dem Blech: so bleibt Platz fuer 9x9 Oberflaechen-Pixel.
 		_sinnbild = TextureRect.new()
 		_sinnbild.name = "sinnbild"
 		_sinnbild.texture = load(pfad)
+		_sinnbild.custom_minimum_size = Vector2(36, 36)
 		_sinnbild.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		_sinnbild.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_sinnbild.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		m.add_child(_sinnbild)
-		add_child(m)
+		add_child(_sinnbild)
 	else:
 		_name_label = UI.label(titel, UI.SCHRIFT_KLEIN, UI.TEXT_MATT)
 		_name_label.name = "wort"
