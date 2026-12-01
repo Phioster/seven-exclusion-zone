@@ -76,6 +76,24 @@ func _init() -> void:
 		leer.bg_color = Color(0, 0, 0, 0.6)
 		leben.add_theme_stylebox_override("background", leer)
 		b.add_child(leben)
+		var schild := UI.label("", 20, UI.TEXT)
+		schild.name = "name"
+		schild.autowrap_mode = TextServer.AUTOWRAP_OFF
+		schild.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		schild.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		schild.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		schild.add_theme_constant_override("outline_size", 6)
+		b.add_child(schild)
+		var ziel := Panel.new()
+		ziel.name = "ziel"
+		ziel.visible = false
+		ziel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var rahmen := StyleBoxFlat.new()
+		rahmen.bg_color = Color(0, 0, 0, 0)
+		rahmen.border_color = UI.GELB
+		rahmen.set_border_width_all(4)
+		ziel.add_theme_stylebox_override("panel", rahmen)
+		b.add_child(UI.fuelle(ziel))
 		b.pressed.connect(func() -> void:
 			if _gegner_index[i] >= 0:
 				gegner_getippt.emit(_gegner_index[i]))
@@ -184,7 +202,10 @@ func zeige(z: Dictionary, sofort := false) -> void:
 		leben.size = Vector2(maxf(groesse.x - 32, 40), 14)
 		leben.max_value = maxf(float(g.get("max", 1.0)), 0.001)
 		leben.value = float(g.get("leben", 0.0))
-		b.tooltip_text = str(g.get("name", ""))
+		var schild := b.get_node("name") as Label
+		schild.text = str(g.get("name", ""))
+		schild.position = Vector2(0, -52)
+		schild.size = Vector2(groesse.x, 28)
 	_ordne()
 	_licht.color = LICHT.get(str(z.get("licht", "tag")), Color.WHITE)
 	var wetter := str(z.get("wetter", "klar"))
@@ -219,3 +240,18 @@ func treffer(index: int) -> void:
 		return
 	ziel.modulate = Color(2.2, 2.2, 2.2)
 	create_tween().tween_property(ziel, "modulate", Color.WHITE, 0.15)
+
+func _platz(kampf_index: int) -> int:
+	return _gegner_index.find(kampf_index) if kampf_index >= 0 else -1
+
+## Markiert den Gegner mit diesem Kampf-Index als gewaehltes Ziel; -1 = keiner.
+func markiere(kampf_index: int) -> void:
+	var platz := _platz(kampf_index)
+	for i in _gegner.size():
+		(_gegner[i].get_node("ziel") as CanvasItem).visible = i == platz and _gegner[i].visible
+
+## Wie treffer(), aber mit dem Kampf-Index des Gegners.
+func treffer_kampf(kampf_index: int) -> void:
+	var platz := _platz(kampf_index)
+	if platz >= 0:
+		treffer(platz)

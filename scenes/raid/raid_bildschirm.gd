@@ -16,6 +16,7 @@ var _rasten: Button
 var _timer: Timer
 var _fenster := ""          ## welches Ueberlagerungsfenster gerade gebaut ist
 var _auto_meldung := ""
+var _ziel := -1             ## im Kampf angetippter Gegner (Index im Kampf); -1 = keiner
 
 func c() -> Charakter:
 	return main.charakter
@@ -26,8 +27,44 @@ func r() -> Raid:
 func einstellungen() -> Node:
 	return get_node("/root/Einstellungen")
 
+## Der gerade gewaehlte Gegner; -1, wenn keiner gewaehlt ist.
+func ziel() -> int:
+	return _ziel
+
+func _waehle_ziel(index: int) -> void:
+	_ziel = -1 if _ziel == index else index
+	aktualisiere()
+
+## Oberkante fuer Fenster, die die Buehne frei lassen.
+func _unter_buehne() -> float:
+	var y := _buehne.get_global_rect().end.y - global_position.y
+	return y if y > 1.0 else Buehne.HOEHE
+
+func _pruefe_ziel() -> void:
+	var liste: Array = r().kampf.get("gegner", [])
+	if _ziel < 0 or _ziel >= liste.size() or float(liste[_ziel].leben) <= 0.0:
+		_ziel = -1
+
+func _stand() -> Dictionary:
+	var leben := []
+	for g in r().kampf.get("gegner", []):
+		leben.append(float(g.leben))
+	return {"gegner": leben, "eigen": c().werte.leben}
+
+## Laesst alle aufblitzen, die seit "vorher" Leben verloren haben.
+func _zeige_treffer(vorher: Dictionary) -> void:
+	if r() == null or not is_inside_tree():
+		return
+	var liste: Array = r().kampf.get("gegner", [])
+	for i in mini(liste.size(), (vorher.gegner as Array).size()):
+		if float(liste[i].leben) < float(vorher.gegner[i]):
+			_buehne.treffer_kampf(i)
+	if c().werte.leben < float(vorher.eigen):
+		_buehne.treffer(-1)
+
 func _ready() -> void:
 	_buehne = Buehne.new()
+	_buehne.gegner_getippt.connect(_waehle_ziel)
 	var v := UI.grund_mit_kopf(self, _buehne)
 	_kopf = _buehne.kopf
 
@@ -114,7 +151,9 @@ func aktualisiere() -> void:
 	var d := r().daten()
 	_kopf.text = "%02d %s · Tiefe %d%s · Tag %d, %s · %s" % [int(d.get("nr", 0)), d.get("name", ""), r().tiefe,
 		" (Rückweg)" if r().rueckweg else "", c().tag(), c().uhrzeit(), WETTER_NAMEN.get(r().wetter, r().wetter)]
+	_pruefe_ziel()
 	_buehne.zeige(BuehneZustand.aus(r(), c()), not r().kampf.is_empty() and bool(r().kampf.get("auto", false)))
+	_buehne.markiere(_ziel)
 	_werte.zeige(c().werte)
 	var zeilen: Array = r().log.slice(maxi(r().log.size() - 20, 0))
 	_log.text = "\n".join(zeilen)
@@ -166,7 +205,7 @@ func _schliesse_fenster() -> void:
 func _baue_ereignis() -> void:
 	EreignisRegeln.erneuere(r(), c())
 	var o: Dictionary = r().offen
-	var v := UI.ueberlagerung(self, "Ereignis")
+	var v := UI.unterfenster(self, "Ereignis", _unter_buehne())
 	v.add_child(UI.label(str(o.get("titel", "")), UI.SCHRIFT_TITEL))
 	v.add_child(UI.label(str(o.get("text", ""))))
 	for opt in o.get("optionen", []):
@@ -209,13 +248,7 @@ func _oeffne_inventar(modus: String) -> void:
 # ---------- Kampf ----------
 
 func _baue_kampf() -> void:
-	var v := UI.ueberlagerung(self, "Kampf")
-	v.add_child(UI.label("Kampf", UI.SCHRIFT_TITEL, UI.ROT))
-	for g in r().kampf.gegner:
-		var b := Balken.new(str(g.name), UI.ROT)
-		b.setze(float(g.leben), float(g.max))
-		b.modulate.a = 1.0 if float(g.leben) > 0.0 else 0.35
-		v.add_child(b)
+	var v := UI.unterfenster(self, "Kampf", _unter_buehne())
 	var eigen := Balken.new("Du", UI.GRUEN)
 	eigen.name = "eigenes_leben"
 	eigen.setze(c().werte.leben, c().werte.max_leben())
@@ -272,10 +305,15 @@ func _kampf_aktion(aktion: String, arg: int) -> void:
 	r().kampf.auto = false
 	_timer.stop()
 	var runde := int(r().kampf.runde)
+	var vorher := _stand()
+	if arg < 0 and ["schuss_koerper", "schuss_kopf", "nahkampf"].has(aktion):
+		_pruefe_ziel()
+		arg = _ziel
 	Kampf.tue(r(), c(), aktion, arg)
 	if aktion == "item" and not r().kampf.is_empty() and int(r().kampf.runde) == runde:
 		_auto_meldung = "Das würde gerade nichts bringen."
 	nach_aktion()
+	_zeige_treffer(vorher)
 
 func _auto_umschalten() -> void:
 	if r() == null or r().kampf.is_empty():
@@ -295,6 +333,7 @@ func auto_tick() -> void:
 		_timer.stop()
 		return
 	var schwelle: int = einstellungen().auto_schwelle
+	var vorher := _stand()
 	var res := AutoKampf.runde(r(), c(), schwelle)
 	if str(res.stopp) != "":
 		_timer.stop()
@@ -302,6 +341,7 @@ func auto_tick() -> void:
 		if einstellungen().vibration:
 			Input.vibrate_handheld(150)
 	nach_aktion()
+	_zeige_treffer(vorher)
 
 # ---------- Einstellungen ----------
 

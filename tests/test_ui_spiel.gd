@@ -515,3 +515,94 @@ func test_settings_window_has_effects_switch() -> void:
 	assert_false(e.effekte)
 	s.toggled.emit(true)
 	assert_true(e.effekte)
+
+# --- Kampf auf der Buehne ---
+
+func _kampf_b(gegner := ["hund", "pluenderer"]) -> Control:
+	var m := await _raid()
+	Kampf.beginne(m.raid, m.charakter, gegner)
+	(_n(m, "Raid") as Control).aktualisiere()
+	await frames(2)
+	return m
+
+func _frei(m: Control, fenster: String) -> bool:
+	var b := (_n(m, "Buehne") as Control).get_global_rect()
+	var f := _n(m, fenster) as Control
+	return f != null and f.get_global_rect().position.y >= b.end.y - 0.5
+
+func test_fight_window_leaves_stage_uncovered() -> void:
+	var m := await _kampf_b()
+	assert_true(_frei(m, "Kampf"))
+	assert_eq(pruefe_layout(m, Vector2(720, 1280)), "")
+
+func test_fight_with_three_enemies_fits_small_screen() -> void:
+	var m := await _raid(Vector2(720, 1280), "soldat")
+	Kampf.beginne(m.raid, m.charakter, ["pluenderer", "pluenderer", "hund"])
+	m.charakter.werte.setze("blutung_leicht")
+	(_n(m, "Raid") as Control).aktualisiere()
+	await frames(2)
+	assert_true(_frei(m, "Kampf"))
+	assert_eq(pruefe_layout(m, Vector2(720, 1280)), "")
+
+func test_enemy_bars_on_stage_match_fight() -> void:
+	var m := await _kampf_b()
+	m.raid.kampf.gegner[1].leben = float(m.raid.kampf.gegner[1].max) / 4.0
+	(_n(m, "Raid") as Control).aktualisiere()
+	await frames(1)
+	var balken := _n(m, "gegner_1").get_node("leben") as ProgressBar
+	assert_almost_eq(balken.value / balken.max_value, 0.25, 0.01)
+	assert_eq((_n(m, "gegner_1").get_node("name") as Label).text, str(m.raid.kampf.gegner[1].name))
+
+func test_tapping_enemy_selects_target() -> void:
+	var m := await _kampf_b()
+	var raid := _n(m, "Raid")
+	assert_eq(raid.ziel(), -1)
+	_k(m, "gegner_1").pressed.emit()
+	await frames(1)
+	assert_eq(raid.ziel(), 1)
+	assert_true((_n(m, "gegner_1").get_node("ziel") as CanvasItem).visible)
+	assert_false((_n(m, "gegner_0").get_node("ziel") as CanvasItem).visible)
+	m.raid.kampf.gegner[1].leben = 0.0
+	raid.aktualisiere()
+	assert_eq(raid.ziel(), -1, "tote Ziele werden abgewaehlt")
+
+func test_selected_target_takes_the_hit() -> void:
+	for versuch in 30:
+		var m := await _kampf_b(["pluenderer", "pluenderer"])
+		_k(m, "gegner_1").pressed.emit()
+		var vor0 := float(m.raid.kampf.gegner[0].leben)
+		var vor1 := float(m.raid.kampf.gegner[1].leben)
+		m.raid.rng = Rng.new(versuch)
+		_k(m, "k_nahkampf").pressed.emit()
+		await frames(1)
+		if m.raid == null or m.raid.kampf.is_empty():
+			await cleanup()
+			continue
+		assert_almost_eq(float(m.raid.kampf.gegner[0].leben), vor0, 0.001, "der andere bleibt unberuehrt")
+		if float(m.raid.kampf.gegner[1].leben) < vor1:
+			return
+		await cleanup()
+	assert_true(false, "in 30 Versuchen kein Treffer auf das gewaehlte Ziel")
+
+func test_fight_buttons_unchanged() -> void:
+	var m := await _kampf_b()
+	for id in ["k_schuss_koerper", "k_schuss_kopf", "k_nahkampf", "k_nachladen", "k_item", "k_fliehen", "k_auto"]:
+		assert_true(_k(m, id) != null, id)
+	assert_true(_n(m, "eigenes_leben") != null)
+	assert_true(_n(m, "kampf_log") != null)
+
+func test_event_window_leaves_stage_uncovered() -> void:
+	var m := await _raid()
+	EreignisRegeln.ort(m.raid, m.charakter, "dorfkern")
+	(_n(m, "Raid") as Control).aktualisiere()
+	await frames(2)
+	assert_true(_frei(m, "Ereignis"))
+	assert_eq(pruefe_layout(m, Vector2(720, 1280)), "")
+
+func test_fight_ends_and_stage_is_empty_again() -> void:
+	var m := await _kampf_b(["hund"])
+	m.raid.kampf = {}
+	(_n(m, "Raid") as Control).aktualisiere()
+	await frames(1)
+	assert_true(_n(m, "Kampf") == null)
+	assert_false((_n(m, "gegner_0") as CanvasItem).visible)

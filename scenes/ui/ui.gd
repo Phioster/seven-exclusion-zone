@@ -210,6 +210,33 @@ static func ueberlagerung(eltern: Control, name: String) -> VBoxContainer:
 	aussen.add_child(p)
 	return v
 
+## Fenster, das erst unterhalb von "oben" beginnt (z. B. unter der Buehne) und alles darunter verdeckt.
+## Was darueber liegt, bleibt sichtbar und wird nicht abgedunkelt.
+static func unterfenster(eltern: Control, name: String, oben: float) -> VBoxContainer:
+	schliesse(eltern, name)
+	var o := Control.new()
+	o.name = name
+	eltern.add_child(fuelle(o))
+	o.offset_top = oben
+	var bg := ColorRect.new()
+	bg.color = HINTERGRUND
+	bg.mouse_filter = Control.MOUSE_FILTER_STOP
+	o.add_child(fuelle(bg))
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", RAND)
+	m.add_theme_constant_override("margin_right", RAND)
+	m.add_theme_constant_override("margin_top", ABSTAND)
+	m.add_theme_constant_override("margin_bottom", sichere_raender(eltern).y)
+	o.add_child(fuelle(m))
+	var aussen := spalte()
+	aussen.alignment = BoxContainer.ALIGNMENT_END
+	m.add_child(aussen)
+	var v := spalte()
+	var p := flaeche(v)
+	p.size_flags_vertical = Control.SIZE_SHRINK_END
+	aussen.add_child(p)
+	return v
+
 static func schliesse(eltern: Control, name: String) -> void:
 	var o := eltern.get_node_or_null(name)
 	if o != null:
