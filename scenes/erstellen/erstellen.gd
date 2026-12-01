@@ -37,7 +37,7 @@ func _ready() -> void:
 	_detail.name = "detail"
 	oben.add_child(_detail)
 	karte.add_child(oben)
-	_tasche = Raster.new(7, 80, "tasche_fach")
+	_tasche = Raster.new(7, 84, "tasche_fach")
 	_tasche.name = "tasche"
 	karte.add_child(_tasche)
 	var roll := UI.rollen(UI.flaeche(karte))
@@ -53,9 +53,9 @@ func _ready() -> void:
 		b.toggle_mode = true
 		b.icon = figur_bild(str(p.id))
 		b.expand_icon = true
-		b.add_theme_constant_override("icon_max_width", 40)
+		b.add_theme_constant_override("icon_max_width", 28)
 		b.add_theme_constant_override("h_separation", 4)
-		b.add_theme_font_size_override("font_size", 20)
+		b.add_theme_font_size_override("font_size", 19)
 		b.autowrap_mode = TextServer.AUTOWRAP_OFF
 		b.clip_text = true
 		b.pressed.connect(_waehle.bind(str(p.id)))
