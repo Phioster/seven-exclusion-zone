@@ -76,7 +76,7 @@ func _ready() -> void:
 	var zurueck := UI.knopf("Zurück", "zurueck")
 	zurueck.pressed.connect(func() -> void: main.zeige("auswahl"))
 	z.add_child(zurueck)
-	var anlegen := UI.faerbe(UI.knopf("Anlegen", "anlegen"), UI.GRUEN)
+	var anlegen := UI.haupt(UI.knopf("Anlegen", "anlegen"))
 	anlegen.pressed.connect(_anlegen)
 	z.add_child(anlegen)
 	v.add_child(z)

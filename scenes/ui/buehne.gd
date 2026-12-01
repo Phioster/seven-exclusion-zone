@@ -9,6 +9,8 @@ const PIXEL := 4
 const PIXEL_ENG := 3   ## Gegner bei drei Gegnern
 const BREITE := 720.0
 const HOEHE := 400.0
+const SCHILD_UEBERHANG := 20.0   ## so weit ragt das Ortsschild unter das Bild
+const SCHILD_BREITE := 560.0     ## breiter wird das Ortsschild nie
 const BLENDE_ZEIT := 0.2
 const LICHT := {
 	"tag": Color(1, 1, 1),
@@ -28,6 +30,8 @@ var _licht: ColorRect
 var _schichten := {}
 var _blende: ColorRect
 var _kopfzeile: Label
+var _schild: PanelContainer
+var _rahmen: NinePatchRect
 var _leiste: ColorRect
 var _tween: Tween
 var _ort := ""
@@ -35,7 +39,7 @@ var _abstand := GEGNER_VERSATZ
 
 func _init() -> void:
 	name = "Buehne"
-	custom_minimum_size = Vector2(0, HOEHE)
+	custom_minimum_size = Vector2(0, HOEHE + SCHILD_UEBERHANG)
 	size_flags_horizontal = Control.SIZE_FILL
 	clip_contents = true
 	var grund := ColorRect.new()
@@ -150,14 +154,31 @@ func _init() -> void:
 	kopf.offset_right = -UI.RAND
 	kopf.offset_bottom = 44
 	add_child(kopf)
-	_kopfzeile = UI.label("", UI.SCHRIFT, UI.TEXT)
+	# Blechrahmen liegt ueber dem Rand des Bildes.
+	_rahmen = NinePatchRect.new()
+	_rahmen.name = "rahmen"
+	_rahmen.texture = load(UI.THEMA_PFAD + "rahmen.png") if ResourceLoader.exists(UI.THEMA_PFAD + "rahmen.png") else null
+	for seite in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		_rahmen.set_patch_margin(seite, 16)
+	_rahmen.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE
+	_rahmen.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE
+	_rahmen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_rahmen)
+	# Ortsschild: ein eigenes Blech, das unten aus dem Rahmen ragt.
+	_schild = PanelContainer.new()
+	_schild.name = "schild"
+	_schild.add_theme_stylebox_override("panel", UI.stil("schild", 16, 12))
+	_schild.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_schild.visible = false
+	_kopfzeile = UI.label("", UI.SCHRIFT_SCHILD, UI.GELB)
 	_kopfzeile.name = "kopfzeile"
+	_kopfzeile.uppercase = true
 	_kopfzeile.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_kopfzeile.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
-	_kopfzeile.add_theme_constant_override("outline_size", 8)
-	_kopfzeile.position = Vector2(UI.RAND, 52)
-	_kopfzeile.visible = false
-	add_child(_kopfzeile)
+	_kopfzeile.clip_text = true
+	_kopfzeile.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_kopfzeile.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_schild.add_child(_kopfzeile)
+	add_child(_schild)
 	resized.connect(_ordne)
 
 func _einstellungen() -> Node:
@@ -175,8 +196,16 @@ func _stelle(t: TextureRect, tex: Texture2D, pixel := PIXEL) -> Vector2:
 
 func _ordne() -> void:
 	var x0 := _versatz()
-	_kopfzeile.position = Vector2(x0 + UI.RAND, 52 if _leiste.visible else 12)
 	_hintergrund.position = Vector2(x0, 0)
+	var bild_breite := minf(BREITE, size.x) if size.x > 0.0 else BREITE
+	_rahmen.position = Vector2(x0, 0)
+	_rahmen.size = Vector2(bild_breite, HOEHE)
+	# Das Schild ist so breit wie sein Text, aber nie breiter als erlaubt; zu langer Text wird abgeschnitten.
+	var text_breite := UI.schrift().get_string_size(_kopfzeile.text.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, UI.SCHRIFT_SCHILD).x
+	var breite := minf(text_breite + 64.0, minf(SCHILD_BREITE, bild_breite - 32.0))
+	var hoehe := maxf(64.0, _schild.get_combined_minimum_size().y)
+	_schild.size = Vector2(breite, hoehe)
+	_schild.position = Vector2(x0 + (bild_breite - breite) / 2.0, HOEHE + SCHILD_UEBERHANG - hoehe)
 	if _figur.texture != null:
 		_figur.position = Vector2(x0 + 20, HOEHE - 8 - _figur.size.y)
 	for i in _gegner.size():
@@ -229,7 +258,7 @@ func zeige(z: Dictionary, sofort := false) -> void:
 		s.queue_redraw()
 	var name_text := str(z.get("ort_name", ""))
 	_kopfzeile.text = name_text
-	_kopfzeile.visible = name_text != ""
+	_schild.visible = name_text != ""
 	_ordne()
 	if ort != _ort and _ort != "" and not sofort and bewegt and is_inside_tree():
 		_blende_ueber()

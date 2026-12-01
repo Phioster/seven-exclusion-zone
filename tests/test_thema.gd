@@ -174,3 +174,91 @@ func test_hollow_is_dark_and_label_in_it_has_no_shadow() -> void:
 	assert_true(mit.has_theme_color_override("font_shadow_color"))
 	p.free()
 	mit.free()
+
+# --- Werte ---
+
+func test_value_bars_show_symbols() -> void:
+	var w := WerteAnzeige.new()
+	spawn(w)
+	for n in WERTE:
+		var b := w.get(n) as Balken
+		var s := b.find_child("sinnbild", true, false) as TextureRect
+		assert_true(s != null and s.texture.resource_path.ends_with("sinn_%s.png" % n), n)
+		assert_true(b.find_child("wort", true, false) == null, "%s ohne Wort" % n)
+		assert_true(b.tooltip_text != "", n)
+
+func test_bar_fill_follows_value() -> void:
+	var b := Balken.new("Leben", UI.ROT, "leben")
+	spawn(b)
+	b.size = Vector2(300, 44)
+	await frames(2)
+	b.setze(50.0, 100.0)
+	var innen := (b.get_node("fuellung") as Control).size.x - 2.0 * Balken.RAND
+	assert_true(innen > 100.0)
+	assert_almost_eq(b.fuellbreite(), innen * 0.5, 2.0)
+	b.setze(250.0, 100.0)
+	assert_almost_eq(b.fuellbreite(), innen, 0.5, "nie ueber den Rand")
+	b.setze(0.0, 100.0)
+	assert_eq(b.fuellbreite(), 0.0)
+	assert_eq(b.wert(), 0.0)
+
+func test_bar_without_symbol_keeps_word() -> void:
+	var b := Balken.new("Zustand")
+	spawn(b)
+	assert_eq((b.find_child("wort", true, false) as Label).text, "Zustand")
+	assert_true(b.find_child("sinnbild", true, false) == null)
+
+# --- Bildschirme ---
+
+func _haupt_knoepfe(m: Node) -> Array:
+	var out := []
+	for n in m.get_tree().get_nodes_in_group("haupt"):
+		if m.is_ancestor_of(n) and (n as Control).is_visible_in_tree():
+			out.append(n)
+	return out
+
+func test_every_screen_has_at_most_one_main_button() -> void:
+	var m := await _main()
+	assert_eq(_haupt_knoepfe(m).size(), 0, "Auswahl")
+	m.zeige("erstellen", {"slot": 0})
+	await frames(2)
+	assert_eq(_haupt_knoepfe(m).size(), 1, "Erstellen")
+	m.neuer_charakter(0, "Erna", "streuner", false)
+	await frames(2)
+	assert_eq(_haupt_knoepfe(m).size(), 1, "Basis")
+	assert_eq(str(_haupt_knoepfe(m)[0].name), "aufbruch")
+	for s in ["perks", "handel"]:
+		m.zeige(s, {"haendler": "kraemer"})
+		await frames(2)
+		assert_true(_haupt_knoepfe(m).size() <= 1, s)
+	m.raid = SchrittRegeln.start(m.charakter, 7, 4)
+	m.zeige("raid")
+	await frames(2)
+	assert_eq(_haupt_knoepfe(m).size(), 1, "Raid")
+	assert_eq(str(_haupt_knoepfe(m)[0].name), "weiter")
+
+func test_main_button_is_not_painted() -> void:
+	var m := await _main()
+	m.neuer_charakter(0, "Erna", "streuner", false)
+	await frames(2)
+	assert_eq(_stil_bild((m.find_child("aufbruch", true, false) as Button).get_theme_stylebox("normal")), "haupt.png")
+	m.raid = SchrittRegeln.start(m.charakter, 7, 4)
+	m.zeige("raid")
+	await frames(2)
+	var w := m.find_child("weiter", true, false) as Button
+	assert_eq(_stil_bild(w.get_theme_stylebox("normal")), "haupt.png")
+	assert_true(w.size.y >= 150.0 - 0.5, "Hauptknopf bleibt gross")
+
+func test_raid_log_and_event_text_sit_in_hollows() -> void:
+	var m := await _main()
+	m.neuer_charakter(0, "Erna", "streuner", false)
+	m.raid = SchrittRegeln.start(m.charakter, 7, 4)
+	m.zeige("raid")
+	await frames(2)
+	var log := m.find_child("log", true, false)
+	assert_eq(_stil_bild((log.get_parent() as PanelContainer).get_theme_stylebox("panel")), "mulde.png")
+	EreignisRegeln.ort(m.raid, m.charakter, "zechenhof")
+	m.aktuell.aktualisiere()
+	await frames(2)
+	var t := m.find_child("ereignis_text", true, false)
+	assert_eq(_stil_bild((t.get_parent() as PanelContainer).get_theme_stylebox("panel")), "mulde.png")

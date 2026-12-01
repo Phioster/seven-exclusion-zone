@@ -90,3 +90,28 @@ func test_selection_marks_one_slot() -> void:
 	assert_false((_fach(g, 0).get_node("wahl") as CanvasItem).visible)
 	g.markiere(-1)
 	assert_false((_fach(g, 1).get_node("wahl") as CanvasItem).visible)
+
+# --- Oberflaeche: Faecher sind Mulden ---
+
+func _stil_bild(f: Fach) -> String:
+	var s := f.get_theme_stylebox("normal") as StyleBoxTexture
+	return s.texture.resource_path.get_file() if s != null and s.texture != null else ""
+
+func test_slot_is_a_hollow() -> void:
+	var voll := Fach.new(124)
+	spawn(voll)
+	voll.zeige(ItemStack.make("verband", 2))
+	assert_eq(_stil_bild(voll), "fach.png")
+	var leer := Fach.new(124)
+	spawn(leer)
+	leer.zeige(null)
+	assert_eq(_stil_bild(leer), "fach_leer.png")
+
+func test_coloured_slot_border_only_when_filled() -> void:
+	var f := Fach.new(124)
+	spawn(f)
+	f.setze_rand(UI.ROT)
+	f.zeige(null)
+	assert_false((f.get_node("rand") as Panel).visible)
+	f.zeige(ItemStack.make("verband", 1))
+	assert_true((f.get_node("rand") as Panel).visible)

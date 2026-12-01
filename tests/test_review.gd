@@ -483,7 +483,8 @@ func test_place_name_follows_stage_on_wide_screen() -> void:
 	host.add_child(b)
 	b.size = Vector2(900, 400)
 	await frames(2)
-	assert_almost_eq((b.get_node("kopfzeile") as Control).position.x, 90.0 + UI.RAND, 0.5)
+	var schild := b.get_node("schild") as Control
+	assert_almost_eq(schild.position.x + schild.size.x / 2.0, 90.0 + 360.0, 0.5, "Ortsschild sitzt mittig am Bild")
 
 func test_tapping_enemy_keeps_fight_inventory_open() -> void:
 	var m := await _main()

@@ -2,9 +2,6 @@ class_name Fach
 extends Button
 ## Ein Fach im Inventar-Raster: Bild, Menge, Zustand und Raidfund-Ecke eines Stapels.
 
-const FARBE := Color("2a322e")
-const FARBE_LEER := Color("131715")
-const KANTE_FARBE := Color("3c4841")
 
 var stapel: ItemStack
 var _bild: TextureRect
@@ -13,6 +10,7 @@ var _menge: Label
 var _zustand: ProgressBar
 var _fund: Polygon2D
 var _wahl: Panel
+var _rahmen: Panel   ## farbiger Rand aus setze_rand, liegt ueber der Mulde
 var _rand := Color(0, 0, 0, 0)
 var leer_text := ""   ## Beschriftung, wenn das Fach leer ist (z. B. Name des Ausruestungsplatzes)
 
@@ -21,7 +19,7 @@ static func _kasten(farbe: Color, kante: Color, breite := 2) -> StyleBoxFlat:
 	s.bg_color = farbe
 	s.border_color = kante
 	s.set_border_width_all(breite)
-	s.set_corner_radius_all(4)
+	s.draw_center = farbe.a > 0.0
 	return s
 
 func _init(kante := 128) -> void:
@@ -81,6 +79,11 @@ func _init(kante := 128) -> void:
 	_fund.polygon = PackedVector2Array([Vector2(0, 0), Vector2(e, 0), Vector2(0, e)])
 	_fund.color = UI.GELB
 	add_child(_fund)
+	_rahmen = Panel.new()
+	_rahmen.name = "rand"
+	_rahmen.visible = false
+	_rahmen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(UI.fuelle(_rahmen))
 	_wahl = Panel.new()
 	_wahl.name = "wahl"
 	_wahl.visible = false
@@ -97,11 +100,12 @@ func setze_rand(farbe: Color) -> void:
 
 func zeige(s: ItemStack) -> void:
 	stapel = s
-	var kante := _rand if _rand.a > 0.0 and s != null else KANTE_FARBE
-	var grund := FARBE if s != null else FARBE_LEER
-	for zustand_name in ["normal", "hover", "focus", "disabled"]:
-		add_theme_stylebox_override(zustand_name, _kasten(grund, kante))
-	add_theme_stylebox_override("pressed", _kasten(grund.lightened(0.12), kante.lightened(0.3)))
+	var bild := "fach" if s != null else "fach_leer"
+	for zustand_name in ["normal", "hover", "focus", "disabled", "pressed"]:
+		add_theme_stylebox_override(zustand_name, UI.stil(bild, 8, 0))
+	_rahmen.visible = _rand.a > 0.0 and s != null
+	if _rahmen.visible:
+		_rahmen.add_theme_stylebox_override("panel", _kasten(Color(0, 0, 0, 0), _rand, 4))
 	_bild.visible = false
 	_kurz.visible = false
 	_menge.visible = false

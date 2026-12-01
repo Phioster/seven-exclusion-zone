@@ -36,6 +36,16 @@ func _ready() -> void:
 	bg.color = UI.HINTERGRUND
 	bg.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(UI.fuelle(bg))
+	# Blech hinter dem ganzen Inhalt: die Faecher sitzen als Mulden darin.
+	var blech := Panel.new()
+	blech.name = "blech"
+	blech.add_theme_stylebox_override("panel", UI.stil("blech", 16, 0))
+	blech.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(UI.fuelle(blech))
+	blech.offset_left = 8
+	blech.offset_right = -8
+	blech.offset_top = 8
+	blech.offset_bottom = -8
 	var m := UI.rand_behaelter(self)
 	if oben > 0.0:
 		m.add_theme_constant_override("margin_top", UI.ABSTAND)

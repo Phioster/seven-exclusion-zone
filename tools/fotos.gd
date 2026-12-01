@@ -99,4 +99,14 @@ func _lauf() -> void:
 	EreignisRegeln.beginne("fund", m.raid, c)
 	m.aktuell.aktualisiere()
 	await _foto("21_beute")
+	(m.find_child("schliessen", true, false) as Button).pressed.emit()
+	await _warte(2)
+	m.raid.offen = {}
+	m.aktuell.aktualisiere()
+	(m.find_child("einstellungen", true, false) as Button).pressed.emit()
+	await _foto("30_menue")
+	m.raid.beendet = "heim"
+	m.raid_beenden()
+	m.zeige("ergebnis")
+	await _foto("31_ergebnis")
 	quit()

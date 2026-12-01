@@ -475,7 +475,7 @@ func test_raid_stage_is_edge_to_edge() -> void:
 	var rect := b.get_global_rect()
 	assert_almost_eq(rect.position.x, 0.0, 0.5)
 	assert_almost_eq(rect.size.x, 720.0, 0.5)
-	assert_almost_eq(rect.size.y, 400.0, 0.5)
+	assert_almost_eq(rect.size.y, Buehne.HOEHE + Buehne.SCHILD_UEBERHANG, 0.5)
 	assert_true((_n(m, "hintergrund") as TextureRect).texture == Bilder.hole("ort", "weg_07"))
 
 func test_raid_stage_follows_place_and_weather() -> void:

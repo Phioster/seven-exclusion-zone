@@ -98,9 +98,9 @@ func test_stage_shows_place_texture() -> void:
 	EreignisRegeln.ort(a[0], a[1], "zechenhof")
 	b.zeige(BuehneZustand.aus(a[0], a[1]), true)
 	assert_true((b.get_node("hintergrund") as TextureRect).texture == Bilder.hole("ort", "zechenhof"))
-	assert_eq((b.get_node("kopfzeile") as Label).text, "Alter Zechenhof")
+	assert_eq((b.find_child("kopfzeile", true, false) as Label).text, "Alter Zechenhof")
 	assert_true(_sichtbar(b, "figur"))
-	assert_almost_eq(b.custom_minimum_size.y, 400.0)
+	assert_almost_eq(b.custom_minimum_size.y, Buehne.HOEHE + Buehne.SCHILD_UEBERHANG)
 
 func test_stage_hides_dead_and_absent_enemies() -> void:
 	var a := _neu()
@@ -208,3 +208,73 @@ func test_fog_position_stays_left_of_the_stage() -> void:
 		for t in [0.0, 17.3, 400.0, 9999.5]:
 			var x := BuehneSchicht.nebel_x(t, lage)
 			assert_true(x < 0.0 and x >= -BuehneSchicht.NEBEL_BREITE, "Lage %d bei %s" % [lage, t])
+
+# --- Oberflaeche: Blechrahmen und Ortsschild ---
+
+func _buehne_in(groesse: Vector2) -> Buehne:
+	var host := Control.new()
+	host.size = groesse
+	spawn(host)
+	var b := Buehne.new()
+	host.add_child(b)
+	b.size = Vector2(groesse.x, Buehne.HOEHE + Buehne.SCHILD_UEBERHANG)
+	await frames(1)
+	return b
+
+func test_stage_has_frame_over_the_picture() -> void:
+	var a := _neu()
+	var b := await _buehne_in(Vector2(720, 1280))
+	b.zeige(BuehneZustand.aus(a[0], a[1]), true)
+	var r := b.get_node("rahmen") as NinePatchRect
+	var h := b.get_node("hintergrund") as TextureRect
+	assert_true(r.texture != null)
+	assert_eq(r.position, h.position)
+	assert_eq(r.size, Vector2(720, Buehne.HOEHE))
+	assert_true(r.get_index() > b.get_node("licht").get_index(), "Rahmen liegt ueber Licht und Wetter")
+
+func test_frame_follows_centred_picture_on_wide_screens() -> void:
+	var a := _neu()
+	var b := await _buehne_in(Vector2(1000, 1280))
+	b.zeige(BuehneZustand.aus(a[0], a[1]), true)
+	var r := b.get_node("rahmen") as NinePatchRect
+	assert_almost_eq(r.position.x, 140.0, 0.5)
+	assert_almost_eq(r.size.x, 720.0, 0.5)
+
+func test_frame_and_sign_fit_narrow_screens() -> void:
+	var a := _neu()
+	EreignisRegeln.ort(a[0], a[1], "zechenhof")
+	var b := await _buehne_in(Vector2(600, 1400))
+	b.zeige(BuehneZustand.aus(a[0], a[1]), true)
+	var r := b.get_node("rahmen") as NinePatchRect
+	var s := b.get_node("schild") as Control
+	assert_almost_eq(r.size.x, 600.0, 0.5)
+	assert_true(s.position.x >= 0.0 and s.position.x + s.size.x <= 600.0)
+
+func test_place_sign_shows_name_in_capitals_below_the_picture() -> void:
+	var a := _neu()
+	EreignisRegeln.ort(a[0], a[1], "zechenhof")
+	var b := await _buehne_in(Vector2(720, 1280))
+	b.zeige(BuehneZustand.aus(a[0], a[1]), true)
+	var s := b.get_node("schild") as Control
+	var l := b.find_child("kopfzeile", true, false) as Label
+	assert_true(s.visible)
+	assert_true(l.uppercase)
+	assert_eq(l.get_theme_font_size("font_size"), UI.SCHRIFT_SCHILD)
+	assert_almost_eq(s.position.y + s.size.y, Buehne.HOEHE + Buehne.SCHILD_UEBERHANG, 0.5)
+	assert_almost_eq(s.position.x + s.size.x / 2.0, 360.0, 0.5)
+
+func test_long_place_name_stays_inside_the_sign() -> void:
+	var b := await _buehne_in(Vector2(720, 1280))
+	var z := BuehneZustand.basis("streuner")
+	z["ort_name"] = "Ein unglaublich langer Name fuer einen Ort, der nie auf ein Schild passt"
+	b.zeige(z, true)
+	var s := b.get_node("schild") as Control
+	assert_true(s.size.x <= Buehne.SCHILD_BREITE + 0.5)
+	assert_true((b.find_child("kopfzeile", true, false) as Label).clip_text)
+
+func test_no_sign_without_a_name() -> void:
+	var b := await _buehne_in(Vector2(720, 1280))
+	var z := BuehneZustand.basis("streuner")
+	z["ort_name"] = ""
+	b.zeige(z, true)
+	assert_false((b.get_node("schild") as Control).visible)

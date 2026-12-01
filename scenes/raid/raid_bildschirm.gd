@@ -72,7 +72,7 @@ func _ready() -> void:
 	_kopf.name = "kopf"
 
 	_werte = WerteAnzeige.new()
-	v.add_child(_werte)
+	v.add_child(UI.flaeche(_werte))
 
 	# Rollt von selbst zur neuesten Zeile; aeltere Zeilen erreicht man durch Wischen.
 	_log = RichTextLabel.new()
@@ -81,9 +81,10 @@ func _ready() -> void:
 	_log.scroll_following = true
 	_log.add_theme_font_size_override("normal_font_size", UI.SCHRIFT_KLEIN)
 	_log.add_theme_color_override("default_color", UI.TEXT)
+	_log.add_theme_font_override("normal_font", UI.schrift())
 	_log.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_log.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var lp := UI.flaeche(_log)
+	var lp := UI.mulde(_log)
 	lp.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	lp.clip_contents = true
 	v.add_child(lp)
@@ -110,9 +111,8 @@ func _ready() -> void:
 	z.add_child(zahn)
 	v.add_child(z)
 
-	_weiter = UI.faerbe(UI.knopf("Weiter", "weiter"), UI.GRUEN)
+	_weiter = UI.haupt(UI.knopf("Weiter", "weiter"))
 	_weiter.custom_minimum_size.y = 150
-	_weiter.add_theme_font_size_override("font_size", UI.SCHRIFT_SCHILD)
 	_weiter.pressed.connect(func() -> void: _tue(func() -> void: SchrittRegeln.weiter(r(), c())))
 	v.add_child(_weiter)
 
@@ -168,10 +168,11 @@ func aktualisiere() -> void:
 	_umkehren.text = "Tiefer gehen" if r().rueckweg else "Umkehren"
 	_rasten.disabled = not bool(e.rasten)
 	_hinweis.text = str(e.warnung) if str(e.warnung) != "" else str(e.grund)
+	# Bei einer Warnung wird der Hauptknopf rot lackiert, sonst ist er Blech mit Warnstreifen.
 	if str(e.warnung) != "":
 		UI.faerbe(_weiter, UI.ROT)
 	else:
-		UI.faerbe(_weiter, UI.GRUEN)
+		UI.haupt(_weiter)
 	_zeige_fenster()
 
 # ---------- Fenster je nach Zustand ----------
@@ -210,7 +211,9 @@ func _baue_ereignis() -> void:
 	var o: Dictionary = r().offen
 	var v := UI.unterfenster(self, "Ereignis", _unter_buehne())
 	v.add_child(UI.label(str(o.get("titel", "")), UI.SCHRIFT_TITEL))
-	v.add_child(UI.label(str(o.get("text", ""))))
+	var text_feld := UI.label(str(o.get("text", "")), UI.SCHRIFT, UI.TEXT, false)
+	text_feld.name = "ereignis_text"
+	v.add_child(UI.mulde(text_feld))
 	for opt in o.get("optionen", []):
 		var text := str(opt.text)
 		if str(opt.get("risiko", "")) != "":

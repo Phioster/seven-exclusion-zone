@@ -36,8 +36,8 @@ func _ready() -> void:
 		namen.append(Texte.stapel_name(s))
 	var l := UI.label("\n".join(namen) if not namen.is_empty() else "nichts", UI.SCHRIFT_KLEIN)
 	l.name = "liste"
-	v.add_child(UI.rollen(UI.flaeche(l)))
-	var weiter := UI.faerbe(UI.knopf("Weiter", "weiter"), UI.GRUEN)
+	v.add_child(UI.rollen(UI.mulde(l)))
+	var weiter := UI.haupt(UI.knopf("Weiter", "weiter"))
 	weiter.custom_minimum_size.y = 130
 	weiter.pressed.connect(func() -> void: main.zeige("basis"))
 	v.add_child(weiter)

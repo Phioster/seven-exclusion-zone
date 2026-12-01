@@ -18,9 +18,12 @@ func _ready() -> void:
 	var v := UI.grund_mit_kopf(self, _buehne)
 	_kopf = UI.label("")
 	_kopf.name = "kopf"
-	v.add_child(UI.flaeche(_kopf))
 	_werte = WerteAnzeige.new()
-	v.add_child(_werte)
+	# Kopf und Werte teilen sich ein Blech: zwei Bleche waeren fuer 1280 Pixel Hoehe zu hoch.
+	var oben := UI.spalte(10)
+	oben.add_child(_kopf)
+	oben.add_child(_werte)
+	v.add_child(UI.flaeche(oben))
 	var luft := Control.new()
 	luft.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	v.add_child(luft)
@@ -44,9 +47,8 @@ func _ready() -> void:
 	handel.pressed.connect(_zeige_haendler)
 	z2.add_child(handel)
 	v.add_child(z2)
-	var auf := UI.faerbe(UI.knopf("Aufbruch", "aufbruch"), UI.GRUEN)
+	var auf := UI.haupt(UI.knopf("Aufbruch", "aufbruch"))
 	auf.custom_minimum_size.y = 130
-	auf.add_theme_font_size_override("font_size", UI.SCHRIFT_SCHILD)
 	auf.pressed.connect(_zeige_sektionen)
 	v.add_child(auf)
 	var zur := UI.knopf("Charakter wechseln", "auswahl", false)

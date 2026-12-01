@@ -72,18 +72,18 @@ def mit_streifen(im):
         im.putpixel((x, 5), hx(TIEF)); im.putpixel((x, h - 6), hx(TIEF))
     return im
 
-speichere(platte(24, 24, GRUND, HELL, TIEF, FLECK, 1), "blech")
-speichere(platte(24, 24, MITTEL, "606d60", TIEF, FLECK, 2), "knopf")
-speichere(platte(24, 24, GRUND, "606d60", TIEF, FLECK, 2, gedrueckt=True), "knopf_gedrueckt")
-speichere(platte(24, 24, TIEF, "222a26", SCHWARZ, ["1c2024", "222a26"], 3, nieten=False, dichte=0.05), "knopf_gesperrt")
-speichere(mit_streifen(platte(32, 28, MITTEL, "606d60", TIEF, FLECK, 4)), "haupt")
-speichere(mit_streifen(platte(32, 28, GRUND, "606d60", TIEF, FLECK, 4, gedrueckt=True)), "haupt_gedrueckt")
+speichere(platte(40, 40, GRUND, HELL, TIEF, FLECK, 1, dichte=0.035), "blech")
+speichere(platte(40, 40, MITTEL, "606d60", TIEF, FLECK, 2, dichte=0.045), "knopf")
+speichere(platte(40, 40, GRUND, "606d60", TIEF, FLECK, 2, dichte=0.045, gedrueckt=True), "knopf_gedrueckt")
+speichere(platte(40, 40, TIEF, "222a26", SCHWARZ, ["1c2024", "222a26"], 3, nieten=False, dichte=0.04), "knopf_gesperrt")
+speichere(mit_streifen(platte(44, 40, MITTEL, "606d60", TIEF, FLECK, 4, dichte=0.045)), "haupt")
+speichere(mit_streifen(platte(44, 40, GRUND, "606d60", TIEF, FLECK, 4, dichte=0.045, gedrueckt=True)), "haupt_gedrueckt")
 for i, (name, farbe) in enumerate(SIGNAL.items()):
     grund = dunkler(farbe)
     lack = [grund, grund, MITTEL, TIEF]
-    speichere(platte(24, 24, grund, farbe, TIEF, lack, 10 + i), f"knopf_{name}")
-    speichere(platte(24, 24, grund, farbe, TIEF, lack, 10 + i, gedrueckt=True), f"knopf_{name}_gedrueckt")
-speichere(mulde(24, 24, TIEF, 20), "mulde")
+    speichere(platte(40, 40, grund, farbe, TIEF, lack, 10 + i, dichte=0.045), f"knopf_{name}")
+    speichere(platte(40, 40, grund, farbe, TIEF, lack, 10 + i, dichte=0.045, gedrueckt=True), f"knopf_{name}_gedrueckt")
+speichere(mulde(40, 40, TIEF, 20, dichte=0.015), "mulde")
 speichere(mulde(24, 24, "222a26", 21, dichte=0.0), "fach")
 speichere(mulde(24, 24, TIEF, 22, dichte=0.0), "fach_leer")
 speichere(platte(24, 16, MITTEL, "606d60", TIEF, FLECK, 23), "schild")
