@@ -45,6 +45,11 @@ func _init() -> void:
 	_hintergrund.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hintergrund.size = Vector2(BREITE, HOEHE)
 	add_child(_hintergrund)
+	# Der Nebel liegt hinter Figur und Gegnern, damit sie klar erkennbar bleiben.
+	var nebel := BuehneSchicht.new("nebel")
+	nebel.visible = false
+	_schichten["nebel"] = nebel
+	add_child(nebel)
 	# Hintere Gegner zuerst, damit der vorderste oben liegt.
 	for i in [1, 2, 0]:
 		var b := Button.new()
@@ -83,7 +88,7 @@ func _init() -> void:
 	_figur.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_figur.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_figur)
-	for art in ["nebel", "regen", "kaelte"]:
+	for art in ["regen", "kaelte"]:
 		var s := BuehneSchicht.new(art)
 		s.visible = false
 		_schichten[art] = s
