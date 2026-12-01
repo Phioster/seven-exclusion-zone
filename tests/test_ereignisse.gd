@@ -431,3 +431,41 @@ func test_time_cost_option_warns_when_lethal() -> void:
 	c.werte.setze("blutung_schwer")
 	EreignisRegeln.ort(a[0], c, "dorfkern")
 	assert_true(str(_opt(a[0], "durchsuchen").risiko).contains("nicht überleben"))
+
+# --- Anzeigefeld fuer den Schauplatz (nur fuers Bild, keine Regel) ---
+
+func test_place_event_sets_display_place() -> void:
+	var a := _neu()
+	var r: Raid = a[0]
+	assert_eq(r.ort_bild, "")
+	EreignisRegeln.ort(r, a[1], "zechenhof")
+	assert_eq(r.ort_bild, "zechenhof")
+
+func test_display_place_survives_choice_and_fight() -> void:
+	for seed in 20:
+		var a := _neu(seed)
+		var r: Raid = a[0]
+		EreignisRegeln.ort(r, a[1], "dorfkern")
+		EreignisRegeln.waehle(r, a[1], "durchsuchen")
+		assert_eq(r.ort_bild, "dorfkern", "seed %d" % seed)
+
+func test_next_step_clears_display_place() -> void:
+	for seed in 40:
+		var a := _neu(seed)
+		var r: Raid = a[0]
+		r.ort_bild = "dorfkern"
+		SchrittRegeln.weiter(r, a[1])
+		if str(r.offen.get("typ", "")) == "ort":
+			assert_eq(r.ort_bild, str(r.offen.daten.ort), "seed %d" % seed)
+		else:
+			assert_eq(r.ort_bild, "", "seed %d" % seed)
+
+func test_display_place_changes_no_roll() -> void:
+	for seed in 40:
+		var a := _neu(seed)
+		var b := _neu(seed)
+		(b[0] as Raid).ort_bild = "zechenhof"
+		SchrittRegeln.weiter(a[0], a[1])
+		SchrittRegeln.weiter(b[0], b[1])
+		assert_eq(JSON.stringify((a[0] as Raid).rng.to_dict()), JSON.stringify((b[0] as Raid).rng.to_dict()), "seed %d" % seed)
+		assert_eq(JSON.stringify((a[0] as Raid).offen), JSON.stringify((b[0] as Raid).offen), "seed %d" % seed)

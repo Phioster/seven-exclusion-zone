@@ -123,6 +123,7 @@ static func _stirb(r: Raid) -> void:
 static func weiter(r: Raid, c: Charakter) -> void:
 	if not erlaubt(r, c).weiter:
 		return
+	r.ort_bild = ""
 	c.minuten += MINUTEN_LANGSAM if c.inventar.ist_langsam() else MINUTEN_PRO_SCHRITT
 	if r.rueckweg:
 		r.tiefe = maxi(r.tiefe - RUECKWEG_TIEFE, 0)

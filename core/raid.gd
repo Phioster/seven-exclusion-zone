@@ -19,6 +19,7 @@ var log: Array[String] = []
 var rng := Rng.new(0)
 var start_minuten := 0   ## Uhrzeit des Charakters beim Aufbruch; fuer die im Raid verbrachte Zeit
 var beendet := ""   ## "" | "heim" | "tot"
+var ort_bild := ""  ## nur fuers Bild: Schauplatz, an dem der Spieler gerade steht
 
 func schreibe(zeile: String) -> void:
 	if zeile == "":
@@ -36,7 +37,7 @@ func daten() -> Dictionary:
 func to_dict() -> Dictionary:
 	return {"sektion": sektion, "tiefe": tiefe, "max_tiefe": max_tiefe, "rueckweg": rueckweg, "wetter": wetter,
 		"pech": pech, "nach_kampf": nach_kampf, "offen": offen.duplicate(true), "kampf": kampf.duplicate(true),
-		"xp": xp, "log": log.duplicate(), "rng": rng.to_dict(), "beendet": beendet, "start_minuten": start_minuten}
+		"xp": xp, "log": log.duplicate(), "rng": rng.to_dict(), "beendet": beendet, "start_minuten": start_minuten, "ob": ort_bild}
 
 static func from_dict(d: Dictionary) -> Raid:
 	var r := Raid.new()
@@ -62,6 +63,7 @@ static func from_dict(d: Dictionary) -> Raid:
 		r.log.append(str(z))
 	r.rng = Rng.from_dict(d.get("rng", {}))
 	r.beendet = str(d.get("beendet", ""))
+	r.ort_bild = str(d.get("ob", ""))
 	return r
 
 static func _stapel_liste(liste: Array) -> Array:

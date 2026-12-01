@@ -216,3 +216,16 @@ func test_invalid_slot_numbers() -> void:
 	assert_false(sm.speichere(3, a[1], null))
 	assert_false(sm.speichere(-1, a[1], null))
 	assert_eq(sm.lade(7).status, "frei")
+
+func test_display_place_is_saved() -> void:
+	var a := _spiel()
+	var r: Raid = a[0]
+	EreignisRegeln.ort(r, a[1], "bahnhof")
+	var r2 := Raid.from_dict(_json(r.to_dict()))
+	assert_eq(r2.ort_bild, "bahnhof")
+
+func test_old_save_without_display_place_loads() -> void:
+	var a := _spiel()
+	var d := _json((a[0] as Raid).to_dict())
+	d.erase("ob")
+	assert_eq(Raid.from_dict(d).ort_bild, "")

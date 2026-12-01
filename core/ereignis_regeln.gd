@@ -246,6 +246,7 @@ static func ort_daten(id: String) -> Dictionary:
 	return {}
 
 static func ort(r: Raid, c: Charakter, id: String) -> void:
+	r.ort_bild = id
 	var o := ort_daten(id)
 	r.schreibe("Du erreichst: %s." % o.get("name", id))
 	Erfahrung.erstes_mal(r, c, "ort", id)
