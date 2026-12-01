@@ -19,3 +19,6 @@ func test_main_scene_loads() -> void:
 	var n := spawn(s.instantiate())
 	await frames(1)
 	assert_true(n.is_inside_tree())
+
+func test_pixel_art_is_not_blurred() -> void:
+	assert_eq(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter"), 0)
