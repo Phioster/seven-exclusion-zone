@@ -1,0 +1,44 @@
+class_name BuehneZustand
+extends RefCounted
+## Leitet aus dem Spielzustand ab, was die Buehne zeigt. Reine Rechnung, keine Regel.
+
+const STRAHLUNG_AB := Werte.STRAHLENKRANK_AB
+const MORGEN_BIS := 8 * 60
+const DAEMMERUNG_AB := 19 * 60
+const WETTER := ["klar", "regen", "nebel", "kaelte"]
+const MAX_GEGNER := 3
+
+## "nacht" gilt genau dann, wenn auch die Regeln Nacht sagen; Morgen und Daemmerung liegen im Tag.
+static func licht(minuten: int) -> String:
+	if SchrittRegeln.ist_nacht(minuten):
+		return "nacht"
+	var m := minuten % 1440
+	if m < MORGEN_BIS:
+		return "morgen"
+	if m >= DAEMMERUNG_AB:
+		return "daemmerung"
+	return "tag"
+
+static func aus(r: Raid, c: Charakter) -> Dictionary:
+	var gegner := []
+	var liste: Array = r.kampf.get("gegner", [])
+	for i in liste.size():
+		var g: Dictionary = liste[i]
+		if float(g.get("leben", 0.0)) > 0.0 and gegner.size() < MAX_GEGNER:
+			gegner.append({"index": i, "id": str(g.get("id", "")), "name": str(g.get("name", "")),
+				"leben": float(g.leben), "max": float(g.get("max", g.leben))})
+	var ort := r.ort_bild
+	return {
+		"ort": ort if ort != "" else "weg_%02d" % r.sektion,
+		"ort_name": str(EreignisRegeln.ort_daten(ort).get("name", ort)) if ort != "" else "",
+		"sektion": str(r.daten().get("name", "")),
+		"tiefe": r.tiefe,
+		"licht": licht(c.minuten),
+		"wetter": r.wetter if WETTER.has(r.wetter) else "klar",
+		"strahlung": c.werte.strahlung >= STRAHLUNG_AB,
+		"gegner": gegner,
+	}
+
+static func basis() -> Dictionary:
+	return {"ort": "basis", "ort_name": "", "sektion": "", "tiefe": 0, "licht": "tag", "wetter": "klar",
+		"strahlung": false, "gegner": []}
