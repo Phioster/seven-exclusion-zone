@@ -1,13 +1,12 @@
 extends Control
-## Der Raid: oben Szene und Werte, in der Mitte das Protokoll, unten der grosse Weiter-Knopf.
+## Der Raid: oben die Buehne, darunter Werte, in der Mitte das Protokoll, unten der grosse Weiter-Knopf.
 
 const AUTO_TAKT := 0.6
 const WETTER_NAMEN := {"klar": "klar", "regen": "Regen", "kaelte": "Kälte", "nebel": "Nebel"}
 
 var main: Node
 var _kopf: Label
-var _szene: ColorRect
-var _szene_text: Label
+var _buehne: Buehne
 var _werte: WerteAnzeige
 var _log: RichTextLabel
 var _hinweis: Label
@@ -28,21 +27,9 @@ func einstellungen() -> Node:
 	return get_node("/root/Einstellungen")
 
 func _ready() -> void:
-	var v := UI.grund(self)
-	_kopf = UI.label("", UI.SCHRIFT_KLEIN, UI.TEXT_MATT)
-	_kopf.name = "kopf"
-	v.add_child(_kopf)
-
-	_szene = ColorRect.new()
-	_szene.name = "szene"
-	_szene.custom_minimum_size.y = 150
-	_szene.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_szene.size_flags_stretch_ratio = 0.6
-	_szene_text = UI.label("", UI.SCHRIFT_KLEIN, UI.TEXT_MATT)
-	_szene_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_szene_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_szene.add_child(UI.fuelle(_szene_text))
-	v.add_child(_szene)
+	_buehne = Buehne.new()
+	var v := UI.grund_mit_kopf(self, _buehne)
+	_kopf = _buehne.kopf
 
 	_werte = WerteAnzeige.new()
 	v.add_child(_werte)
@@ -125,11 +112,9 @@ func aktualisiere() -> void:
 	if r() == null:
 		return
 	var d := r().daten()
-	_kopf.text = "Sektion %02d · %s   |   Tiefe %d%s   |   Tag %d, %s · %s" % [int(d.get("nr", 0)), d.get("name", ""), r().tiefe,
+	_kopf.text = "%02d %s · Tiefe %d%s · Tag %d, %s · %s" % [int(d.get("nr", 0)), d.get("name", ""), r().tiefe,
 		" (Rückweg)" if r().rueckweg else "", c().tag(), c().uhrzeit(), WETTER_NAMEN.get(r().wetter, r().wetter)]
-	var nacht := SchrittRegeln.ist_nacht(c().minuten)
-	_szene.color = Color("0d1118") if nacht else (Color("2a3138") if r().wetter != "klar" else Color("3b4a3a"))
-	_szene_text.text = "Nacht" if nacht else ("Tag" if r().wetter == "klar" else str(WETTER_NAMEN.get(r().wetter, "Tag")))
+	_buehne.zeige(BuehneZustand.aus(r(), c()), not r().kampf.is_empty() and bool(r().kampf.get("auto", false)))
 	_werte.zeige(c().werte)
 	var zeilen: Array = r().log.slice(maxi(r().log.size() - 20, 0))
 	_log.text = "\n".join(zeilen)
@@ -349,6 +334,16 @@ func _zeige_einstellungen() -> void:
 	vib.focus_mode = Control.FOCUS_NONE
 	vib.toggled.connect(func(an: bool) -> void: einstellungen().setze_vibration(an))
 	v.add_child(vib)
+	var eff := CheckButton.new()
+	eff.name = "effekte"
+	eff.text = "Bewegte Effekte (Nebel, Regen)"
+	eff.button_pressed = einstellungen().effekte
+	eff.custom_minimum_size.y = UI.KNOPF_KLEIN
+	eff.focus_mode = Control.FOCUS_NONE
+	eff.toggled.connect(func(an: bool) -> void:
+		einstellungen().setze_effekte(an)
+		aktualisiere())
+	v.add_child(eff)
 	var zu := UI.knopf("Fertig", "einst_zu")
 	zu.pressed.connect(func() -> void: UI.schliesse(self, "Einstellungen"))
 	v.add_child(zu)

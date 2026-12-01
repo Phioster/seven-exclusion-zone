@@ -30,6 +30,7 @@ static func aus(r: Raid, c: Charakter) -> Dictionary:
 	var ort := r.ort_bild
 	return {
 		"ort": ort if ort != "" else "weg_%02d" % r.sektion,
+		"figur": c.paket,
 		"ort_name": str(EreignisRegeln.ort_daten(ort).get("name", ort)) if ort != "" else "",
 		"sektion": str(r.daten().get("name", "")),
 		"tiefe": r.tiefe,
@@ -40,5 +41,5 @@ static func aus(r: Raid, c: Charakter) -> Dictionary:
 	}
 
 static func basis() -> Dictionary:
-	return {"ort": "basis", "ort_name": "", "sektion": "", "tiefe": 0, "licht": "tag", "wetter": "klar",
+	return {"ort": "basis", "figur": "", "ort_name": "", "sektion": "", "tiefe": 0, "licht": "tag", "wetter": "klar",
 		"strahlung": false, "gegner": []}

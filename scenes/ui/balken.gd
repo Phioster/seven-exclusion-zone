@@ -31,6 +31,11 @@ func _init(titel := "", farbe := UI.GRUEN) -> void:
 	_wert_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	add_child(_wert_label)
 
+## Fuer zweispaltige Anzeige: schmalere Beschriftung.
+func schmal() -> void:
+	_name_label.custom_minimum_size.x = 112
+	_wert_label.custom_minimum_size.x = 50
+
 func setze(wert: float, maximum := 100.0) -> void:
 	_bar.max_value = maximum
 	_bar.value = clampf(wert, 0.0, maximum)

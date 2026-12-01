@@ -461,3 +461,57 @@ func test_resume_running_fight_from_save() -> void:
 	assert_eq(m.aktuell_name, "raid")
 	assert_true(_n(m, "Kampf") != null)
 	assert_eq(JSON.stringify((m.raid as Raid).to_dict(), "", true), vorher)
+
+# --- Buehne im Raid ---
+
+func test_raid_stage_is_edge_to_edge() -> void:
+	var m := await _raid()
+	var b := _n(m, "Buehne") as Control
+	assert_true(b != null)
+	var rect := b.get_global_rect()
+	assert_almost_eq(rect.position.x, 0.0, 0.5)
+	assert_almost_eq(rect.size.x, 720.0, 0.5)
+	assert_almost_eq(rect.size.y, 400.0, 0.5)
+	assert_true((_n(m, "hintergrund") as TextureRect).texture == Bilder.hole("ort", "weg_07"))
+
+func test_raid_stage_follows_place_and_weather() -> void:
+	var m := await _raid()
+	EreignisRegeln.ort(m.raid, m.charakter, "bahnhof")
+	m.raid.wetter = "regen"
+	(_n(m, "Raid") as Control).aktualisiere()
+	await frames(1)
+	assert_true((_n(m, "hintergrund") as TextureRect).texture == Bilder.hole("ort", "bahnhof"))
+	assert_true((_n(m, "regen") as CanvasItem).visible)
+
+func test_log_keeps_nine_lines_at_720x1280() -> void:
+	var m := await _raid()
+	var l := _n(m, "log") as RichTextLabel
+	var zeile := l.get_theme_font("normal_font").get_height(UI.SCHRIFT_KLEIN)
+	assert_true(l.size.y >= 9.0 * zeile, "Protokoll %s hoch, Zeile %s" % [l.size.y, zeile])
+
+func test_values_are_in_two_columns() -> void:
+	var m := await _raid()
+	var w := _n(m, "Raid").find_child("Werte", true, false) as WerteAnzeige
+	assert_almost_eq(w.leben.global_position.y, w.energie.global_position.y, 0.5)
+	assert_true(w.energie.global_position.x > w.leben.global_position.x + 200.0)
+	assert_true(w.hunger.global_position.y > w.leben.global_position.y)
+
+func test_fast_steps_are_not_delayed() -> void:
+	var m := await _raid()
+	var raid := _n(m, "Raid")
+	var zaehler := [0]
+	raid._tue(func() -> void: zaehler[0] += 1)
+	raid._tue(func() -> void: zaehler[0] += 1)
+	assert_eq(zaehler[0], 2)
+
+func test_settings_window_has_effects_switch() -> void:
+	var m := await _raid()
+	var e := tree.root.get_node("Einstellungen")
+	_k(m, "einstellungen").pressed.emit()
+	await frames(1)
+	var s := _n(m, "effekte") as CheckButton
+	assert_true(s != null)
+	s.toggled.emit(false)
+	assert_false(e.effekte)
+	s.toggled.emit(true)
+	assert_true(e.effekte)

@@ -135,6 +135,33 @@ static func grund(bildschirm: Control) -> VBoxContainer:
 	m.add_child(v)
 	return v
 
+## Wie grund(), aber mit einem Kopf (z. B. der Buehne), der randlos ueber die volle Breite geht.
+## Ueber dem Kopf bleibt nur die Aussparung des Displays frei.
+static func grund_mit_kopf(bildschirm: Control, kopf: Control) -> VBoxContainer:
+	fuelle(bildschirm)
+	var bg := ColorRect.new()
+	bg.color = HINTERGRUND
+	bildschirm.add_child(fuelle(bg))
+	var aussen := VBoxContainer.new()
+	aussen.add_theme_constant_override("separation", 0)
+	bildschirm.add_child(fuelle(aussen))
+	var r := sichere_raender(bildschirm)
+	if r.x > RAND:
+		var luft := Control.new()
+		luft.custom_minimum_size.y = r.x - RAND
+		aussen.add_child(luft)
+	aussen.add_child(kopf)
+	var m := MarginContainer.new()
+	m.add_theme_constant_override("margin_left", RAND)
+	m.add_theme_constant_override("margin_right", RAND)
+	m.add_theme_constant_override("margin_top", ABSTAND)
+	m.add_theme_constant_override("margin_bottom", r.y)
+	m.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	aussen.add_child(m)
+	var v := spalte()
+	m.add_child(v)
+	return v
+
 ## Rand oben/unten inklusive Aussparungen des Displays (Kamera, runde Ecken, Gestenleiste).
 static func sichere_raender(c: Control) -> Vector2i:
 	var oben := RAND

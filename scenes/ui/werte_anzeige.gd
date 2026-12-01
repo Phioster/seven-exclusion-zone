@@ -16,9 +16,17 @@ var strahlung := Balken.new("Strahlung", UI.TUERKIS)
 var zustaende := UI.label("", UI.SCHRIFT_KLEIN, UI.ROT)
 
 func _init() -> void:
+	name = "Werte"
 	add_theme_constant_override("separation", 6)
+	var gitter := GridContainer.new()
+	gitter.columns = 2
+	gitter.add_theme_constant_override("h_separation", 20)
+	gitter.add_theme_constant_override("v_separation", 6)
+	gitter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for b in [leben, energie, hunger, durst, waerme, strahlung]:
-		add_child(b)
+		b.schmal()
+		gitter.add_child(b)
+	add_child(gitter)
 	zustaende.name = "Zustaende"
 	add_child(zustaende)
 
