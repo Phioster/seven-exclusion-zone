@@ -17,6 +17,7 @@ func _init(schicht_art := "regen") -> void:
 	name = schicht_art
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	clip_contents = true   # nichts ragt ueber das Bild hinaus (z. B. in den Streifen des Ortsschilds)
 	set_process(false)
 
 ## Schaltet die Bewegung an oder aus; das Bild selbst bleibt sichtbar.

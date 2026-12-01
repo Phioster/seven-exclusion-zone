@@ -278,3 +278,12 @@ func test_no_sign_without_a_name() -> void:
 	z["ort_name"] = ""
 	b.zeige(z, true)
 	assert_false((b.get_node("schild") as Control).visible)
+
+func test_light_and_weather_cover_only_the_picture() -> void:
+	var a := _neu()
+	(a[0] as Raid).wetter = "nebel"
+	var b := await _buehne_in(Vector2(720, 1280))
+	b.zeige(BuehneZustand.aus(a[0], a[1]), true)
+	await frames(1)
+	for n in ["licht", "nebel", "regen", "kaelte", "rauschen", "blende"]:
+		assert_almost_eq((b.get_node(n) as Control).size.y, Buehne.HOEHE, 0.5, n)

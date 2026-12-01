@@ -179,6 +179,9 @@ func _init() -> void:
 	_kopfzeile.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_schild.add_child(_kopfzeile)
 	add_child(_schild)
+	# Licht, Wetter und Blende decken nur das Bild, nicht den Streifen, in den das Ortsschild ragt.
+	for schicht in [_licht, _blende] + _schichten.values():
+		(schicht as Control).offset_bottom = -SCHILD_UEBERHANG
 	resized.connect(_ordne)
 
 func _einstellungen() -> Node:

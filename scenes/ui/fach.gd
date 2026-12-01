@@ -61,7 +61,7 @@ func _init(kante := 128) -> void:
 	leer.bg_color = Color(0, 0, 0, 0.6)
 	_zustand.add_theme_stylebox_override("background", leer)
 	add_child(_zustand)
-	_menge = UI.label("", UI.SCHRIFT_KLEIN if kante >= 120 else UI.SCHRIFT_WINZIG, UI.TEXT)
+	_menge = UI.label("", UI.SCHRIFT_KLEIN if kante >= 96 else UI.SCHRIFT_WINZIG, UI.TEXT)
 	_menge.name = "menge"
 	_menge.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_menge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
