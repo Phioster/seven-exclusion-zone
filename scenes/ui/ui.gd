@@ -29,6 +29,7 @@ const TUERKIS := Color("3fb8a8")
 const GRUEN := Color("6f8a5a")
 const BLAU := Color("5a7f9a")
 const ORANGE := Color("c9772e")
+const FEUER := Color("d2542b")   ## Waerme: heller und oranger als das Rot des Lebens
 
 static var _thema: Theme
 static var _schrift: Font

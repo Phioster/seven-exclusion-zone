@@ -55,7 +55,7 @@ func _lauf() -> void:
 	m.raid = SchrittRegeln.start(c, 7, 4)
 	m.zeige("raid")
 	for i in 3:
-		m.raid.schreibe("Du gehst weiter. Der Wind treibt Staub ueber die Strasse.")
+		m.raid.schreibe("Du gehst weiter. Der Wind treibt Staub über die Straße.")
 	m.aktuell.aktualisiere()
 	await _foto("10_raid_weg_tag")
 	c.inventar.add("werkzeugkasten", 1)

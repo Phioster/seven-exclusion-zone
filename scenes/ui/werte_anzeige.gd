@@ -8,11 +8,11 @@ const ZUSTAND_NAMEN := {
 }
 
 var leben := Balken.new("Leben", UI.ROT, "leben")
-var energie := Balken.new("Energie", UI.GELB, "energie")
+var energie := Balken.new("Energie", UI.GRUEN, "energie")
 var hunger := Balken.new("Hunger", UI.ORANGE, "hunger")
 var durst := Balken.new("Durst", UI.BLAU, "durst")
-var waerme := Balken.new("Wärme", UI.GRUEN, "waerme")
-var strahlung := Balken.new("Strahlung", UI.TUERKIS, "strahlung")
+var waerme := Balken.new("Wärme", UI.FEUER, "waerme")
+var strahlung := Balken.new("Strahlung", UI.GELB, "strahlung")
 var zustaende := UI.label("", UI.SCHRIFT_KLEIN, UI.ROT)
 
 func _init() -> void:

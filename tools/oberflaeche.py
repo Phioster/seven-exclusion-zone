@@ -99,7 +99,7 @@ for x in range(8):
     trenner.putpixel((x, 1), hx(HELL))
 speichere(trenner, "trenner")
 
-# Sinnbilder der Werte, 9x9 Oberflaechen-Pixel: 1 = Farbe des Werts, 3 = heller Glanz bzw. Knochen.
+# Sinnbilder der Werte, 9x9 Oberflaechen-Pixel: 1 = Farbe des Werts, 3 = heller Glanz bzw. Knochen, 4 = gelber Kern.
 SINN = {
  "leben": ("b3392f", [
   ".11...11.",
@@ -111,7 +111,7 @@ SINN = {
   "..11111..",
   "...111...",
   "....1...."]),
- "energie": ("d9a520", [
+ "energie": ("6f8a5a", [
   "....1111.",
   "...1111..",
   "..1111...",
@@ -141,26 +141,26 @@ SINN = {
   ".1311111.",
   ".1131111.",
   "..11111.."]),
- "waerme": ("6f8a5a", [
+ "waerme": ("d2542b", [
   "....1....",
   "...11....",
   "...111.1.",
   "..1111.1.",
   ".1111111.",
-  ".1113111.",
-  ".1133311.",
-  ".1133311.",
+  ".1114111.",
+  ".1144411.",
+  ".1144411.",
   "..11111.."]),
- "strahlung": ("3fb8a8", [
-  "111...111",
+ "strahlung": ("d9a520", [
+  ".11...11.",
   "1111.1111",
   "1111.1111",
   ".11...11.",
   "....1....",
   ".........",
+  "...111...",
   "..11111..",
-  ".1111111.",
-  ".1111111."]),
+  "..11111.."]),
 }
 for name, (farbe, zeilen) in SINN.items():
     im = Image.new("RGBA", (9, 9), (0, 0, 0, 0))
@@ -170,5 +170,7 @@ for name, (farbe, zeilen) in SINN.items():
                 im.putpixel((x, y), hx(farbe))
             elif c == "3":
                 im.putpixel((x, y), hx("aeb3a2"))
+            elif c == "4":
+                im.putpixel((x, y), hx("d9a520"))
     speichere(im, f"sinn_{name}")
 print(sorted(os.listdir(ZIEL)))

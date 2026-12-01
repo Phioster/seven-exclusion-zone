@@ -28,6 +28,7 @@ func _erlaubt() -> Dictionary:
 	for s in SIGNALE:
 		var f: Color = UI.SIGNALFARBEN[s]
 		e[f.to_html(false)] = true
+		e[UI.FEUER.to_html(false)] = true
 		var d := f.darkened(0.5)
 		# Rundung: das Werkzeug rundet halbe Werte auf
 		for dr in [0, 1]:
@@ -264,3 +265,15 @@ func test_raid_log_and_event_text_sit_in_hollows() -> void:
 	await frames(2)
 	var t := m.find_child("ereignis_text", true, false)
 	assert_eq(_stil_bild((t.get_parent() as PanelContainer).get_theme_stylebox("panel")), "mulde.png")
+
+func test_value_colours_match_what_players_expect() -> void:
+	var w := WerteAnzeige.new()
+	spawn(w)
+	assert_eq(w.strahlung.farbe, UI.GELB, "Strahlung ist gelb")
+	assert_eq(w.waerme.farbe, UI.FEUER, "Waerme ist feuerrot")
+	assert_eq(w.leben.farbe, UI.ROT)
+	assert_eq(w.durst.farbe, UI.BLAU)
+	var farben := {}
+	for n in WERTE:
+		farben[(w.get(n) as Balken).farbe.to_html()] = true
+	assert_eq(farben.size(), 6, "jeder Wert hat seine eigene Farbe")
