@@ -9,6 +9,11 @@ var _liste: VBoxContainer
 var _roll: ScrollContainer
 var _gitter: GridContainer   ## Karten-Raster, in das _reihe gerade einfuegt
 
+const BILD_PIXEL := 3     ## Vergroesserung der Haendlerfigur im Kopf
+const KARTE_BILD := 80    ## Breite des Gegenstandsbilds auf einer Karte
+## Platz fuer den Text einer Karte: halbe Breite ohne Rahmen, Bild und Abstaende.
+const KARTE_TEXT := (720.0 - 2.0 * UI.RAND - 8.0) / 2.0 - 28.0 - KARTE_BILD - 12.0
+
 func c() -> Charakter:
 	return main.charakter
 
@@ -16,11 +21,27 @@ func _ready() -> void:
 	haendler_id = str(main.daten.get("haendler", "kraemer"))
 	var h := Handel.haendler(haendler_id)
 	var v := UI.grund(self)
-	v.add_child(UI.label(str(h.get("name", "Händler")), UI.SCHRIFT_TITEL))
-	v.add_child(UI.label(str(h.get("text", "")), UI.SCHRIFT_KLEIN, UI.TEXT_MATT))
+	var kopf := HBoxContainer.new()
+	kopf.name = "haendler_kopf"
+	v.add_child(kopf)
+	if Bilder.hat("haendler", haendler_id):
+		var bild := TextureRect.new()
+		bild.name = "haendler_bild"
+		bild.texture = Bilder.hole("haendler", haendler_id)
+		bild.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		bild.custom_minimum_size = Vector2(bild.texture.get_size()) * BILD_PIXEL
+		bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		kopf.add_child(bild)
+	var worte := UI.spalte(8)
+	worte.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	worte.alignment = BoxContainer.ALIGNMENT_END
+	kopf.add_child(worte)
+	worte.add_child(UI.label(str(h.get("name", "Händler")), UI.SCHRIFT_TITEL))
+	worte.add_child(UI.label(str(h.get("text", "")), UI.SCHRIFT_KLEIN, UI.TEXT_MATT))
 	_geld = UI.label("", UI.SCHRIFT, UI.GELB)
 	_geld.name = "geld"
-	v.add_child(_geld)
+	worte.add_child(_geld)
 	_liste = UI.spalte(8)
 	_roll = UI.rollen(_liste)
 	_roll.name = "handel_rollen"
@@ -49,11 +70,11 @@ func _reihe(text: String, name: String, bei: Callable, aktiv := true, farbe := C
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size.y = 112
-	b.add_theme_font_size_override("font_size", UI.SCHRIFT_KLEIN)
+	b.add_theme_font_size_override("font_size", UI.schrift_fuer(text, KARTE_TEXT, UI.SCHRIFT_KLEIN))
 	if Bilder.hat("item", item_id):
 		b.icon = Bilder.hole("item", item_id)
 		b.expand_icon = true
-		b.add_theme_constant_override("icon_max_width", 80)
+		b.add_theme_constant_override("icon_max_width", KARTE_BILD)
 	b.disabled = not aktiv
 	if farbe.a > 0.0 and aktiv:
 		UI.faerbe(b, farbe)
@@ -85,7 +106,7 @@ func zeige() -> void:
 		var name := str(Daten.item(str(a.id)).get("name", a.id))
 		if int(a.pack) > 1:
 			name += " ×%d" % int(a.pack)
-		var text := "+ %s\n%d Bargeld · %s" % [name, int(a.preis), "noch %d" % int(a.n) if int(a.n) > 0 else "ausverkauft"]
+		var text := "%s\n%d Bargeld · %s" % [name, int(a.preis), "noch %d" % int(a.n) if int(a.n) > 0 else "ausverkauft"]
 		_reihe(text, "kauf_%d" % i, _kaufe.bind(str(a.id)), int(a.n) > 0 and geld >= int(a.preis), UI.BLAU, str(a.id))
 	_liste.add_child(HSeparator.new())
 	var inv := c().inventar

@@ -40,7 +40,7 @@ func _lauf() -> void:
 	(m.find_child("sektionen_zu", true, false) as Button).pressed.emit()
 	await _warte(2)
 	c.inventar.add("bargeld", 60)
-	m.zeige("handel", {"haendler": "kraemer"})
+	m.zeige("handel", {"haendler": "waffenmeister"})
 	await _foto("06_haendler")
 	m.zeige("perks")
 	await _foto("07_perks")

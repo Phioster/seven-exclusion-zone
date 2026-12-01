@@ -274,3 +274,45 @@ func test_offer_card_shows_item_image_when_there_is_one() -> void:
 	for i in angebot.size():
 		var id := str(angebot[i].id)
 		assert_eq(_k(m, "kauf_%d" % i).icon != null, Bilder.hat("item", id), id)
+
+# --- Rueckmeldung 0.3.0: lange Namen brachen mitten im Wort um ---
+
+func _laengstes_wort(b: Button) -> float:
+	var f := b.get_theme_font("font")
+	var g := b.get_theme_font_size("font_size")
+	var breit := 0.0
+	for wort in b.text.replace("\n", " ").split(" ", false):
+		breit = maxf(breit, f.get_string_size(wort, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x)
+	return breit
+
+func test_font_shrinks_until_longest_word_fits() -> void:
+	var f := ThemeDB.fallback_font
+	var g := UI.schrift_fuer("Kleinkaliberpatronen ×15", 208.0, UI.SCHRIFT_KLEIN)
+	assert_true(g < UI.SCHRIFT_KLEIN)
+	assert_true(f.get_string_size("Kleinkaliberpatronen", HORIZONTAL_ALIGNMENT_LEFT, -1, g).x <= 208.0)
+	assert_eq(UI.schrift_fuer("Verband ×2", 208.0, UI.SCHRIFT_KLEIN), UI.SCHRIFT_KLEIN, "kurze Namen bleiben gross")
+	assert_eq(UI.schrift_fuer("Donaudampfschifffahrtsgesellschaftskapitaen", 208.0, UI.SCHRIFT_KLEIN), UI.SCHRIFT_MINDEST, "nie kleiner als lesbar")
+
+func test_no_trade_card_breaks_inside_a_word() -> void:
+	var m := await _main()
+	m.charakter.xp = Erfahrung.fuer_level(30)
+	for h in ["kraemer", "arzt", "waffenmeister"]:
+		m.zeige("handel", {"haendler": h})
+		await frames(2)
+		var n := Handel.angebot(m.charakter, h).size()
+		assert_true(n > 0, h)
+		for i in n:
+			var b := _k(m, "kauf_%d" % i)
+			assert_false(b.text.begins_with("+"), "%s: kein einzelnes Plus vor dem Namen" % b.text)
+			var platz := b.size.x - 28.0 - 80.0 - 8.0
+			assert_true(_laengstes_wort(b) <= platz, "%s passt nicht in %d" % [b.text.split("\n")[0], int(platz)])
+
+func test_trader_screen_shows_the_trader() -> void:
+	var m := await _main()
+	for h in ["kraemer", "arzt", "waffenmeister"]:
+		assert_true(Bilder.hat("haendler", h), h)
+		m.zeige("handel", {"haendler": h})
+		await frames(2)
+		var bild := _n(m, "haendler_bild") as TextureRect
+		assert_eq(bild.texture, Bilder.hole("haendler", h), h)
+		assert_eq(pruefe_layout(m, Vector2(720, 1280)), "", h)

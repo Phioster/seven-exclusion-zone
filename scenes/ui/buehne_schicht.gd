@@ -3,6 +3,7 @@ extends Control
 ## Eine Wetter- oder Effektschicht ueber der Buehne. Zeichnet sich selbst in groben Pixeln.
 
 const P := 4   ## Pixelgroesse der Buehne
+const NEBEL_BREITE := 96.0 * P * 2   ## Breite einer Nebelbahn auf dem Bildschirm
 
 var art := "regen"
 var zeit := 0.0
@@ -34,6 +35,11 @@ func _process(delta: float) -> void:
 
 static func _zufall(n: int) -> float:
 	return float(hash(n) % 10007) / 10007.0
+
+## Linke Kante der ersten Nebelbahn. Gleitet stufenlos: am Raster einrasten sah wie Ruckeln aus.
+static func nebel_x(t: float, lage: int) -> float:
+	var tempo := 14.0 if lage == 0 else -9.0
+	return fposmod(t * tempo + lage * 300.0, NEBEL_BREITE) - NEBEL_BREITE
 
 static func nebel_textur() -> Texture2D:
 	if _nebel_tex == null:
@@ -72,14 +78,11 @@ func _draw() -> void:
 			draw_rect(Rect2(0, 0, w, h), Color(0.1, 0.13, 0.18, 0.18))
 		"nebel":
 			var t := nebel_textur()
-			var breit := 96.0 * P * 2
 			for lage in 2:
-				var tempo := 14.0 if lage == 0 else -9.0
-				var x0 := snappedf(fposmod(zeit * tempo + lage * 300.0, breit), P) - breit
-				var x := x0
+				var x := nebel_x(zeit, lage)
 				while x < w:
-					draw_texture_rect(t, Rect2(x, 0 if lage == 0 else P * 6, breit, h), false)
-					x += breit
+					draw_texture_rect(t, Rect2(x, 0 if lage == 0 else P * 6, NEBEL_BREITE, h), false)
+					x += NEBEL_BREITE
 		"kaelte":
 			draw_rect(Rect2(0, 0, w, h), Color(0.5, 0.68, 0.95, 0.16))
 			var n := 0

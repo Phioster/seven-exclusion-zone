@@ -9,6 +9,7 @@ const RAND := 24
 const SCHRIFT := 28
 const SCHRIFT_KLEIN := 24
 const SCHRIFT_TITEL := 44
+const SCHRIFT_MINDEST := 18   ## kleiner wird Text nie
 
 const HINTERGRUND := Color("0e1110")
 const FLAECHE := Color("171c1a")
@@ -89,6 +90,22 @@ static func knopf(text: String, name := "", gross := true) -> Button:
 	if gross:
 		b.add_to_group("gross")
 	return b
+
+## Groesste Schriftgroesse, bei der das laengste Wort noch in die Breite passt.
+## So bricht ein langer Name nie mitten im Wort um.
+static func schrift_fuer(text: String, breite: float, groesse: int, schrift: Font = null) -> int:
+	var f := schrift if schrift != null else ThemeDB.fallback_font
+	var g := groesse
+	while g > SCHRIFT_MINDEST:
+		var passt := true
+		for wort in text.replace("\n", " ").split(" ", false):
+			if f.get_string_size(wort, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x > breite:
+				passt = false
+				break
+		if passt:
+			break
+		g -= 1
+	return g
 
 static func faerbe(b: Button, farbe: Color) -> Button:
 	for zustand in ["normal", "hover", "focus"]:

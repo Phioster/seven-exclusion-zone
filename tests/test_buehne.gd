@@ -193,3 +193,18 @@ func test_settings_effects_are_saved() -> void:
 	e.setze_effekte(true)
 	d = JSON.parse_string(FileAccess.get_file_as_string(e.PFAD))
 	assert_eq(d.get("effekte"), true)
+
+# --- Rueckmeldung 0.3.0: der Nebel ruckelte ---
+
+func test_fog_drifts_smoothly_between_two_frames() -> void:
+	for lage in 2:
+		var a := BuehneSchicht.nebel_x(3.0, lage)
+		var b := BuehneSchicht.nebel_x(3.0 + 1.0 / 60.0, lage)
+		assert_true(absf(b - a) > 0.0, "Lage %d bewegt sich in jedem Bild" % lage)
+		assert_true(absf(b - a) < 1.0, "Lage %d springt nicht um ganze Bloecke" % lage)
+
+func test_fog_position_stays_left_of_the_stage() -> void:
+	for lage in 2:
+		for t in [0.0, 17.3, 400.0, 9999.5]:
+			var x := BuehneSchicht.nebel_x(t, lage)
+			assert_true(x < 0.0 and x >= -BuehneSchicht.NEBEL_BREITE, "Lage %d bei %s" % [lage, t])
