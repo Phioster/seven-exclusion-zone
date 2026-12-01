@@ -28,6 +28,7 @@ const SUITES := [
 	"res://tests/test_ui_fortschritt.gd",
 	"res://tests/test_bilder.gd",
 	"res://tests/test_buehne.gd",
+	"res://tests/test_raster.gd",
 	"res://tests/test_simulation.gd",
 ]
 
