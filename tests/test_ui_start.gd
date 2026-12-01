@@ -191,3 +191,60 @@ func test_pause_notification_saves() -> void:
 	(m.charakter as Charakter).xp = 123
 	m.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
 	assert_eq((sm.lade(0).charakter as Charakter).xp, 123)
+
+# --- Erstellung mit Figur und Tasche ---
+
+func _erstellen(groesse := Vector2(720, 1280)) -> Control:
+	_leeren()
+	var m := await _main(groesse)
+	_k(m, "slot_0").pressed.emit()
+	await frames(2)
+	return m
+
+func test_eight_packages_in_two_rows() -> void:
+	var m := await _erstellen()
+	var reihen := {}
+	for p in db().tabelle("pakete"):
+		var b := _k(m, "paket_%s" % p.id)
+		reihen[int(round(b.global_position.y))] = int(reihen.get(int(round(b.global_position.y)), 0)) + 1
+		assert_true(b.icon != null, p.id)
+	assert_eq(reihen.size(), 2)
+	for y in reihen:
+		assert_eq(reihen[y], 4)
+
+func test_selected_package_shows_figure_and_bag() -> void:
+	var m := await _erstellen()
+	_k(m, "paket_soldat").pressed.emit()
+	await frames(1)
+	var figur := m.find_child("figur", true, false) as TextureRect
+	assert_true(figur != null and figur.texture != null)
+	assert_almost_eq(figur.size.x, 192.0, 0.5)
+	assert_true(m.find_child("tasche", true, false) is Raster)
+
+func test_bag_lists_everything_the_package_brings() -> void:
+	var m := await _erstellen()
+	for p in db().tabelle("pakete"):
+		_k(m, "paket_%s" % p.id).pressed.emit()
+		await frames(1)
+		var soll := {}
+		for id in (p.get("ausruestung", {}) as Dictionary).values():
+			soll[str(id)] = 1
+		for id in (p.get("mods", {}) as Dictionary).values():
+			soll[str(id)] = 1
+		for e in p.get("items", []):
+			soll[str(e[0])] = int(e[1])
+		var ist := {}
+		for f in (m.find_child("tasche", true, false) as Raster).get_children():
+			if not (f as Fach).leer():
+				ist[(f as Fach).stapel.id] = (f as Fach).stapel.n
+		assert_eq(ist, soll, str(p.id))
+
+func test_creation_fits_720x1280_without_scrolling() -> void:
+	var m := await _erstellen()
+	var roll := m.find_child("detail_rollen", true, false) as ScrollContainer
+	for p in db().tabelle("pakete"):
+		_k(m, "paket_%s" % p.id).pressed.emit()
+		await frames(2)
+		var inhalt := roll.get_child(0) as Control
+		assert_true(inhalt.size.y <= roll.size.y + 0.5, "%s: Inhalt %s > Platz %s" % [p.id, inhalt.size.y, roll.size.y])
+	assert_eq(pruefe_layout(m, Vector2(720, 1280)), "")
