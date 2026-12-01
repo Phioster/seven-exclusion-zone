@@ -8,14 +8,14 @@ var _kopf: Label
 var _werte: WerteAnzeige
 var _meldung: Label
 var _perks: Button
+var _buehne: Buehne
 
 func c() -> Charakter:
 	return main.charakter
 
 func _ready() -> void:
-	var v := UI.grund(self)
-	v.add_child(UI.label("Kellerunterschlupf", UI.SCHRIFT_TITEL))
-	v.add_child(UI.label("Ein Keller unter einem Backsteinhaus am Rand von Kaiserfeld. Hier bist du sicher.", UI.SCHRIFT_KLEIN, UI.TEXT_MATT))
+	_buehne = Buehne.new()
+	var v := UI.grund_mit_kopf(self, _buehne)
 	_kopf = UI.label("")
 	_kopf.name = "kopf"
 	v.add_child(UI.flaeche(_kopf))
@@ -60,6 +60,7 @@ func aktualisiere() -> void:
 	_kopf.text = "%s · %s%s\nLevel %d · Erfahrung %d/%d\nTag %d, %s Uhr" % [c().name, p.get("name", ""), " · Harter Modus" if c().hart else "",
 		c().level(), c().xp, naechstes, c().tag(), c().uhrzeit()]
 	_werte.zeige(c().werte)
+	_buehne.zeige(BuehneZustand.basis(c().paket), true)
 	var frei := c().perk_punkte()
 	_perks.text = "Perks (%d frei)" % frei if frei > 0 else "Perks"
 	if frei > 0:
@@ -126,6 +127,11 @@ func _zeige_sektionen() -> void:
 		else:
 			text += "\nGefahr %d/7" % int(Daten.sektion(nr).get("gefahr", 0))
 		var b := UI.knopf(text, "sektion_%d" % nr, frei)
+		if Bilder.hat("ort", "weg_%02d" % nr):
+			b.icon = Bilder.weg(nr)
+			b.expand_icon = true
+			b.add_theme_constant_override("icon_max_width", 144)
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.disabled = grund != ""
 		b.pressed.connect(func() -> void: main.starte_raid(nr))
 		liste.add_child(b)

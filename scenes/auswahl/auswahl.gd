@@ -8,7 +8,9 @@ func _ready() -> void:
 
 func baue() -> void:
 	UI.leere(self)
-	var v := UI.grund(self)
+	var buehne := Buehne.new()
+	var v := UI.grund_mit_kopf(self, buehne)
+	buehne.zeige(BuehneZustand.titel(), true)
 	var titel := UI.label("SEVEN", 72, UI.TEXT)
 	titel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(titel)
@@ -25,6 +27,12 @@ func baue() -> void:
 		var z := UI.zeile()
 		var b := UI.knopf(_text(i, s), "slot_%d" % i)
 		b.custom_minimum_size.y = 130
+		if s.status == "ok":
+			var fig := str(s.get("paket", ""))
+			b.icon = Bilder.hole("figur", fig if Bilder.hat("figur", fig) else "standard")
+			b.expand_icon = true
+			b.add_theme_constant_override("icon_max_width", 72)
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.pressed.connect(_waehle.bind(i, str(s.status)))
 		z.add_child(b)
 		if s.status == "ok":

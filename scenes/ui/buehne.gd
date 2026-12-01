@@ -26,6 +26,7 @@ var _licht: ColorRect
 var _schichten := {}
 var _blende: ColorRect
 var _kopfzeile: Label
+var _leiste: ColorRect
 var _tween: Tween
 var _ort := ""
 
@@ -129,6 +130,7 @@ func _init() -> void:
 	_blende.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(UI.fuelle(_blende))
 	var leiste := ColorRect.new()
+	_leiste = leiste
 	leiste.name = "kopf_leiste"
 	leiste.color = Color(0.03, 0.04, 0.04, 0.72)
 	leiste.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -136,7 +138,7 @@ func _init() -> void:
 	leiste.offset_bottom = 44
 	add_child(leiste)
 	kopf = UI.label("", UI.SCHRIFT_KLEIN, UI.TEXT)
-	kopf.name = "kopf"
+	kopf.name = "buehne_kopf"
 	kopf.autowrap_mode = TextServer.AUTOWRAP_OFF
 	kopf.clip_text = true
 	kopf.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -184,6 +186,8 @@ func zeige(z: Dictionary, sofort := false) -> void:
 	_hintergrund.texture = Bilder.hole("ort", ort)
 	var fig := str(z.get("figur", ""))
 	_stelle(_figur, Bilder.hole("figur", fig if Bilder.hat("figur", fig) else "standard"))
+	_figur.visible = not bool(z.get("ohne_figur", false))
+	_leiste.visible = kopf.text != ""
 	var gegner: Array = z.get("gegner", [])
 	for i in _gegner.size():
 		var b := _gegner[i]
@@ -219,7 +223,7 @@ func zeige(z: Dictionary, sofort := false) -> void:
 	var name_text := str(z.get("ort_name", ""))
 	_kopfzeile.text = name_text
 	_kopfzeile.visible = name_text != ""
-	_kopfzeile.position.x = _versatz() + UI.RAND
+	_kopfzeile.position = Vector2(_versatz() + UI.RAND, 52 if _leiste.visible else 12)
 	if ort != _ort and _ort != "" and not sofort and bewegt and is_inside_tree():
 		_blende_ueber()
 	_ort = ort

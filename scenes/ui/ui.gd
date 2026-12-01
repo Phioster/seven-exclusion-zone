@@ -10,9 +10,10 @@ const SCHRIFT := 28
 const SCHRIFT_KLEIN := 24
 const SCHRIFT_TITEL := 44
 
-const HINTERGRUND := Color("14171a")
-const FLAECHE := Color("1f2428")
-const FLAECHE_HELL := Color("2b3136")
+const HINTERGRUND := Color("0e1110")
+const FLAECHE := Color("171c1a")
+const FLAECHE_HELL := Color("2e3833")
+const KANTE := Color("4d5a50")
 const TEXT := Color("d8d4c8")
 const TEXT_MATT := Color("8f8c82")
 const ROT := Color("b3392f")
@@ -27,11 +28,18 @@ static var _thema: Theme
 static func _box(farbe: Color, rand := 14, kante := Color(0, 0, 0, 0)) -> StyleBoxFlat:
 	var b := StyleBoxFlat.new()
 	b.bg_color = farbe
-	b.set_corner_radius_all(6)
+	b.set_corner_radius_all(2)
 	b.set_content_margin_all(rand)
 	if kante.a > 0.0:
 		b.set_border_width_all(2)
 		b.border_color = kante
+	return b
+
+## Knopf wie ein abgenutztes Blechschild: kantig, mit dickerer Unterkante.
+static func _schild(farbe: Color, kante: Color, gedrueckt := false) -> StyleBoxFlat:
+	var b := _box(farbe, 14, kante)
+	b.border_width_bottom = 2 if gedrueckt else 5
+	b.border_width_top = 5 if gedrueckt else 2
 	return b
 
 static func thema() -> Theme:
@@ -41,19 +49,20 @@ static func thema() -> Theme:
 	t.default_font_size = SCHRIFT
 	t.set_color("font_color", "Label", TEXT)
 	for zustand in ["normal", "hover", "focus"]:
-		t.set_stylebox(zustand, "Button", _box(FLAECHE_HELL, 14, Color("3a4248")))
-	t.set_stylebox("pressed", "Button", _box(Color("3a4248"), 14, GELB))
-	t.set_stylebox("disabled", "Button", _box(Color("1a1d20"), 14, Color("24282c")))
+		t.set_stylebox(zustand, "Button", _schild(FLAECHE_HELL, KANTE))
+	t.set_stylebox("pressed", "Button", _schild(Color("3c4841"), GELB, true))
+	t.set_stylebox("disabled", "Button", _schild(Color("171c1a"), Color("222a26")))
 	t.set_color("font_color", "Button", TEXT)
 	t.set_color("font_pressed_color", "Button", TEXT)
 	t.set_color("font_hover_color", "Button", TEXT)
 	t.set_color("font_focus_color", "Button", TEXT)
 	t.set_color("font_disabled_color", "Button", TEXT_MATT)
-	t.set_stylebox("panel", "PanelContainer", _box(FLAECHE, 18))
-	t.set_stylebox("normal", "LineEdit", _box(Color("101214"), 16, Color("3a4248")))
-	t.set_stylebox("focus", "LineEdit", _box(Color("101214"), 16, GELB))
+	t.set_color("icon_disabled_color", "Button", Color(1, 1, 1, 0.35))
+	t.set_stylebox("panel", "PanelContainer", _box(FLAECHE, 18, Color("222a26")))
+	t.set_stylebox("normal", "LineEdit", _box(Color("0e1110"), 16, KANTE))
+	t.set_stylebox("focus", "LineEdit", _box(Color("0e1110"), 16, GELB))
 	t.set_color("font_color", "LineEdit", TEXT)
-	t.set_stylebox("background", "ProgressBar", _box(Color("101214"), 0))
+	t.set_stylebox("background", "ProgressBar", _box(Color("0e1110"), 0))
 	t.set_constant("separation", "VBoxContainer", ABSTAND)
 	t.set_constant("separation", "HBoxContainer", ABSTAND)
 	_thema = t
@@ -75,8 +84,8 @@ static func knopf(text: String, name := "", gross := true) -> Button:
 
 static func faerbe(b: Button, farbe: Color) -> Button:
 	for zustand in ["normal", "hover", "focus"]:
-		b.add_theme_stylebox_override(zustand, _box(farbe.darkened(0.45), 14, farbe))
-	b.add_theme_stylebox_override("pressed", _box(farbe.darkened(0.25), 14, farbe.lightened(0.3)))
+		b.add_theme_stylebox_override(zustand, _schild(farbe.darkened(0.5), farbe))
+	b.add_theme_stylebox_override("pressed", _schild(farbe.darkened(0.3), farbe.lightened(0.3), true))
 	return b
 
 static func label(text: String, groesse := SCHRIFT, farbe := TEXT) -> Label:

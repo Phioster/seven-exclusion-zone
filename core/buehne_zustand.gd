@@ -40,6 +40,12 @@ static func aus(r: Raid, c: Charakter) -> Dictionary:
 		"gegner": gegner,
 	}
 
-static func basis() -> Dictionary:
-	return {"ort": "basis", "figur": "", "ort_name": "", "sektion": "", "tiefe": 0, "licht": "tag", "wetter": "klar",
+## Der Keller. "paket" bestimmt die Figur.
+static func basis(paket := "") -> Dictionary:
+	return {"ort": "basis", "figur": paket, "ort_name": "Kellerunterschlupf", "sektion": "", "tiefe": 0, "licht": "tag", "wetter": "klar",
 		"strahlung": false, "gegner": []}
+
+## Der Startbildschirm: die Zone im Nebel, ohne Figur.
+static func titel() -> Dictionary:
+	return {"ort": "weg_07", "figur": "", "ohne_figur": true, "ort_name": "", "sektion": "", "tiefe": 0,
+		"licht": "daemmerung", "wetter": "nebel", "strahlung": false, "gegner": []}

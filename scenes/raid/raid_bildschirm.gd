@@ -67,6 +67,7 @@ func _ready() -> void:
 	_buehne.gegner_getippt.connect(_waehle_ziel)
 	var v := UI.grund_mit_kopf(self, _buehne)
 	_kopf = _buehne.kopf
+	_kopf.name = "kopf"
 
 	_werte = WerteAnzeige.new()
 	v.add_child(_werte)

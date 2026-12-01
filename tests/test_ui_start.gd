@@ -248,3 +248,58 @@ func test_creation_fits_720x1280_without_scrolling() -> void:
 		var inhalt := roll.get_child(0) as Control
 		assert_true(inhalt.size.y <= roll.size.y + 0.5, "%s: Inhalt %s > Platz %s" % [p.id, inhalt.size.y, roll.size.y])
 	assert_eq(pruefe_layout(m, Vector2(720, 1280)), "")
+
+# --- Bilder auf Auswahl und Basis, gemeinsames Aussehen ---
+
+func test_start_screen_shows_stage_without_figure() -> void:
+	_leeren()
+	var m := await _main()
+	var b := m.find_child("Buehne", true, false) as Buehne
+	assert_true(b != null)
+	assert_true((b.get_node("hintergrund") as TextureRect).texture != Bilder.ersatz())
+	assert_false((b.get_node("figur") as CanvasItem).visible)
+	assert_eq(pruefe_layout(m, Vector2(720, 1280)), "")
+
+func test_slot_shows_package_figure() -> void:
+	_leeren()
+	var m := await _main()
+	assert_true(_k(m, "slot_0").icon == null, "leerer Platz ohne Figur")
+	m.neuer_charakter(0, "Erna", "soldat", false)
+	await frames(1)
+	m.zur_auswahl()
+	await frames(2)
+	assert_true(_k(m, "slot_0").icon != null)
+	assert_true(_k(m, "slot_1").icon == null)
+
+func test_base_shows_cellar_image_and_figure() -> void:
+	_leeren()
+	var m := await _main()
+	m.neuer_charakter(0, "Erna", "streuner", false)
+	await frames(2)
+	var b := m.find_child("Buehne", true, false) as Buehne
+	assert_true((b.get_node("hintergrund") as TextureRect).texture == Bilder.hole("ort", "basis"))
+	assert_true((b.get_node("figur") as CanvasItem).visible)
+	assert_true((m.find_child("kopf", true, false) as Label).text.contains("Erna"))
+	assert_eq(pruefe_layout(m, Vector2(720, 1280)), "")
+
+func test_section_list_shows_way_images() -> void:
+	_leeren()
+	var m := await _main()
+	m.neuer_charakter(0, "Erna", "streuner", false)
+	await frames(2)
+	_k(m, "aufbruch").pressed.emit()
+	await frames(1)
+	assert_true(_k(m, "sektion_7").icon == Bilder.weg(7))
+	assert_true(_k(m, "sektion_4").icon == null, "noch kein Bild fuer Dornwald")
+
+func test_theme_colours_come_from_palette() -> void:
+	var palette := ["0e1110", "171c1a", "222a26", "2e3833", "3c4841", "4d5a50", "606d60", "788374", "929a88", "aeb3a2"]
+	for f in [UI.HINTERGRUND, UI.FLAECHE, UI.FLAECHE_HELL, UI.KANTE]:
+		assert_true(palette.has(f.to_html(false)), f.to_html(false))
+
+func test_pressed_button_looks_different() -> void:
+	var t := UI.thema()
+	var normal := t.get_stylebox("normal", "Button") as StyleBoxFlat
+	var gedrueckt := t.get_stylebox("pressed", "Button") as StyleBoxFlat
+	assert_true(normal.bg_color != gedrueckt.bg_color)
+	assert_true(normal.border_color != gedrueckt.border_color)
