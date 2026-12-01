@@ -46,7 +46,7 @@ func _ready() -> void:
 	v.add_child(z2)
 	var auf := UI.faerbe(UI.knopf("Aufbruch", "aufbruch"), UI.GRUEN)
 	auf.custom_minimum_size.y = 130
-	auf.add_theme_font_size_override("font_size", 38)
+	auf.add_theme_font_size_override("font_size", UI.SCHRIFT_SCHILD)
 	auf.pressed.connect(_zeige_sektionen)
 	v.add_child(auf)
 	var zur := UI.knopf("Charakter wechseln", "auswahl", false)

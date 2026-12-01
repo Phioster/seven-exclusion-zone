@@ -11,7 +11,8 @@ func baue() -> void:
 	var buehne := Buehne.new()
 	var v := UI.grund_mit_kopf(self, buehne)
 	buehne.zeige(BuehneZustand.titel(), true)
-	var titel := UI.label("SEVEN", 72, UI.TEXT)
+	var titel := UI.label("SEVEN", 114, UI.TEXT)
+	titel.name = "logo"
 	titel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(titel)
 	var unter := UI.label("EXCLUSION ZONE", UI.SCHRIFT, UI.ROT)

@@ -70,7 +70,7 @@ func _reihe(text: String, name: String, bei: Callable, aktiv := true, farbe := C
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.custom_minimum_size.y = 112
-	b.add_theme_font_size_override("font_size", UI.schrift_fuer(text, KARTE_TEXT, UI.SCHRIFT_KLEIN))
+	b.add_theme_font_size_override("font_size", UI.schrift_fuer(text, KARTE_TEXT, UI.SCHRIFT_KLEIN, UI.SCHRIFT_WINZIG))
 	if Bilder.hat("item", item_id):
 		b.icon = Bilder.hole("item", item_id)
 		b.expand_icon = true

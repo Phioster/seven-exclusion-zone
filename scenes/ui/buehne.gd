@@ -80,7 +80,7 @@ func _init() -> void:
 		leer.bg_color = Color(0, 0, 0, 0.6)
 		leben.add_theme_stylebox_override("background", leer)
 		b.add_child(leben)
-		var schild := UI.label("", 20, UI.TEXT)
+		var schild := UI.label("", UI.SCHRIFT_WINZIG, UI.TEXT)
 		schild.name = "name"
 		schild.autowrap_mode = TextServer.AUTOWRAP_OFF
 		schild.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -152,7 +152,6 @@ func _init() -> void:
 	add_child(kopf)
 	_kopfzeile = UI.label("", UI.SCHRIFT, UI.TEXT)
 	_kopfzeile.name = "kopfzeile"
-	_kopfzeile.add_theme_font_override("font", UI.titel_schrift())
 	_kopfzeile.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_kopfzeile.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_kopfzeile.add_theme_constant_override("outline_size", 8)

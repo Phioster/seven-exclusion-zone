@@ -41,7 +41,7 @@ func _init(kante := 128) -> void:
 	_bild.offset_top = innen
 	_bild.offset_right = -innen
 	_bild.offset_bottom = -innen
-	_kurz = UI.label("", 18 if kante >= 120 else 15, UI.TEXT)
+	_kurz = UI.label("", UI.SCHRIFT_WINZIG, UI.TEXT)
 	_kurz.name = "kurz"
 	_kurz.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_kurz.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -63,7 +63,7 @@ func _init(kante := 128) -> void:
 	leer.bg_color = Color(0, 0, 0, 0.6)
 	_zustand.add_theme_stylebox_override("background", leer)
 	add_child(_zustand)
-	_menge = UI.label("", 22 if kante >= 120 else 18, UI.TEXT)
+	_menge = UI.label("", UI.SCHRIFT_KLEIN if kante >= 120 else UI.SCHRIFT_WINZIG, UI.TEXT)
 	_menge.name = "menge"
 	_menge.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_menge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

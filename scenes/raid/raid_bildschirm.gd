@@ -112,7 +112,7 @@ func _ready() -> void:
 
 	_weiter = UI.faerbe(UI.knopf("Weiter", "weiter"), UI.GRUEN)
 	_weiter.custom_minimum_size.y = 150
-	_weiter.add_theme_font_size_override("font_size", 40)
+	_weiter.add_theme_font_size_override("font_size", UI.SCHRIFT_SCHILD)
 	_weiter.pressed.connect(func() -> void: _tue(func() -> void: SchrittRegeln.weiter(r(), c())))
 	v.add_child(_weiter)
 

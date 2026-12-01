@@ -299,7 +299,6 @@ func test_theme_colours_come_from_palette() -> void:
 
 func test_pressed_button_looks_different() -> void:
 	var t := UI.thema()
-	var normal := t.get_stylebox("normal", "Button") as StyleBoxFlat
-	var gedrueckt := t.get_stylebox("pressed", "Button") as StyleBoxFlat
-	assert_true(normal.bg_color != gedrueckt.bg_color)
-	assert_true(normal.border_color != gedrueckt.border_color)
+	var normal := t.get_stylebox("normal", "Button") as StyleBoxTexture
+	var gedrueckt := t.get_stylebox("pressed", "Button") as StyleBoxTexture
+	assert_true(normal.texture != gedrueckt.texture)

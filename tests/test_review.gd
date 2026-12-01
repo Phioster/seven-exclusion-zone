@@ -334,7 +334,7 @@ func _dateien(ordner: String, endung: String, out: Array) -> void:
 ## Jedes Zeichen, das im Spiel vorkommen kann, muss die Schrift auch zeichnen koennen.
 ## Sonst erscheint auf dem Handy ein Kaestchen mit Zahlen.
 func test_font_can_draw_every_character_used() -> void:
-	var schrift := ThemeDB.fallback_font
+	var schrift := UI.schrift()
 	var dateien := []
 	for o in ["res://scenes", "res://core", "res://autoload"]:
 		_dateien(o, ".gd", dateien)

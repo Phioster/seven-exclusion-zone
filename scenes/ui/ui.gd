@@ -6,10 +6,16 @@ const KNOPF_HOEHE := 96
 const KNOPF_KLEIN := 72
 const ABSTAND := 16
 const RAND := 24
-const SCHRIFT := 28
-const SCHRIFT_KLEIN := 24
-const SCHRIFT_TITEL := 44
-const SCHRIFT_MINDEST := 18   ## kleiner wird Text nie
+## Schriftgroessen: nur diese fuenf. Auf dem Geraet des Spielers (Faktor 1,75) faellt jedes Schriftpixel
+## damit auf ganze Geraetepixel (3, 4, 5, 7, 10).
+const SCHRIFT_WINZIG := 17
+const SCHRIFT_KLEIN := 23
+const SCHRIFT := 29
+const SCHRIFT_SCHILD := 40
+const SCHRIFT_TITEL := 57
+const GROESSEN: Array[int] = [57, 40, 29, 23, 17]
+const THEMA_PFAD := "res://assets/ui/thema/"
+const SCHATTEN := Color("0e1110")
 
 const HINTERGRUND := Color("0e1110")
 const FLAECHE := Color("171c1a")
@@ -25,53 +31,77 @@ const BLAU := Color("5a7f9a")
 const ORANGE := Color("c9772e")
 
 static var _thema: Theme
-static var _titel_schrift: Font
+static var _schrift: Font
+static var _stile: Dictionary = {}
 
-## Schablonenschrift fuer Ueberschriften (Saira Stencil One, OFL).
+const SIGNALFARBEN := {"rot": ROT, "gelb": GELB, "tuerkis": TUERKIS, "gruen": GRUEN, "blau": BLAU, "orange": ORANGE}
+
+## Die Pixelschrift fuer alle Texte (Jersey 10, OFL).
+static func schrift() -> Font:
+	if _schrift == null:
+		var pfad := "res://assets/schrift/Jersey10-Regular.ttf"
+		_schrift = load(pfad) if ResourceLoader.exists(pfad) else ThemeDB.fallback_font
+	return _schrift
+
 static func titel_schrift() -> Font:
-	if _titel_schrift == null:
-		var pfad := "res://assets/schrift/SairaStencilOne-Regular.ttf"
-		_titel_schrift = load(pfad) if ResourceLoader.exists(pfad) else ThemeDB.fallback_font
-	return _titel_schrift
+	return schrift()
 
-static func _box(farbe: Color, rand := 14, kante := Color(0, 0, 0, 0)) -> StyleBoxFlat:
-	var b := StyleBoxFlat.new()
-	b.bg_color = farbe
-	b.set_corner_radius_all(2)
-	b.set_content_margin_all(rand)
-	if kante.a > 0.0:
-		b.set_border_width_all(2)
-		b.border_color = kante
-	return b
+## Neun-Felder-Stil aus einem Bild der Blech-Oberflaeche. Raender und Mitte werden gekachelt, nie gestreckt.
+## rand: Breite des festen Rahmens im Bild; innen: Abstand des Inhalts zur Kante.
+static func stil(bild: String, rand := 16, innen := 16) -> StyleBoxTexture:
+	var schluessel := "%s/%d/%d" % [bild, rand, innen]
+	if _stile.has(schluessel):
+		return _stile[schluessel]
+	var s := StyleBoxTexture.new()
+	var pfad := THEMA_PFAD + bild + ".png"
+	if ResourceLoader.exists(pfad):
+		s.texture = load(pfad)
+	s.set_texture_margin_all(rand)
+	s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	s.set_content_margin_all(innen)
+	_stile[schluessel] = s
+	return s
 
-## Knopf wie ein abgenutztes Blechschild: kantig, mit dickerer Unterkante.
-static func _schild(farbe: Color, kante: Color, gedrueckt := false) -> StyleBoxFlat:
-	var b := _box(farbe, 14, kante)
-	b.border_width_bottom = 2 if gedrueckt else 5
-	b.border_width_top = 5 if gedrueckt else 2
-	return b
+## Stil des Hauptknopfs: oben und unten sitzen die Warnstreifen im festen Rand.
+static func _haupt_stil(bild: String) -> StyleBoxTexture:
+	if _stile.has(bild):
+		return _stile[bild]
+	var s := stil(bild, 16, 16).duplicate() as StyleBoxTexture
+	s.texture_margin_top = 24
+	s.texture_margin_bottom = 24
+	s.content_margin_top = 28
+	s.content_margin_bottom = 28
+	_stile[bild] = s
+	return s
 
 static func thema() -> Theme:
 	if _thema != null:
 		return _thema
 	var t := Theme.new()
+	t.default_font = schrift()
 	t.default_font_size = SCHRIFT
 	t.set_color("font_color", "Label", TEXT)
 	for zustand in ["normal", "hover", "focus"]:
-		t.set_stylebox(zustand, "Button", _schild(FLAECHE_HELL, KANTE))
-	t.set_stylebox("pressed", "Button", _schild(Color("3c4841"), GELB, true))
-	t.set_stylebox("disabled", "Button", _schild(Color("171c1a"), Color("222a26")))
+		t.set_stylebox(zustand, "Button", stil("knopf"))
+	t.set_stylebox("pressed", "Button", stil("knopf_gedrueckt"))
+	t.set_stylebox("disabled", "Button", stil("knopf_gesperrt"))
 	t.set_color("font_color", "Button", TEXT)
 	t.set_color("font_pressed_color", "Button", TEXT)
 	t.set_color("font_hover_color", "Button", TEXT)
 	t.set_color("font_focus_color", "Button", TEXT)
 	t.set_color("font_disabled_color", "Button", TEXT_MATT)
 	t.set_color("icon_disabled_color", "Button", Color(1, 1, 1, 0.35))
-	t.set_stylebox("panel", "PanelContainer", _box(FLAECHE, 18, Color("222a26")))
-	t.set_stylebox("normal", "LineEdit", _box(Color("0e1110"), 16, KANTE))
-	t.set_stylebox("focus", "LineEdit", _box(Color("0e1110"), 16, GELB))
+	t.set_stylebox("panel", "PanelContainer", stil("blech", 16, 20))
+	t.set_stylebox("normal", "LineEdit", stil("mulde"))
+	t.set_stylebox("focus", "LineEdit", stil("mulde"))
 	t.set_color("font_color", "LineEdit", TEXT)
-	t.set_stylebox("background", "ProgressBar", _box(Color("0e1110"), 0))
+	t.set_stylebox("background", "ProgressBar", stil("mulde", 8, 0))
+	var trenner := stil("trenner", 0, 0).duplicate() as StyleBoxTexture
+	trenner.content_margin_top = 4
+	trenner.content_margin_bottom = 4
+	t.set_stylebox("separator", "HSeparator", trenner)
+	t.set_constant("separation", "HSeparator", 8)
 	t.set_constant("separation", "VBoxContainer", ABSTAND)
 	t.set_constant("separation", "HBoxContainer", ABSTAND)
 	_thema = t
@@ -91,36 +121,63 @@ static func knopf(text: String, name := "", gross := true) -> Button:
 		b.add_to_group("gross")
 	return b
 
-## Groesste Schriftgroesse, bei der das laengste Wort noch in die Breite passt.
-## So bricht ein langer Name nie mitten im Wort um.
-static func schrift_fuer(text: String, breite: float, groesse: int, schrift: Font = null) -> int:
-	var f := schrift if schrift != null else ThemeDB.fallback_font
-	var g := groesse
-	while g > SCHRIFT_MINDEST:
+## Groesste erlaubte Schriftgroesse (hoechstens "groesse", mindestens "mindest"), bei der das laengste Wort
+## noch in die Breite passt. So bricht ein langer Name nicht mitten im Wort um.
+static func schrift_fuer(text: String, breite: float, groesse: int, mindest := SCHRIFT_KLEIN) -> int:
+	var f := schrift()
+	for g in GROESSEN:
+		if g > groesse or g < mindest:
+			continue
 		var passt := true
 		for wort in text.replace("\n", " ").split(" ", false):
 			if f.get_string_size(wort, HORIZONTAL_ALIGNMENT_LEFT, -1, g).x > breite:
 				passt = false
 				break
 		if passt:
-			break
-		g -= 1
-	return g
+			return g
+	return mindest
 
+## Name der Signalfarbe, die einer Farbe am naechsten liegt ("rot", "blau" ...).
+static func signal_name(farbe: Color) -> String:
+	var bester := ""
+	var abstand := 99.0
+	for n in SIGNALFARBEN:
+		var s: Color = SIGNALFARBEN[n]
+		var d := absf(s.r - farbe.r) + absf(s.g - farbe.g) + absf(s.b - farbe.b)
+		if d < abstand:
+			abstand = d
+			bester = n
+	return bester
+
+## Lackiertes Blech in einer Signalfarbe.
 static func faerbe(b: Button, farbe: Color) -> Button:
+	var n := signal_name(farbe)
 	for zustand in ["normal", "hover", "focus"]:
-		b.add_theme_stylebox_override(zustand, _schild(farbe.darkened(0.5), farbe))
-	b.add_theme_stylebox_override("pressed", _schild(farbe.darkened(0.3), farbe.lightened(0.3), true))
+		b.add_theme_stylebox_override(zustand, stil("knopf_" + n))
+	b.add_theme_stylebox_override("pressed", stil("knopf_%s_gedrueckt" % n))
 	return b
 
-static func label(text: String, groesse := SCHRIFT, farbe := TEXT) -> Label:
+## Der eine wichtigste Knopf eines Bildschirms: graues Blech mit Warnstreifen.
+static func haupt(b: Button) -> Button:
+	for zustand in ["normal", "hover", "focus"]:
+		b.add_theme_stylebox_override(zustand, _haupt_stil("haupt"))
+	b.add_theme_stylebox_override("pressed", _haupt_stil("haupt_gedrueckt"))
+	b.add_theme_font_size_override("font_size", SCHRIFT_SCHILD)
+	b.add_to_group("haupt")
+	return b
+
+static func label(text: String, groesse := SCHRIFT, farbe := TEXT, schatten := true) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_font_size_override("font_size", groesse)
-	if groesse >= SCHRIFT_TITEL:
-		l.add_theme_font_override("font", titel_schrift())
 	l.add_theme_color_override("font_color", farbe)
+	if schatten:
+		# Versatz von einem Schriftpixel, damit der Schatten nie breiter ist als der Strich.
+		var v := maxi(2, roundi(groesse / 10.0))
+		l.add_theme_color_override("font_shadow_color", SCHATTEN)
+		l.add_theme_constant_override("shadow_offset_x", v)
+		l.add_theme_constant_override("shadow_offset_y", v)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return l
 
@@ -136,9 +193,19 @@ static func zeile(abstand := ABSTAND) -> HBoxContainer:
 	h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return h
 
-static func flaeche(inhalt: Control = null, farbe := FLAECHE) -> PanelContainer:
+## Flaeche aus Blech. Der Farbparameter ist nur noch fuer alte Aufrufe da.
+static func flaeche(inhalt: Control = null, _farbe := FLAECHE) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", _box(farbe, 18))
+	p.add_theme_stylebox_override("panel", stil("blech", 16, 20))
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if inhalt != null:
+		p.add_child(inhalt)
+	return p
+
+## Vertiefte, dunkle Flaeche fuer Text und Listen.
+static func mulde(inhalt: Control = null) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", stil("mulde", 16, 16))
 	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if inhalt != null:
 		p.add_child(inhalt)

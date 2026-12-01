@@ -286,12 +286,13 @@ func _laengstes_wort(b: Button) -> float:
 	return breit
 
 func test_font_shrinks_until_longest_word_fits() -> void:
-	var f := ThemeDB.fallback_font
-	var g := UI.schrift_fuer("Kleinkaliberpatronen ×15", 208.0, UI.SCHRIFT_KLEIN)
-	assert_true(g < UI.SCHRIFT_KLEIN)
-	assert_true(f.get_string_size("Kleinkaliberpatronen", HORIZONTAL_ALIGNMENT_LEFT, -1, g).x <= 208.0)
-	assert_eq(UI.schrift_fuer("Verband ×2", 208.0, UI.SCHRIFT_KLEIN), UI.SCHRIFT_KLEIN, "kurze Namen bleiben gross")
-	assert_eq(UI.schrift_fuer("Donaudampfschifffahrtsgesellschaftskapitaen", 208.0, UI.SCHRIFT_KLEIN), UI.SCHRIFT_MINDEST, "nie kleiner als lesbar")
+	var f := UI.schrift()
+	var breit := f.get_string_size("Kleinkaliberpatronen", HORIZONTAL_ALIGNMENT_LEFT, -1, UI.SCHRIFT).x
+	assert_eq(UI.schrift_fuer("Kleinkaliberpatronen ×15", breit - 1.0, UI.SCHRIFT), UI.SCHRIFT_KLEIN)
+	assert_eq(UI.schrift_fuer("Verband ×2", 208.0, UI.SCHRIFT), UI.SCHRIFT, "kurze Namen bleiben gross")
+	assert_eq(UI.schrift_fuer("Donaudampfschifffahrtsgesellschaftskapitaen", 60.0, UI.SCHRIFT), UI.SCHRIFT_KLEIN, "nie kleiner als lesbar")
+	assert_eq(UI.schrift_fuer("Donaudampfschifffahrtsgesellschaftskapitaen", 60.0, UI.SCHRIFT, UI.SCHRIFT_WINZIG), UI.SCHRIFT_WINZIG)
+	assert_eq(UI.schrift_fuer("Ja", 500.0, UI.SCHRIFT_KLEIN), UI.SCHRIFT_KLEIN, "nie groesser als verlangt")
 
 func test_no_trade_card_breaks_inside_a_word() -> void:
 	var m := await _main()
