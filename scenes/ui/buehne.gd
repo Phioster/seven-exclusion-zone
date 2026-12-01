@@ -15,7 +15,7 @@ const LICHT := {
 	"daemmerung": Color(0.72, 0.6, 0.62),
 	"nacht": Color(0.32, 0.38, 0.55),
 }
-const GEGNER_VERSATZ := 130.0
+const GEGNER_VERSATZ := 140.0
 
 var kopf: Label
 var _hintergrund: TextureRect
@@ -149,6 +149,7 @@ func _init() -> void:
 	add_child(kopf)
 	_kopfzeile = UI.label("", UI.SCHRIFT, UI.TEXT)
 	_kopfzeile.name = "kopfzeile"
+	_kopfzeile.add_theme_font_override("font", UI.titel_schrift())
 	_kopfzeile.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_kopfzeile.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	_kopfzeile.add_theme_constant_override("outline_size", 8)
@@ -174,7 +175,7 @@ func _ordne() -> void:
 	var x0 := _versatz()
 	_hintergrund.position = Vector2(x0, 0)
 	if _figur.texture != null:
-		_figur.position = Vector2(x0 + 44, HOEHE - 8 - _figur.size.y)
+		_figur.position = Vector2(x0 + 20, HOEHE - 8 - _figur.size.y)
 	for i in _gegner.size():
 		var b := _gegner[i]
 		var g := b.size
@@ -198,18 +199,19 @@ func zeige(z: Dictionary, sofort := false) -> void:
 		var g: Dictionary = gegner[i]
 		_gegner_index[i] = int(g.get("index", i))
 		var bild := b.get_node("bild") as TextureRect
-		var groesse := _stelle(bild, Bilder.hole("gegner", str(g.get("id", ""))))
+		var groesse := _stelle(bild, Bilder.gegner_bild(str(g.get("id", "")), _gegner_index[i]))
 		b.size = groesse
 		b.custom_minimum_size = groesse
 		var leben := b.get_node("leben") as ProgressBar
-		leben.position = Vector2(16, -22)
-		leben.size = Vector2(maxf(groesse.x - 32, 40), 14)
+		leben.position = Vector2((groesse.x - 110) / 2.0, -22)
+		leben.size = Vector2(110, 14)
 		leben.max_value = maxf(float(g.get("max", 1.0)), 0.001)
 		leben.value = float(g.get("leben", 0.0))
 		var schild := b.get_node("name") as Label
 		schild.text = str(g.get("name", ""))
-		schild.position = Vector2(0, -52)
-		schild.size = Vector2(groesse.x, 28)
+		# Der mittlere Name sitzt hoeher, damit sich die Namen nicht verdecken.
+		schild.position = Vector2(-40, -52 - (26 if i == 1 else 0))
+		schild.size = Vector2(groesse.x + 80, 28)
 	_ordne()
 	_licht.color = LICHT.get(str(z.get("licht", "tag")), Color.WHITE)
 	var wetter := str(z.get("wetter", "klar"))

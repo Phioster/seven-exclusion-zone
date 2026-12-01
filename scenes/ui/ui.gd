@@ -24,6 +24,14 @@ const BLAU := Color("5a7f9a")
 const ORANGE := Color("c9772e")
 
 static var _thema: Theme
+static var _titel_schrift: Font
+
+## Schablonenschrift fuer Ueberschriften (Saira Stencil One, OFL).
+static func titel_schrift() -> Font:
+	if _titel_schrift == null:
+		var pfad := "res://assets/schrift/SairaStencilOne-Regular.ttf"
+		_titel_schrift = load(pfad) if ResourceLoader.exists(pfad) else ThemeDB.fallback_font
+	return _titel_schrift
 
 static func _box(farbe: Color, rand := 14, kante := Color(0, 0, 0, 0)) -> StyleBoxFlat:
 	var b := StyleBoxFlat.new()
@@ -93,6 +101,8 @@ static func label(text: String, groesse := SCHRIFT, farbe := TEXT) -> Label:
 	l.text = text
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.add_theme_font_size_override("font_size", groesse)
+	if groesse >= SCHRIFT_TITEL:
+		l.add_theme_font_override("font", titel_schrift())
 	l.add_theme_color_override("font_color", farbe)
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return l
