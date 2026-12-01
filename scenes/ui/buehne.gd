@@ -176,6 +176,7 @@ func _stelle(t: TextureRect, tex: Texture2D, pixel := PIXEL) -> Vector2:
 
 func _ordne() -> void:
 	var x0 := _versatz()
+	_kopfzeile.position = Vector2(x0 + UI.RAND, 52 if _leiste.visible else 12)
 	_hintergrund.position = Vector2(x0, 0)
 	if _figur.texture != null:
 		_figur.position = Vector2(x0 + 20, HOEHE - 8 - _figur.size.y)
@@ -203,7 +204,7 @@ func zeige(z: Dictionary, sofort := false) -> void:
 		_gegner_index[i] = int(g.get("index", i))
 		var bild := b.get_node("bild") as TextureRect
 		# Zu dritt stehen die Gegner etwas kleiner, damit sie nebeneinander passen und die Figur frei bleibt.
-		var groesse := _stelle(bild, Bilder.gegner_bild(str(g.get("id", "")), _gegner_index[i]), PIXEL_ENG if gegner.size() >= 3 else PIXEL)
+		var groesse := _stelle(bild, Bilder.gegner_bild(str(g.get("id", "")), int(g.get("variante", 0))), PIXEL_ENG if gegner.size() >= 3 else PIXEL)
 		b.custom_minimum_size = groesse
 		b.size = groesse
 		var leben := b.get_node("leben") as ProgressBar
@@ -230,7 +231,7 @@ func zeige(z: Dictionary, sofort := false) -> void:
 	var name_text := str(z.get("ort_name", ""))
 	_kopfzeile.text = name_text
 	_kopfzeile.visible = name_text != ""
-	_kopfzeile.position = Vector2(_versatz() + UI.RAND, 52 if _leiste.visible else 12)
+	_ordne()
 	if ort != _ort and _ort != "" and not sofort and bewegt and is_inside_tree():
 		_blende_ueber()
 	_ort = ort

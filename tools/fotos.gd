@@ -92,6 +92,10 @@ func _lauf() -> void:
 	m.aktuell.aktualisiere()
 	await _foto("20_kampf")
 	m.raid.kampf = {}
+	Kampf.beginne(m.raid, c, ["bewohner", "bewohner"])
+	m.aktuell.aktualisiere()
+	await _foto("22_kampf_zwei")
+	m.raid.kampf = {}
 	EreignisRegeln.beginne("fund", m.raid, c)
 	m.aktuell.aktualisiere()
 	await _foto("21_beute")

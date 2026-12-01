@@ -465,3 +465,68 @@ func test_back_gesture_leaves_perk_and_trader_screens() -> void:
 		m.zurueck()
 		await frames(2)
 		assert_eq(m.aktuell_name, "basis", str(ziel[0]))
+
+# --- Schlusspruefung Abschnitt 3 ---
+
+func test_font_licence_is_exported() -> void:
+	var t := FileAccess.get_file_as_string("res://export_presets.cfg")
+	assert_true(t.contains("assets/schrift/*.txt"), "OFL-Text muss mit in die APK")
+	assert_true(FileAccess.file_exists("res://assets/schrift/OFL.txt"))
+
+func test_place_name_follows_stage_on_wide_screen() -> void:
+	var host := Control.new()
+	host.size = Vector2(900, 1280)
+	spawn(host)
+	var b := Buehne.new()
+	var z := BuehneZustand.basis("streuner")
+	b.zeige(z, true)   # wie in der Basis: vor dem ersten Anordnen
+	host.add_child(b)
+	b.size = Vector2(900, 400)
+	await frames(2)
+	assert_almost_eq((b.get_node("kopfzeile") as Control).position.x, 90.0 + UI.RAND, 0.5)
+
+func test_tapping_enemy_keeps_fight_inventory_open() -> void:
+	var m := await _main()
+	m.raid = SchrittRegeln.start(m.charakter, 7, 4)
+	m.zeige("raid")
+	Kampf.beginne(m.raid, m.charakter, ["hund", "hund"])
+	m.aktuell.aktualisiere()
+	await frames(2)
+	_k(m, "k_item").pressed.emit()
+	await frames(1)
+	assert_true(_n(m, "Inventar") != null)
+	_k(m, "gegner_1").pressed.emit()
+	await frames(1)
+	assert_true(_n(m, "Inventar") != null, "Zielwahl darf das Inventar nicht schliessen")
+	assert_eq(m.aktuell.ziel(), 1)
+
+func test_auto_fight_clears_chosen_target() -> void:
+	var m := await _main()
+	m.raid = SchrittRegeln.start(m.charakter, 7, 4)
+	m.zeige("raid")
+	Kampf.beginne(m.raid, m.charakter, ["hund", "hund"])
+	m.aktuell.aktualisiere()
+	await frames(2)
+	_k(m, "gegner_1").pressed.emit()
+	assert_eq(m.aktuell.ziel(), 1)
+	_k(m, "k_auto").pressed.emit()
+	await frames(1)
+	assert_eq(m.aktuell.ziel(), -1, "Auto waehlt selbst; ein stehender Rahmen wuerde taeuschen")
+	m.raid.kampf.auto = false
+
+func test_same_enemies_get_different_variants_even_when_not_adjacent() -> void:
+	var c := Charakter.neu("T", "streuner", false)
+	var r := SchrittRegeln.start(c, 7, 1)
+	Kampf.beginne(r, c, ["pluenderer", "hund", "pluenderer"])
+	var g: Array = BuehneZustand.aus(r, c).gegner
+	assert_eq(g[0].variante, 0)
+	assert_eq(g[1].variante, 0)
+	assert_eq(g[2].variante, 1)
+	assert_true(Bilder.gegner_bild("pluenderer", 0) != Bilder.gegner_bild("pluenderer", 1))
+
+func test_old_save_inside_place_event_shows_the_place() -> void:
+	var c := Charakter.neu("T", "streuner", false)
+	var r := SchrittRegeln.start(c, 7, 1)
+	EreignisRegeln.ort(r, c, "bahnhof")
+	r.ort_bild = ""   # so kommt ein Spielstand aus 0.2 an
+	assert_eq(BuehneZustand.aus(r, c).ort, "bahnhof")

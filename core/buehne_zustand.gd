@@ -22,12 +22,19 @@ static func licht(minuten: int) -> String:
 static func aus(r: Raid, c: Charakter) -> Dictionary:
 	var gegner := []
 	var liste: Array = r.kampf.get("gegner", [])
+	var gesehen := {}   ## Art -> wie viele davon schon im Kampf standen; bestimmt die Bildvariante
 	for i in liste.size():
 		var g: Dictionary = liste[i]
+		var id := str(g.get("id", ""))
+		var variante := int(gesehen.get(id, 0))
+		gesehen[id] = variante + 1
 		if float(g.get("leben", 0.0)) > 0.0 and gegner.size() < MAX_GEGNER:
-			gegner.append({"index": i, "id": str(g.get("id", "")), "name": str(g.get("name", "")),
+			gegner.append({"index": i, "id": id, "variante": variante, "name": str(g.get("name", "")),
 				"leben": float(g.leben), "max": float(g.get("max", g.leben))})
 	var ort := r.ort_bild
+	# Spielstaende von vor Version 0.3 kennen das Anzeigefeld nicht; ein offenes Ortsereignis nennt den Ort trotzdem.
+	if ort == "" and str(r.offen.get("typ", "")) == "ort":
+		ort = str((r.offen.get("daten", {}) as Dictionary).get("ort", ""))
 	return {
 		"ort": ort if ort != "" else "weg_%02d" % r.sektion,
 		"figur": c.paket,

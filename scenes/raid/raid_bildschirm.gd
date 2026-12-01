@@ -33,7 +33,9 @@ func ziel() -> int:
 
 func _waehle_ziel(index: int) -> void:
 	_ziel = -1 if _ziel == index else index
-	aktualisiere()
+	# Nur die Markierung neu setzen: ein voller Neuaufbau wuerde ein offenes Kampf-Inventar schliessen.
+	_pruefe_ziel()
+	_buehne.markiere(_ziel)
 
 ## Oberkante fuer Fenster, die die Buehne frei lassen.
 func _unter_buehne() -> float:
@@ -322,6 +324,8 @@ func _auto_umschalten() -> void:
 	var an := not bool(r().kampf.get("auto", false))
 	r().kampf.auto = an
 	_auto_meldung = ""
+	if an:
+		_ziel = -1   # Auto waehlt sein Ziel selbst
 	if an:
 		_timer.start()
 	else:

@@ -10,7 +10,7 @@ func test_name() -> void:
 
 func test_export_includes_data() -> void:
 	var t := FileAccess.get_file_as_string("res://export_presets.cfg")
-	assert_true(t.contains('include_filter="data/*.json,data/**/*.json"'))
+	assert_true(t.contains('include_filter="data/*.json,data/**/*.json,'))
 	assert_true(t.contains('package/unique_name="org.phioster.sevenzone"'))
 
 func test_main_scene_loads() -> void:
