@@ -7,6 +7,7 @@ var _geld: Label
 var _meldung: Label
 var _liste: VBoxContainer
 var _roll: ScrollContainer
+var _gitter: GridContainer   ## Karten-Raster, in das _reihe gerade einfuegt
 
 func c() -> Charakter:
 	return main.charakter
@@ -32,16 +33,32 @@ func _ready() -> void:
 	v.add_child(zu)
 	zeige()
 
-func _reihe(text: String, name: String, bei: Callable, aktiv := true, farbe := Color(0, 0, 0, 0)) -> void:
+## Beginnt ein zweispaltiges Raster aus Karten (Bild links, Text rechts).
+func _raster(name: String) -> void:
+	_gitter = GridContainer.new()
+	_gitter.name = name
+	_gitter.columns = 2
+	_gitter.add_theme_constant_override("h_separation", 8)
+	_gitter.add_theme_constant_override("v_separation", 8)
+	_gitter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_gitter.mouse_filter = Control.MOUSE_FILTER_PASS
+	_liste.add_child(_gitter)
+
+func _reihe(text: String, name: String, bei: Callable, aktiv := true, farbe := Color(0, 0, 0, 0), item_id := "") -> void:
 	var b := UI.knopf(text, name, false)
 	b.mouse_filter = Control.MOUSE_FILTER_PASS
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size.y = 84
+	b.custom_minimum_size.y = 112
+	b.add_theme_font_size_override("font_size", UI.SCHRIFT_KLEIN)
+	if Bilder.hat("item", item_id):
+		b.icon = Bilder.hole("item", item_id)
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", 80)
 	b.disabled = not aktiv
 	if farbe.a > 0.0 and aktiv:
 		UI.faerbe(b, farbe)
 	b.pressed.connect(bei)
-	_liste.add_child(b)
+	_gitter.add_child(b)
 
 func _kopf(text: String, name: String, farbe := UI.TEXT_MATT) -> void:
 	var l := UI.label(text, UI.SCHRIFT_KLEIN, farbe)
@@ -62,17 +79,19 @@ func zeige() -> void:
 	_geld.text = "Bargeld: %d" % geld
 	_kopf("Angebot – antippen zum Kaufen", "kopf_angebot", UI.BLAU.lightened(0.3))
 	var angebot := Handel.angebot(c(), haendler_id)
+	_raster("raster_angebot")
 	for i in angebot.size():
 		var a: Dictionary = angebot[i]
 		var name := str(Daten.item(str(a.id)).get("name", a.id))
 		if int(a.pack) > 1:
 			name += " ×%d" % int(a.pack)
 		var text := "+ %s\n%d Bargeld · %s" % [name, int(a.preis), "noch %d" % int(a.n) if int(a.n) > 0 else "ausverkauft"]
-		_reihe(text, "kauf_%d" % i, _kaufe.bind(str(a.id)), int(a.n) > 0 and geld >= int(a.preis), UI.BLAU)
+		_reihe(text, "kauf_%d" % i, _kaufe.bind(str(a.id)), int(a.n) > 0 and geld >= int(a.preis), UI.BLAU, str(a.id))
 	_liste.add_child(HSeparator.new())
 	var inv := c().inventar
 	_kopf("Dein Rucksack (Plätze %d/%d) – antippen zum Verkaufen" % [inv.stapel.size(), inv.plaetze()], "kopf_meins")
 	var etwas := false
+	_raster("raster_verkauf")
 	for i in inv.stapel.size():
 		var s := inv.stapel[i]
 		var einzel := Handel.verkaufspreis(c(), haendler_id, s, s.n)
@@ -80,7 +99,7 @@ func zeige() -> void:
 			continue
 		etwas = true
 		_reihe("%s\nbringt %d Bargeld%s" % [InventarPanel.zeile_text(s).split("\n")[0], einzel, " · Raidfund" if s.herkunft == "fund" else ""],
-			"verkauf_%d" % i, _frage_verkauf.bind(i))
+			"verkauf_%d" % i, _frage_verkauf.bind(i), true, Color(0, 0, 0, 0), s.id)
 	if not etwas:
 		_kopf("Du hast nichts dabei, was er nimmt. Sachen aus dem Lager musst du erst in den Rucksack holen.", "kopf_nichts")
 

@@ -8,6 +8,8 @@ signal kampf_item(index: int)
 
 const PLATZ_NAMEN := {"waffe": "Waffe", "nahkampf": "Nahkampf", "helm": "Kopf", "weste": "Körper", "rucksack": "Rucksack"}
 
+const FACH := 124   ## fuenf Faecher plus Rollbalken passen in die Inhaltsbreite
+
 var main: Node
 var modus := "raid"
 var oben := 0.0             ## ab hier beginnt das Fenster (laesst z. B. die Buehne frei)
@@ -72,7 +74,7 @@ func _teil(name: String, knoten: Control) -> Control:
 	return knoten
 
 func _raster_teil(name: String, praefix: String, bei: Callable) -> void:
-	var g := Raster.new(5, 128, praefix)
+	var g := Raster.new(5, FACH, praefix)
 	g.gewaehlt.connect(bei)
 	_teil(name, g)
 
@@ -109,8 +111,11 @@ func _baue_liste() -> void:
 			_raster_teil("raster_lager", "lager", _aus_lager)
 			_teil("lager_leer", UI.label("Das Lager ist leer.", UI.SCHRIFT_KLEIN, UI.TEXT_MATT))
 			_teil("trenner", HSeparator.new())
-		angelegt.call()
-		meins.call()
+			meins.call()
+			angelegt.call()
+		else:
+			angelegt.call()
+			meins.call()
 
 ## Die Figur in der Mitte, links Waffen, rechts Kleidung und Rucksack.
 func _baue_ausruestung() -> Control:
@@ -213,7 +218,9 @@ func zeige() -> void:
 			_alles.disabled = beute.is_empty()
 	if modus == "lager":
 		(_teile.kopf_lager as Label).text = "Im Lager %d/%d – antippen holt es in den Rucksack" % [c().lager.size(), Charakter.LAGER_PLAETZE]
-		(_teile.raster_lager as Raster).zeige(c().lager, Charakter.LAGER_PLAETZE, UI.BLAU)
+		# Nur so viele Reihen wie noetig plus eine freie, damit der Rucksack darunter in Sicht bleibt.
+		var reihen := int(ceil((c().lager.size() + 1) / 5.0)) + 1
+		(_teile.raster_lager as Raster).zeige(c().lager, mini(reihen * 5, Charakter.LAGER_PLAETZE), UI.BLAU)
 		(_teile.lager_leer as Control).visible = c().lager.is_empty()
 	var platz := "Plätze %d/%d · %.1f/%.1f kg%s" % [inv.stapel.size(), inv.plaetze(), inv.gewicht(), inv.tragkraft(),
 		" · überladen" if inv.ist_langsam() else ""]

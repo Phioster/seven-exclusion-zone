@@ -250,3 +250,27 @@ func test_level_up_box_names_new_trader_goods() -> void:
 	var m := await _main()
 	await _beende_raid(m, Erfahrung.fuer_level(2))
 	assert_true((_n(m, "aufstieg_text") as Label).text.contains("Neu bei den Händlern"))
+
+
+# --- Haendler als Karten-Raster ---
+
+func test_offer_cards_stand_in_two_columns() -> void:
+	var m := await _main()
+	m.zeige("handel", {"haendler": "kraemer"})
+	await frames(2)
+	var a := _k(m, "kauf_0")
+	var b := _k(m, "kauf_1")
+	assert_true(a.get_parent() is GridContainer and a.get_parent().name == "raster_angebot")
+	assert_almost_eq(a.global_position.y, b.global_position.y, 0.5)
+	assert_true(b.global_position.x > a.global_position.x + 200.0)
+	assert_eq(a.mouse_filter, Control.MOUSE_FILTER_PASS)
+	assert_eq(pruefe_layout(m, Vector2(720, 1280)), "")
+
+func test_offer_card_shows_item_image_when_there_is_one() -> void:
+	var m := await _main()
+	m.zeige("handel", {"haendler": "kraemer"})
+	await frames(2)
+	var angebot := Handel.angebot(m.charakter, "kraemer")
+	for i in angebot.size():
+		var id := str(angebot[i].id)
+		assert_eq(_k(m, "kauf_%d" % i).icon != null, Bilder.hat("item", id), id)

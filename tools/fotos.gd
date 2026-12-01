@@ -33,6 +33,12 @@ func _lauf() -> void:
 	m.neuer_charakter(0, "Erna", "streuner", false)
 	await _foto("03_basis")
 	var c: Charakter = m.charakter
+	c.lager.append(ItemStack.make("armbanduhr"))
+	c.lager.append(ItemStack.make("verband", 3))
+	(m.find_child("lager", true, false) as Button).pressed.emit()
+	await _foto("04_lager")
+	(m.find_child("schliessen", true, false) as Button).pressed.emit()
+	await _warte(2)
 	c.inventar.add("verband", 2)
 	c.inventar.add("fischkonserve", 1)
 	m.raid = SchrittRegeln.start(c, 7, 4)
@@ -41,6 +47,12 @@ func _lauf() -> void:
 		m.raid.schreibe("Du gehst weiter. Der Wind treibt Staub ueber die Strasse.")
 	m.aktuell.aktualisiere()
 	await _foto("10_raid_weg_tag")
+	c.inventar.add("werkzeugkasten", 1)
+	c.inventar.stapel[c.inventar.stapel.size() - 1].als_fund()
+	(m.find_child("rucksack", true, false) as Button).pressed.emit()
+	await _foto("15_rucksack")
+	(m.find_child("schliessen", true, false) as Button).pressed.emit()
+	await _warte(2)
 	EreignisRegeln.ort(m.raid, c, "arbeitersiedlung")
 	m.raid.offen = {}
 	m.raid.wetter = "nebel"
