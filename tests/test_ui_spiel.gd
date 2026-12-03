@@ -98,6 +98,8 @@ func test_stash_window_moves_items_both_ways() -> void:
 	assert_eq((_gespeichert(m).charakter as Charakter).lager.size(), 1)
 	_k(m, "lager_0").pressed.emit()
 	await frames(1)
+	_k(m, "akt_holen").pressed.emit()
+	await frames(1)
 	assert_eq(c.lager.size(), 0)
 	assert_eq(c.inventar.stapel.size(), n)
 	_k(m, "aus_weste").pressed.emit()
@@ -871,3 +873,166 @@ func test_equipped_weapon_actions_show_its_damage() -> void:
 		(_n(m, "aus_waffe") as Button).pressed.emit()
 		await frames(1)
 		assert_true((_n(m, "daten") as Label).text.contains("Schaden"))
+
+# --- Lager: direkt benutzen; Ziehen und Ablegen ---
+
+func _lager_fenster() -> Array:
+	var m := await _main()
+	var c: Charakter = m.charakter
+	c.lager.append(ItemStack.make("dosenbohnen", 2))
+	c.lager.append(ItemStack.make("beil"))
+	_k(m, "lager").pressed.emit()
+	await frames(2)
+	return [m, c, _n(m, "Inventar") as InventarPanel]
+
+func _inv_index(c: Charakter, id: String) -> int:
+	for i in c.inventar.stapel.size():
+		if c.inventar.stapel[i].id == id:
+			return i
+	return -1
+
+func test_stash_items_can_be_used_without_moving_them() -> void:
+	var a := await _lager_fenster()
+	var m: Control = a[0]
+	var c: Charakter = a[1]
+	c.werte.hunger = 30.0
+	var im_rucksack := c.inventar.count_of("dosenbohnen")
+	_k(m, "lager_0").pressed.emit()
+	await frames(1)
+	assert_true((_n(m, "detail") as Label).text.begins_with("Dosenbohnen"))
+	_k(m, "akt_benutzen").pressed.emit()
+	await frames(1)
+	assert_true(c.werte.hunger > 30.0)
+	assert_eq(c.lager[0].n, 1)
+	assert_eq(c.inventar.count_of("dosenbohnen"), im_rucksack)
+	assert_eq((_gespeichert(m).charakter as Charakter).lager[0].n, 1)
+	_k(m, "lager_0").pressed.emit()
+	await frames(1)
+	c.werte.hunger = 30.0
+	_k(m, "akt_benutzen").pressed.emit()
+	await frames(1)
+	assert_eq(c.lager.size(), 1, "der leere Stapel ist weg")
+	assert_eq(c.lager[0].id, "beil")
+
+func test_stash_weapon_shows_its_damage_before_taking_it() -> void:
+	var a := await _lager_fenster()
+	var m: Control = a[0]
+	_k(m, "lager_1").pressed.emit()
+	await frames(1)
+	assert_true((_n(m, "daten") as Label).text.contains("Schaden 20"))
+	assert_true(_k(m, "akt_benutzen") == null)
+
+func test_dropping_moves_between_backpack_and_stash() -> void:
+	var a := await _lager_fenster()
+	var c: Charakter = a[1]
+	var p: InventarPanel = a[2]
+	var n := c.inventar.stapel.size()
+	p.lasse_fallen("lager", 1, "inv", 3)
+	assert_eq(c.lager.size(), 1)
+	assert_eq(_inv_index(c, "beil"), n)
+	p.lasse_fallen("inv", n, "lager", 7)
+	assert_eq(c.inventar.stapel.size(), n)
+	assert_eq(c.lager.size(), 2)
+	assert_eq((_gespeichert(a[0]).charakter as Charakter).lager.size(), 2)
+
+func test_dropping_on_a_quick_slot_assigns_it() -> void:
+	var a := await _lager_fenster()
+	var c: Charakter = a[1]
+	var p: InventarPanel = a[2]
+	for i in Charakter.SCHNELL_PLAETZE:
+		c.schnell[i] = ""
+	p.lasse_fallen("inv", _inv_index(c, "verband"), "schnell", 4)
+	assert_eq(c.schnell[4], "verband")
+	p.lasse_fallen("inv", _inv_index(c, "wasser"), "schnell", 4)
+	assert_eq(c.schnell[4], "wasser")
+	assert_false(c.schnell_hat("verband"), "ein Fach haelt genau eine Art")
+	p.lasse_fallen("inv", _inv_index(c, "verband"), "schnell", 0)
+	p.lasse_fallen("inv", _inv_index(c, "verband"), "schnell", 4)
+	assert_eq(c.schnell[4], "verband")
+	assert_eq(c.schnell[0], "wasser", "liegt die Art schon woanders, tauschen die Faecher")
+	p.lasse_fallen("schnell", 4, "schnell", 2)
+	assert_eq(c.schnell[2], "verband")
+	p.lasse_fallen("schnell", 2, "", -1)
+	assert_false(c.schnell_hat("verband"), "aus der Leiste gezogen")
+	p.lasse_fallen("inv", _inv_index(c, "muni_9mm"), "schnell", 5)
+	assert_eq(c.schnell[5], "")
+	assert_true((p.find_child("meldung", true, false) as Label).text.contains("Schnellfach"))
+	p.lasse_fallen("lager", 0, "schnell", 5)
+	assert_eq(c.schnell[5], "", "aus dem Lager geht es nicht direkt aufs Schnellfach")
+
+func test_dropping_equips_unequips_and_reorders() -> void:
+	var a := await _lager_fenster()
+	var c: Charakter = a[1]
+	var p: InventarPanel = a[2]
+	p.lasse_fallen("lager", 1, "inv", 0)
+	var alt: ItemStack = c.inventar.nahkampf
+	p.lasse_fallen("inv", _inv_index(c, "beil"), "aus", "nahkampf")
+	assert_eq(c.inventar.nahkampf.id, "beil")
+	p.lasse_fallen("aus", "nahkampf", "inv", 2)
+	assert_true(c.inventar.nahkampf == null)
+	assert_true(_inv_index(c, "beil") >= 0)
+	if alt != null:
+		assert_true(_inv_index(c, alt.id) >= 0)
+	var erste := c.inventar.stapel[0].id
+	var zweite := c.inventar.stapel[1].id
+	p.lasse_fallen("inv", 0, "inv", 1)
+	assert_eq(c.inventar.stapel[0].id, zweite)
+	assert_eq(c.inventar.stapel[1].id, erste)
+	var vorher := c.inventar.stapel.size()
+	p.lasse_fallen("inv", _inv_index(c, "verband"), "aus", "waffe")
+	assert_eq(c.inventar.stapel.size(), vorher, "ein Verband laesst sich nicht anlegen")
+	p.lasse_fallen("inv", 0, "", -1)
+	assert_eq(c.inventar.stapel.size(), vorher, "ins Leere fallen lassen aendert nichts")
+
+func _maus(m: Control, ort: Vector2, gedrueckt: bool) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = MOUSE_BUTTON_LEFT
+	e.pressed = gedrueckt
+	e.position = ort
+	e.global_position = ort
+	m.get_viewport().push_input(e, true)
+
+func _maus_nach(m: Control, ort: Vector2) -> void:
+	var e := InputEventMouseMotion.new()
+	e.position = ort
+	e.global_position = ort
+	e.button_mask = MOUSE_BUTTON_MASK_LEFT
+	m.get_viewport().push_input(e, true)
+
+func test_hold_and_drag_with_the_finger_moves_an_item() -> void:
+	var a := await _lager_fenster()
+	var m: Control = a[0]
+	var c: Charakter = a[1]
+	var p: InventarPanel = a[2]
+	var von := _k(m, "lager_1")
+	var nach := _k(m, "inv_%d" % c.inventar.stapel.size())
+	var start := von.get_global_rect().get_center()
+	var ziel := nach.get_global_rect().get_center()
+	_maus(m, start, true)
+	await tree.create_timer(Fach.HALTE_ZEIT + 0.15).timeout
+	assert_true(p.get_node_or_null("geist") != null, "nach dem Halten haengt das Bild am Finger")
+	_maus_nach(m, ziel)
+	await frames(1)
+	_maus(m, ziel, false)
+	await tree.create_timer(0.15).timeout
+	assert_true(_inv_index(c, "beil") >= 0, "das Beil liegt im Rucksack")
+	assert_eq(c.lager.size(), 1)
+	assert_true(_n(m, "Aktionen") == null, "das Loslassen zaehlt nicht als Tipp")
+	assert_true(p.get_node_or_null("geist") == null)
+
+func test_short_tap_and_swipe_do_not_start_a_drag() -> void:
+	var a := await _lager_fenster()
+	var m: Control = a[0]
+	var p: InventarPanel = a[2]
+	var ort := _k(m, "lager_1").get_global_rect().get_center()
+	_maus(m, ort, true)
+	await frames(2)
+	_maus(m, ort, false)
+	await tree.create_timer(Fach.HALTE_ZEIT + 0.15).timeout
+	assert_true(p.get_node_or_null("geist") == null, "ein kurzer Tipp zieht nicht")
+	UI.schliesse(p, "Aktionen")
+	_maus(m, ort, true)
+	_maus_nach(m, ort + Vector2(0, 60))
+	await tree.create_timer(Fach.HALTE_ZEIT + 0.15).timeout
+	assert_true(p.get_node_or_null("geist") == null, "ein Wischen rollt die Liste und zieht nicht")
+	_maus(m, ort + Vector2(0, 60), false)

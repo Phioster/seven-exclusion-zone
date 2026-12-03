@@ -9,6 +9,8 @@
 
 ## Stand
 
+Version 0.3.8: Gegenstände lassen sich halten und ziehen (zwischen Rucksack, Lager, Beute, Ausrüstung und Schnellfächern, auch zum Umsortieren); ein Tipp auf einen Gegenstand im Lager zeigt seine Werte und Aktionen, Essen, Trinken und Medizin lassen sich direkt aus dem Lager benutzen.
+
 Version 0.3.7: nach einem Fund kommt im nächsten Schritt kein weiterer; Waffen, Kleidung und Taschen zeigen ihre Werte (Schaden, Treffer, Schutz, Plätze) im Rucksack und beim Händler; der Rucksack zeigt Schnellfächer und Zustand; ein einfacher Verband und Schlaf machen aus einer starken Blutung eine leichte, Hunde verursachen keine starke Blutung mehr, Druckverbände gibt es ab Level 1.
 
 Version 0.3.6: Wertefarben nach Erwartung (Strahlung gelb, Wärme feuerrot, Energie grün), Startbildschirm mit Titelschild und dem Logo wieder in der Schablonenschrift Saira Stencil One (SIL Open Font License, siehe `assets/schrift/OFL-Saira.txt`), Medaillen für alle 35 Perks in der Liste und im Detailfenster.

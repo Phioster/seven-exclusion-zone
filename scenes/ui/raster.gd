@@ -3,6 +3,7 @@ extends GridContainer
 ## Inventar als Raster: ein Fach pro Platz, belegte Faecher zeigen ihren Stapel.
 
 signal gewaehlt(index: int)
+signal gehalten(fach: Fach)
 
 const ABSTAND := 8
 
@@ -28,6 +29,9 @@ func zeige(stapel: Array, plaetze: int, rand := Color(0, 0, 0, 0)) -> void:
 		var i := get_child_count()
 		var f := Fach.new(kante)
 		f.name = "%s_%d" % [praefix, i]
+		f.zone = praefix
+		f.platz = i
+		f.gehalten.connect(func(x: Fach) -> void: gehalten.emit(x))
 		f.pressed.connect(func() -> void:
 			if not f.leer():
 				gewaehlt.emit(i))

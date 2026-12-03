@@ -76,6 +76,28 @@ static func ins_inventar(c: Charakter, lager_index: int) -> int:
 		c.lager.remove_at(lager_index)
 	return genommen
 
+## Isst, trinkt oder verbindet direkt aus dem Lager. Gibt den Namen zurueck, "" wenn es nichts bringt.
+static func benutze(c: Charakter, lager_index: int, rng: Rng) -> String:
+	if lager_index < 0 or lager_index >= c.lager.size():
+		return ""
+	var s := c.lager[lager_index]
+	var name := c.benutze_stapel(s, rng)
+	if s.n <= 0:
+		c.lager.remove_at(lager_index)
+	return name
+
+## Ordnet um: der Stapel wandert an die Stelle "nach" (hinter dem Ende = ans Ende).
+static func verschiebe(liste: Array, von: int, nach: int) -> void:
+	if von < 0 or von >= liste.size() or nach < 0 or von == nach:
+		return
+	var s: Variant = liste[von]
+	if nach < liste.size():
+		liste[von] = liste[nach]
+		liste[nach] = s
+	else:
+		liste.remove_at(von)
+		liste.append(s)
+
 ## bis: "morgen" (06:00) oder "abend" (20:00), jeweils der naechste Zeitpunkt.
 static func schlafen(c: Charakter, bis: String) -> void:
 	var ziel := MORGEN if bis == "morgen" else ABEND

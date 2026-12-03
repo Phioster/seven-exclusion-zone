@@ -4,6 +4,7 @@ extends HBoxContainer
 ## Kennt keine Regeln – meldet nur, welches Fach getippt wurde.
 
 signal getippt(platz: int)
+signal gehalten(fach: Fach)
 
 var _faecher: Array[Fach] = []
 
@@ -17,6 +18,9 @@ func _init(praefix := "schnell", kante := 100) -> void:
 		f.name = "%s_%d" % [praefix, i]
 		f.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		f.pressed.connect(func() -> void: getippt.emit(i))
+		f.zone = "schnell"
+		f.platz = i
+		f.gehalten.connect(func(x: Fach) -> void: gehalten.emit(x))
 		add_child(f)
 		_faecher.append(f)
 

@@ -2,8 +2,17 @@ class_name Fach
 extends Button
 ## Ein Fach im Inventar-Raster: Bild, Menge, Zustand und Raidfund-Ecke eines Stapels.
 
+## Gehalten statt getippt: das Fach will gezogen werden.
+signal gehalten(fach: Fach)
+
+const HALTE_ZEIT := 0.28      ## Sekunden, bis aus dem Druck ein Ziehen wird
+const HALTE_SPIEL := 14.0     ## so weit darf der Finger dabei wandern, sonst ist es ein Wischen
 
 var stapel: ItemStack
+var zone := ""                ## wozu das Fach gehoert ("inv", "lager", ...); leer = nicht ziehbar
+var platz: Variant = -1       ## Index im Raster oder Name des Ausruestungsplatzes
+var _druck := 0               ## zaehlt jeden Druck, damit ein alter Zeitgeber nichts ausloest
+var _druck_ort := Vector2.ZERO
 var _bild: TextureRect
 var _kurz: Label
 var _menge: Label
@@ -91,6 +100,19 @@ func _init(kante := 128) -> void:
 	_wahl.add_theme_stylebox_override("panel", _kasten(Color(0, 0, 0, 0), UI.TEXT, 4))
 	add_child(UI.fuelle(_wahl))
 	zeige(null)
+
+func _gui_input(e: InputEvent) -> void:
+	if e is InputEventMouseButton and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		_druck += 1
+		if not (e as InputEventMouseButton).pressed or zone == "" or stapel == null or disabled:
+			return
+		_druck_ort = (e as InputEventMouseButton).global_position
+		var nr := _druck
+		get_tree().create_timer(HALTE_ZEIT).timeout.connect(func() -> void:
+			if nr == _druck and is_inside_tree() and stapel != null:
+				gehalten.emit(self))
+	elif e is InputEventMouseMotion and (e as InputEventMouseMotion).global_position.distance_to(_druck_ort) > HALTE_SPIEL:
+		_druck += 1
 
 func leer() -> bool:
 	return stapel == null

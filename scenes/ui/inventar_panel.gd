@@ -20,6 +20,9 @@ var _titel: Label
 var _roll: ScrollContainer
 var _alles: Button
 var _schnell: Schnellreihe
+var _zieh: Fach             ## das Fach, dessen Inhalt gerade am Finger haengt
+var _geist: TextureRect     ## Bild am Finger
+var _roll_fest := 0
 var _zustand: WerteAnzeige
 var _teile := {}            ## Name -> Knoten in der Liste
 
@@ -88,6 +91,8 @@ func _teil(name: String, knoten: Control) -> Control:
 func _raster_teil(name: String, praefix: String, bei: Callable) -> void:
 	var g := Raster.new(5, FACH, praefix)
 	g.gewaehlt.connect(bei)
+	if modus != "kampf":
+		g.gehalten.connect(_hebe_auf)
 	_teil(name, g)
 
 ## Baut die Abschnitte einmal auf; zeige() fuellt sie nur neu. So bleibt die Rollposition erhalten.
@@ -106,9 +111,10 @@ func _baue_liste() -> void:
 		_teil("balken", balken)
 		_raster_teil("raster_meins", "inv", _tippe_meins)
 	var schnell := func() -> void:
-		_teil("kopf_schnell", UI.label("Schnellfächer – im Raid mit einem Tipp benutzen", UI.SCHRIFT_KLEIN, UI.TEXT_MATT))
+		_teil("kopf_schnell", UI.label("Schnellfächer – Gegenstand halten und hierher ziehen", UI.SCHRIFT_KLEIN, UI.TEXT_MATT))
 		_schnell = Schnellreihe.new("invschnell", 100)
 		_schnell.getippt.connect(_tippe_schnell)
+		_schnell.gehalten.connect(_hebe_auf)
 		_teil("schnell", _schnell)
 		_teil("kopf_zustand", UI.label("Zustand", UI.SCHRIFT_KLEIN, UI.TEXT_MATT))
 		_zustand = WerteAnzeige.new()
@@ -128,7 +134,7 @@ func _baue_liste() -> void:
 	else:
 		if modus == "lager":
 			_teil("kopf_lager", UI.label("", UI.SCHRIFT_KLEIN, UI.BLAU.lightened(0.3)))
-			_raster_teil("raster_lager", "lager", _aus_lager)
+			_raster_teil("raster_lager", "lager", _aktionen_lager)
 			_teil("lager_leer", UI.label("Das Lager ist leer.", UI.SCHRIFT_KLEIN, UI.TEXT_MATT))
 			_teil("trenner", HSeparator.new())
 			meins.call()
@@ -154,6 +160,9 @@ func _baue_ausruestung() -> Control:
 		f.leer_text = str(PLATZ_NAMEN[platz])
 		f.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		f.pressed.connect(_aktionen_ausruestung.bind(platz))
+		f.zone = "aus"
+		f.platz = platz
+		f.gehalten.connect(_hebe_auf)
 		(links if gross else rechts).add_child(f)
 	var figur := TextureRect.new()
 	figur.name = "figur"
@@ -286,7 +295,7 @@ func zeige() -> void:
 		if _alles != null:
 			_alles.disabled = beute.is_empty()
 	if modus == "lager":
-		(_teile.kopf_lager as Label).text = "Im Lager %d/%d – antippen holt es in den Rucksack" % [c().lager.size(), Charakter.LAGER_PLAETZE]
+		(_teile.kopf_lager as Label).text = "Im Lager %d/%d – antippen für Aktionen, halten zum Ziehen" % [c().lager.size(), Charakter.LAGER_PLAETZE]
 		# Nur so viele Reihen wie noetig plus eine freie, damit der Rucksack darunter in Sicht bleibt.
 		var reihen := int(ceil((c().lager.size() + 1) / 5.0)) + 1
 		(_teile.raster_lager as Raster).zeige(c().lager, mini(reihen * 5, Charakter.LAGER_PLAETZE), UI.BLAU)
@@ -361,6 +370,163 @@ func _alles_nehmen() -> void:
 		geschlossen.emit()
 	else:
 		_fertig("Nicht alles passt in den Rucksack.")
+
+# ---------- Ziehen ----------
+
+func _hebe_auf(f: Fach) -> void:
+	if _zieh != null or f.stapel == null or get_node_or_null("Aktionen") != null:
+		return
+	_zieh = f
+	f.set_block_signals(true)   # das Loslassen soll kein Tipp sein
+	f.modulate.a = 0.35
+	_roll_fest = _roll.scroll_vertical
+	_geist = TextureRect.new()
+	_geist.name = "geist"
+	_geist.texture = Bilder.hole("item", f.stapel.id)
+	_geist.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_geist.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_geist.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_geist.size = Vector2(FACH, FACH) * 1.15
+	_geist.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_geist.z_index = 50
+	add_child(_geist)
+	_geist_nach(get_global_mouse_position())
+
+func _geist_nach(ort: Vector2) -> void:
+	if _geist != null:
+		# Etwas ueber dem Finger, damit man das Bild sieht.
+		_geist.global_position = ort - _geist.size * Vector2(0.5, 0.85)
+
+func _process(_delta: float) -> void:
+	if _zieh != null:
+		_roll.scroll_vertical = _roll_fest   # beim Ziehen rollt die Liste nicht mit
+
+func _input(e: InputEvent) -> void:
+	if _zieh == null:
+		return
+	if e is InputEventMouseMotion:
+		_geist_nach((e as InputEventMouseMotion).global_position)
+	elif e is InputEventScreenDrag:
+		_geist_nach((e as InputEventScreenDrag).position)
+		get_viewport().set_input_as_handled()
+	elif e is InputEventMouseButton and not (e as InputEventMouseButton).pressed:
+		_lasse_los((e as InputEventMouseButton).global_position)
+	elif e is InputEventScreenTouch and not (e as InputEventScreenTouch).pressed:
+		_lasse_los((e as InputEventScreenTouch).position)
+
+## Das sichtbare Fach unter dem Finger; null, wenn dort keines liegt.
+func fach_bei(ort: Vector2) -> Fach:
+	for k in find_children("*", "Fach", true, false):
+		var f := k as Fach
+		if f.zone != "" and f.is_visible_in_tree() and f.get_global_rect().has_point(ort) and _roll.get_global_rect().has_point(ort):
+			return f
+	return null
+
+func _lasse_los(ort: Vector2) -> void:
+	var f := _zieh
+	_zieh = null
+	if _geist != null:
+		_geist.queue_free()
+		_geist = null
+	var ziel := fach_bei(ort)
+	var von_zone := f.zone
+	var von_platz: Variant = f.platz
+	# Erst nach dem Loslassen wieder Tipps melden, sonst zaehlt das Loslassen als Tipp.
+	get_tree().create_timer(0.05).timeout.connect(func() -> void:
+		if is_instance_valid(f):
+			f.set_block_signals(false))
+	f.modulate.a = 1.0
+	lasse_fallen(von_zone, von_platz, ziel.zone if ziel != null else "", ziel.platz if ziel != null else -1)
+
+## Die Regeln des Ziehens: was passiert, wenn etwas aus einem Fach auf ein anderes faellt.
+func lasse_fallen(von: String, von_platz: Variant, nach: String, nach_platz: Variant) -> void:
+	var inv := c().inventar
+	var text := ""
+	match von:
+		"inv":
+			var i := int(von_platz)
+			if i < 0 or i >= inv.stapel.size():
+				return
+			var s := inv.stapel[i]
+			match nach:
+				"inv":
+					LagerAktionen.verschiebe(inv.stapel, i, int(nach_platz))
+				"lager":
+					text = "" if LagerAktionen.ins_lager(c(), i) else "Das Lager ist voll."
+				"beute":
+					if r() != null:
+						EreignisRegeln.lege_ab(r(), c(), i)
+				"schnell":
+					text = "" if c().schnell_setze(int(nach_platz), s.id) else "Das passt nicht in ein Schnellfach."
+				"aus":
+					if Inventar.platz_fuer(s.data()) == "":
+						text = "Das lässt sich nicht anlegen."
+					elif not inv.anlegen(i):
+						text = "Das geht gerade nicht – zu wenig Platz."
+				_:
+					return
+		"lager":
+			var i := int(von_platz)
+			if i < 0 or i >= c().lager.size():
+				return
+			match nach:
+				"lager":
+					LagerAktionen.verschiebe(c().lager, i, int(nach_platz))
+				"inv", "aus":
+					_aus_lager(i)
+					return
+				"schnell":
+					text = "Lege es erst in den Rucksack."
+				_:
+					return
+		"beute":
+			if nach != "inv" and nach != "aus":
+				return
+			_nimm(int(von_platz))
+			return
+		"aus":
+			if nach == "inv":
+				text = "" if inv.ablegen(str(von_platz)) else "Kein Platz im Rucksack."
+			elif nach == "lager":
+				text = "" if LagerAktionen.ausruestung_ins_lager(c(), str(von_platz)) else "Das geht gerade nicht."
+			else:
+				return
+		"schnell":
+			if nach == "schnell":
+				c().schnell_tausche(int(von_platz), int(nach_platz))
+			else:
+				c().schnell[int(von_platz)] = ""   # aus der Leiste gezogen: Fach wird frei
+		_:
+			return
+	_fertig(text)
+
+func _aktionen_lager(i: int) -> void:
+	var s := c().lager[i]
+	var d := s.data()
+	UI.schliesse(self, "Aktionen")
+	var v := UI.ueberlagerung(self, "Aktionen")
+	var kopf := UI.label(zeile_text(s))
+	kopf.name = "detail"
+	v.add_child(kopf)
+	_daten_zeile(v, s)
+	var wirk := wirkung_text(d)
+	if wirk != "":
+		var wl := UI.label(wirk, UI.SCHRIFT_KLEIN, UI.GELB)
+		wl.name = "wirkung"
+		v.add_child(wl)
+	if _verbrauchbar(s):
+		_knopf(v, "Benutzen", "akt_benutzen", func() -> void:
+			var name := LagerAktionen.benutze(c(), i, Rng.new(randi()))
+			_fertig("Benutzt: %s." % name if name != "" else "Das würde gerade nichts bringen."))
+	_knopf(v, "In den Rucksack", "akt_holen", func() -> void:
+		UI.schliesse(self, "Aktionen")
+		_aus_lager(i))
+	_knopf(v, "Wegwerfen", "akt_wegwerfen", func() -> void:
+		UI.schliesse(self, "Aktionen")
+		UI.frage(self, "%s wirklich wegwerfen? Das ist endgültig." % Texte.stapel_name(s), "Wegwerfen", "Behalten", func() -> void:
+			c().lager.erase(s)
+			_fertig("")))
+	_knopf(v, "Zurück", "akt_zurueck", func() -> void: UI.schliesse(self, "Aktionen"))
 
 func _aus_lager(i: int) -> void:
 	var s := c().lager[i]

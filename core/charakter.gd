@@ -84,6 +84,23 @@ func schnell_lege(id: String) -> bool:
 	schnell[frei] = id
 	return true
 
+## Legt eine Art auf genau dieses Fach. Lag sie schon woanders, tauschen die beiden Faecher.
+func schnell_setze(platz: int, id: String) -> bool:
+	if platz < 0 or platz >= SCHNELL_PLAETZE or not schnell_tauglich(id):
+		return false
+	var alt := schnell.find(id)
+	if alt >= 0:
+		schnell[alt] = schnell[platz]
+	schnell[platz] = id
+	return true
+
+func schnell_tausche(a: int, b: int) -> void:
+	if a < 0 or b < 0 or a >= SCHNELL_PLAETZE or b >= SCHNELL_PLAETZE:
+		return
+	var t := schnell[a]
+	schnell[a] = schnell[b]
+	schnell[b] = t
+
 func schnell_nimm(id: String) -> void:
 	var i := schnell.find(id)
 	if id != "" and i >= 0:
@@ -169,6 +186,13 @@ func benutze(index: int, rng: Rng) -> String:
 	if index < 0 or index >= inventar.stapel.size():
 		return ""
 	var s := inventar.stapel[index]
+	var name := benutze_stapel(s, rng)
+	if s.n <= 0:
+		inventar.stapel.remove_at(index)
+	return name
+
+## Wendet einen verbrauchbaren Stapel an und zieht ein Stueck ab. Wer ruft, raeumt leere Stapel weg.
+func benutze_stapel(s: ItemStack, rng: Rng) -> String:
 	var d := s.data()
 	if not ["essen", "trinken", "med"].has(d.get("kat", "")):
 		return ""
@@ -180,8 +204,6 @@ func benutze(index: int, rng: Rng) -> String:
 	if spar > 0.0 and rng != null and rng.chance(spar):
 		return "%s (sparsam – nichts verbraucht)" % str(d.name)
 	s.n -= 1
-	if s.n <= 0:
-		inventar.stapel.remove_at(index)
 	return str(d.name)
 
 func uhrzeit() -> String:
