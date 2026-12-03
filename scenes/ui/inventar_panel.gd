@@ -19,6 +19,8 @@ var _meldung: Label
 var _titel: Label
 var _roll: ScrollContainer
 var _alles: Button
+var _schnell: Schnellreihe
+var _zustand: WerteAnzeige
 var _teile := {}            ## Name -> Knoten in der Liste
 
 const WERT_NAMEN := {"leben": "Leben", "hunger": "Hunger", "durst": "Durst", "energie": "Energie", "waerme": "Wärme", "strahlung": "Strahlung"}
@@ -103,6 +105,14 @@ func _baue_liste() -> void:
 			balken.add_child(b)
 		_teil("balken", balken)
 		_raster_teil("raster_meins", "inv", _tippe_meins)
+	var schnell := func() -> void:
+		_teil("kopf_schnell", UI.label("Schnellfächer – im Raid mit einem Tipp benutzen", UI.SCHRIFT_KLEIN, UI.TEXT_MATT))
+		_schnell = Schnellreihe.new("invschnell", 100)
+		_schnell.getippt.connect(_tippe_schnell)
+		_teil("schnell", _schnell)
+		_teil("kopf_zustand", UI.label("Zustand", UI.SCHRIFT_KLEIN, UI.TEXT_MATT))
+		_zustand = WerteAnzeige.new()
+		_teil("inv_zustand", _zustand)
 	var angelegt := func() -> void:
 		_teil("kopf_angelegt", UI.label("Angelegt", UI.SCHRIFT_KLEIN, UI.TEXT_MATT))
 		_teil("ausruestung", _baue_ausruestung())
@@ -122,10 +132,12 @@ func _baue_liste() -> void:
 			_teil("lager_leer", UI.label("Das Lager ist leer.", UI.SCHRIFT_KLEIN, UI.TEXT_MATT))
 			_teil("trenner", HSeparator.new())
 			meins.call()
+			schnell.call()
 			angelegt.call()
 		else:
 			angelegt.call()
 			meins.call()
+			schnell.call()
 
 ## Die Figur in der Mitte, links Waffen, rechts Kleidung und Rucksack.
 func _baue_ausruestung() -> Control:
@@ -179,6 +191,51 @@ static func zeile_text(s: ItemStack) -> String:
 		extra.append(str(Daten.item(str(m)).get("name", m)))
 	return "%s\n%s" % [t, " · ".join(extra)]
 
+## Kampf- und Tragewerte von Waffen, Kleidung und Taschen. Leer bei allem anderen.
+static func daten_text(s: ItemStack) -> String:
+	var d := s.data()
+	var teile := []
+	match str(d.get("kat", "")):
+		"waffe":
+			var schaden := "Schaden %d" % int(round(Kampf.schaden_basis(s, false)))
+			if int(d.get("schuesse", 1)) > 1:
+				schaden += " ×%d Schuss" % int(d.schuesse)
+			teile.append(schaden)
+			teile.append("Treffer %d %%" % int(d.get("treffer", 0)))
+			var kaliber := str(d.get("kaliber", ""))
+			if kaliber != "":
+				teile.append(str(Daten.item(kaliber).get("name", kaliber)))
+			teile.append("laut" if Kampf.ist_laut(s) else "leise")
+		"ruestung":
+			teile.append("Schutz %d %%" % int(d.get("schutz", 0)))
+			if float(d.get("waerme", 0.0)) > 0.0:
+				teile.append("Wärme +%d" % int(d.waerme))
+		"rucksack":
+			teile.append("%d Plätze" % int(d.get("plaetze", 0)))
+			teile.append("+%d kg Tragkraft" % int(d.get("tragkraft", 0)))
+	return " · ".join(teile)
+
+## Kurzfassung fuer enge Karten beim Haendler.
+static func daten_kurz(id: String) -> String:
+	var d := Daten.item(id)
+	match str(d.get("kat", "")):
+		"waffe":
+			var mal := " ×%d" % int(d.schuesse) if int(d.get("schuesse", 1)) > 1 else ""
+			return "Schaden %d%s · %d %%" % [int(d.get("schaden", 0)), mal, int(d.get("treffer", 0))]
+		"ruestung":
+			return "Schutz %d %% · Wärme +%d" % [int(d.get("schutz", 0)), int(d.get("waerme", 0))]
+		"rucksack":
+			return "%d Plätze · +%d kg" % [int(d.get("plaetze", 0)), int(d.get("tragkraft", 0))]
+	return ""
+
+func _daten_zeile(v: VBoxContainer, s: ItemStack) -> void:
+	var t := daten_text(s)
+	if t == "":
+		return
+	var l := UI.label(t, UI.SCHRIFT_KLEIN, UI.GELB)
+	l.name = "daten"
+	v.add_child(l)
+
 ## Was ein Gegenstand bewirkt, inklusive Risiko. Leer, wenn er nichts bewirkt.
 static func wirkung_text(d: Dictionary) -> String:
 	var w: Dictionary = d.get("wirkung", {})
@@ -192,6 +249,8 @@ static func wirkung_text(d: Dictionary) -> String:
 		heilt.append(str(WerteAnzeige.ZUSTAND_NAMEN.get(z, z)))
 	if not heilt.is_empty():
 		teile.append("heilt: " + ", ".join(heilt))
+	if heilt.size() == 1 and (w.get("heilt", []) as Array).has("blutung_leicht"):
+		teile.append("bremst: Starke Blutung")
 	if float(w.get("risiko_krank", 0.0)) > 0.0:
 		teile.append("! %d %% Krankheitsrisiko" % int(float(w.risiko_krank) * 100))
 	return " · ".join(teile)
@@ -241,12 +300,39 @@ func zeige() -> void:
 	meins.zeige(inv.stapel, inv.plaetze())
 	if modus == "kampf":
 		meins.sperre_ausser(_verbrauchbar)
+	if _schnell != null:
+		_schnell.zeige(c())
+		_zustand.zeige(c().werte)
+	if _teile.has("kopf_angelegt"):
+		(_teile.kopf_angelegt as Label).text = angelegt_text(c())
 	if _teile.has("ausruestung"):
 		for platz_name in Inventar.AUSRUESTUNG:
 			var f := (_teile.ausruestung as Control).find_child("aus_%s" % platz_name, true, false) as Fach
 			var s: ItemStack = inv.get(platz_name)
 			f.zeige(s)
 			f.disabled = s == null
+
+## Ueberschrift der Ausruestung mit dem, was sie im Kampf bringt.
+static func angelegt_text(ch: Charakter) -> String:
+	var inv := ch.inventar
+	var teile := ["Angelegt"]
+	for s in [inv.waffe, inv.nahkampf]:
+		if s != null:
+			var mal := " ×%d" % int(s.data().schuesse) if int(s.data().get("schuesse", 1)) > 1 else ""
+			teile.append("%s %d%s" % ["Schuss" if s == inv.waffe else "Nahkampf", int(round(Kampf.schaden_basis(s, false))), mal])
+	teile.append("Schutz %d %%" % int(round(Kampf.ruestung_abzug(ch) * 100.0)))
+	return " · ".join(teile)
+
+## Ein Schnellfach im Rucksack oeffnet die Aktionen des Gegenstands; so laesst es sich benutzen oder freigeben.
+func _tippe_schnell(platz: int) -> void:
+	if c().schnell_id(platz) == "":
+		melde("Tippe einen Gegenstand an und wähle „Auf Schnellfach legen“.")
+		return
+	var index := c().schnell_index(platz)
+	if index < 0:
+		melde("Davon hast du nichts mehr im Rucksack.")
+	else:
+		_aktionen_stapel(index)
 
 func _fertig(text := "") -> void:
 	UI.schliesse(self, "Aktionen")
@@ -301,6 +387,7 @@ func _aktionen_stapel(i: int) -> void:
 	var kopf := UI.label(zeile_text(s))
 	kopf.name = "detail"
 	v.add_child(kopf)
+	_daten_zeile(v, s)
 	var beschr := str(d.get("beschreibung", ""))
 	if beschr != "":
 		v.add_child(UI.label(beschr, UI.SCHRIFT_KLEIN, UI.TEXT_MATT))
@@ -355,6 +442,7 @@ func _aktionen_ausruestung(platz: String) -> void:
 	var kopf := UI.label(zeile_text(s))
 	kopf.name = "detail"
 	v.add_child(kopf)
+	_daten_zeile(v, s)
 	if platz == "waffe":
 		_knopf(v, "Nachladen", "akt_nachladen", func() -> void:
 			_fertig("" if Kampf.lade(c()) else "Nichts zum Nachladen."))

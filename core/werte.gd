@@ -149,14 +149,30 @@ func _wuerde_wirken(w: Dictionary) -> bool:
 	for z in w.get("heilt", []):
 		if hat(str(z)):
 			return true
-	return false
+	return _bremst(w)
+
+## Ein einfacher Verband heilt keine starke Blutung, macht aber eine leichte daraus.
+func _bremst(w: Dictionary) -> bool:
+	var heilt: Array = w.get("heilt", [])
+	return hat("blutung_schwer") and heilt.has("blutung_leicht") and not heilt.has("blutung_schwer")
+
+## Starke Blutung wird zur leichten, sonst heilt die leichte. Fuer Verband und Schlaf.
+func lindere_blutung() -> void:
+	if hat("blutung_schwer"):
+		heile("blutung_schwer")
+		setze("blutung_leicht")
+	else:
+		heile("blutung_leicht")
 
 ## Wendet eine Item-Wirkung an. false, wenn sie nichts aendern wuerde.
 func wirkung(w: Dictionary, faktor := 1.0, rng: Rng = null) -> bool:
 	if not _wuerde_wirken(w):
 		return false
-	for z in w.get("heilt", []):
-		heile(str(z))
+	if _bremst(w):
+		lindere_blutung()
+	else:
+		for z in w.get("heilt", []):
+			heile(str(z))
 	var dosis := float(w.get("strahlung", 0.0))
 	strahlung += dosis * (fk("strahlung") if dosis > 0.0 else 1.0)
 	strahlung = clampf(strahlung, 0.0, 100.0)

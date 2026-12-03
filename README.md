@@ -9,6 +9,8 @@
 
 ## Stand
 
+Version 0.3.7: nach einem Fund kommt im nächsten Schritt kein weiterer; Waffen, Kleidung und Taschen zeigen ihre Werte (Schaden, Treffer, Schutz, Plätze) im Rucksack und beim Händler; der Rucksack zeigt Schnellfächer und Zustand; ein einfacher Verband und Schlaf machen aus einer starken Blutung eine leichte, Hunde verursachen keine starke Blutung mehr, Druckverbände gibt es ab Level 1.
+
 Version 0.3.6: Wertefarben nach Erwartung (Strahlung gelb, Wärme feuerrot, Energie grün), Startbildschirm mit Titelschild und dem Logo wieder in der Schablonenschrift Saira Stencil One (SIL Open Font License, siehe `assets/schrift/OFL-Saira.txt`), Medaillen für alle 35 Perks in der Liste und im Detailfenster.
 
 Version 0.3.5 (Abschnitt 3b „Oberfläche“): alle Bildschirme aus genietetem Rostblech (Bilder aus `tools/oberflaeche.py`), Pixelschrift Jersey 10 für alle Texte (SIL Open Font License, siehe `assets/schrift/OFL.txt`), Werte mit Sinnbildern und Segmentbalken, Bühne im Blechrahmen mit Ortsschild, Hauptknopf mit Warnstreifen, sechs Schnellfächer für Essen, Trinken und Medizin im Raid und im Kampf (Spielstand-Version 3).

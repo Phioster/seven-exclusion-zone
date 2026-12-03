@@ -11,6 +11,7 @@ var max_tiefe := 0
 var rueckweg := false
 var wetter := "klar"
 var pech := 0
+var fund_ruhe := 0   ## Schritte, in denen nach einem Fund kein weiterer Fund kommt
 var nach_kampf := false
 var offen := {}     ## anstehendes Ereignis; leer = keins
 var kampf := {}     ## laufender Kampf; leer = keiner
@@ -36,7 +37,7 @@ func daten() -> Dictionary:
 
 func to_dict() -> Dictionary:
 	return {"sektion": sektion, "tiefe": tiefe, "max_tiefe": max_tiefe, "rueckweg": rueckweg, "wetter": wetter,
-		"pech": pech, "nach_kampf": nach_kampf, "offen": offen.duplicate(true), "kampf": kampf.duplicate(true),
+		"pech": pech, "fr": fund_ruhe, "nach_kampf": nach_kampf, "offen": offen.duplicate(true), "kampf": kampf.duplicate(true),
 		"xp": xp, "log": log.duplicate(), "rng": rng.to_dict(), "beendet": beendet, "start_minuten": start_minuten, "ob": ort_bild}
 
 static func from_dict(d: Dictionary) -> Raid:
@@ -48,6 +49,7 @@ static func from_dict(d: Dictionary) -> Raid:
 	r.rueckweg = bool(d.get("rueckweg", false))
 	r.wetter = str(d.get("wetter", "klar"))
 	r.pech = int(d.get("pech", 0))
+	r.fund_ruhe = int(d.get("fr", 0))
 	r.nach_kampf = bool(d.get("nach_kampf", false))
 	r.offen = (d.get("offen", {}) as Dictionary).duplicate(true)
 	r.kampf = (d.get("kampf", {}) as Dictionary).duplicate(true)

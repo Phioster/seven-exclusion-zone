@@ -88,7 +88,7 @@ static func schlafen(c: Charakter, bis: String) -> void:
 	var w := c.werte
 	w.hunger = maxf(w.hunger - schritte * SCHLAF_HUNGER, minf(w.hunger, SCHLAF_UNTERGRENZE))
 	w.durst = maxf(w.durst - schritte * SCHLAF_DURST, minf(w.durst, SCHLAF_UNTERGRENZE))
-	w.heile("blutung_leicht")
+	w.lindere_blutung()
 	w.energie = 100.0
 	w.waerme = 80.0
 	w.leben = w.max_leben()

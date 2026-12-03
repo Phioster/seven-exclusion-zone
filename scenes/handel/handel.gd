@@ -107,6 +107,9 @@ func zeige() -> void:
 		if int(a.pack) > 1:
 			name += " ×%d" % int(a.pack)
 		var text := "%s\n%d Bargeld · %s" % [name, int(a.preis), "noch %d" % int(a.n) if int(a.n) > 0 else "ausverkauft"]
+		var kurz := InventarPanel.daten_kurz(str(a.id))
+		if kurz != "":
+			text += "\n" + kurz
 		_reihe(text, "kauf_%d" % i, _kaufe.bind(str(a.id)), int(a.n) > 0 and geld >= int(a.preis), UI.BLAU, str(a.id))
 	_liste.add_child(HSeparator.new())
 	var inv := c().inventar
@@ -138,6 +141,8 @@ func _frage_verkauf(index: int) -> void:
 	var s := c().inventar.stapel[index]
 	var v := UI.ueberlagerung(self, "Aktionen")
 	v.add_child(UI.label(InventarPanel.zeile_text(s)))
+	if InventarPanel.daten_text(s) != "":
+		v.add_child(UI.label(InventarPanel.daten_text(s), UI.SCHRIFT_KLEIN, UI.GELB))
 	if s.herkunft == "fund":
 		var w := UI.label("Das ist ein Raidfund. Aufträge können später genau so etwas verlangen.", UI.SCHRIFT_KLEIN, UI.GELB)
 		w.name = "warnung"

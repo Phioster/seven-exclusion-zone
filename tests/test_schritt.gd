@@ -307,3 +307,44 @@ func test_raid_roundtrip() -> void:
 	var back := Raid.from_dict(JSON.parse_string(JSON.stringify(r.to_dict())))
 	assert_eq(JSON.stringify(back.to_dict(), "", true), JSON.stringify(r.to_dict(), "", true))
 	assert_almost_eq(back.rng.randf(), r.rng.randf(), 0.0)
+
+# --- Funde haeufen sich nicht ---
+
+func test_no_find_directly_after_a_find() -> void:
+	var a := _start(3)
+	var r: Raid = a[0]
+	var c: Charakter = a[1]
+	assert_true(float(SchrittRegeln.gewichte(r, c).fund) > 0.0)
+	r.fund_ruhe = 1
+	assert_almost_eq(float(SchrittRegeln.gewichte(r, c).fund), 0.0)
+	r.pech = 10
+	assert_almost_eq(float(SchrittRegeln.gewichte(r, c).fund), 0.0)
+
+func test_finds_never_come_twice_in_a_row_over_many_raids() -> void:
+	var funde := 0
+	for seed in 40:
+		var a := _start(seed + 100)
+		var r: Raid = a[0]
+		var c: Charakter = a[1]
+		var davor := false
+		for i in 25:
+			c.werte = Werte.new()
+			c.werte.waerme = 70.0
+			c.inventar.stapel.clear()
+			var n := r.log.size()
+			SchrittRegeln.weiter(r, c)
+			var fund := r.log.slice(n).has("Du findest etwas.")
+			assert_false(fund and davor, "zwei Funde hintereinander (Seed %d, Schritt %d)" % [seed, i])
+			davor = fund
+			funde += 1 if fund else 0
+			_frei(r)
+			r.nach_kampf = false
+			if r.beendet != "":
+				break
+	assert_true(funde > 60, "Funde bleiben haeufig genug: %d" % funde)
+
+func test_find_pause_survives_saving() -> void:
+	var a := _start(5)
+	var r: Raid = a[0]
+	r.fund_ruhe = 1
+	assert_eq(Raid.from_dict(r.to_dict()).fund_ruhe, 1)

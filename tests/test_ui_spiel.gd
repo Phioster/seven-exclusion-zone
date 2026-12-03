@@ -810,3 +810,64 @@ func test_weapons_have_no_quick_slot_action() -> void:
 	(_n(m, "Inventar") as InventarPanel)._aktionen_stapel(0)   # 9-mm-Patronen
 	await frames(1)
 	assert_true(_k(m, "akt_schnell") == null)
+
+# --- Rucksack: Schnellfaecher, Zustand, Waffenwerte ---
+
+func test_backpack_shows_quick_slots_and_vitals() -> void:
+	for groesse in [Vector2(720, 1280), Vector2(720, 1600)]:
+		var m := await _raid(groesse)
+		var c: Charakter = m.charakter
+		c.schnell_lege("verband")
+		_k(m, "rucksack").pressed.emit()
+		await frames(2)
+		var p := _n(m, "Inventar")
+		var reihe := p.find_child("schnell", true, false) as Schnellreihe
+		assert_eq(reihe.menge(c.schnell.find("verband")), c.inventar.count_of("verband"))
+		assert_true(p.find_child("inv_zustand", true, false) is WerteAnzeige)
+		assert_true((_n(m, "kopf_meins") as Control).global_position.y < reihe.global_position.y, "Schnellfaecher unter dem Rucksack")
+		assert_eq(pruefe_layout(m, groesse), "", str(groesse))
+		await cleanup()
+
+func test_quick_slot_in_backpack_opens_the_item_actions() -> void:
+	var m := await _raid()
+	var c: Charakter = m.charakter
+	c.schnell_lege("verband")
+	var platz := c.schnell.find("verband")
+	_k(m, "rucksack").pressed.emit()
+	await frames(2)
+	var p := _n(m, "Inventar")
+	(p.find_child("invschnell_%d" % platz, true, false) as Button).pressed.emit()
+	await frames(1)
+	assert_true((_n(m, "detail") as Label).text.begins_with("Verband"))
+	_k(m, "akt_schnell").pressed.emit()
+	await frames(1)
+	assert_false(c.schnell_hat("verband"))
+	var leer := c.schnell.find("")
+	(p.find_child("invschnell_%d" % leer, true, false) as Button).pressed.emit()
+	await frames(1)
+	assert_true((p.find_child("meldung", true, false) as Label).text.contains("Schnellfach"))
+
+func test_weapon_details_show_damage_and_hit_chance() -> void:
+	var pistole := ItemStack.make("pistole_9mm")
+	var t := InventarPanel.daten_text(pistole)
+	assert_true(t.contains("Schaden 14 ×2 Schuss"), t)
+	assert_true(t.contains("Treffer 70 %"), t)
+	assert_true(t.contains("laut"), t)
+	assert_true(InventarPanel.daten_text(ItemStack.make("beil")).contains("Schaden 20"))
+	assert_true(InventarPanel.daten_text(ItemStack.make("lederjacke")).contains("Schutz 10 %"))
+	assert_true(InventarPanel.daten_text(ItemStack.make("wanderrucksack")).contains("10 Plätze"))
+	assert_eq(InventarPanel.daten_text(ItemStack.make("verband")), "")
+	assert_true(InventarPanel.daten_kurz("pistole_9mm").contains("Schaden 14 ×2"))
+	assert_true(InventarPanel.wirkung_text(Daten.item("verband")).contains("bremst: Starke Blutung"))
+	assert_false(InventarPanel.wirkung_text(Daten.item("druckverband")).contains("bremst"))
+
+func test_equipped_weapon_actions_show_its_damage() -> void:
+	var m := await _raid()
+	var c: Charakter = m.charakter
+	_k(m, "rucksack").pressed.emit()
+	await frames(2)
+	assert_true((_n(m, "kopf_angelegt") as Label).text.contains("Schutz"))
+	if c.inventar.waffe != null:
+		(_n(m, "aus_waffe") as Button).pressed.emit()
+		await frames(1)
+		assert_true((_n(m, "daten") as Label).text.contains("Schaden"))

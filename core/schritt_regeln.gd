@@ -17,6 +17,7 @@ const RAST_ENERGIE := 25.0
 const RAST_WAERME := 15.0
 const RAST_UEBERFALL := 0.08
 const HART_QUALITAET := 0.15
+const FUND_RUHE := 1
 
 static func start(c: Charakter, sektion: int, seed_value: int) -> Raid:
 	var r := Raid.new()
@@ -104,6 +105,8 @@ static func gewichte(r: Raid, c: Charakter) -> Dictionary:
 		g["fund"] = float(g.get("fund", 0.0)) + minf(r.pech * float(d.get("pech_plus", 0.0)), float(d.get("pech_max", 0.0)))
 	if r.nach_kampf:
 		g["gegner"] = 0.0
+	if r.fund_ruhe > 0:
+		g["fund"] = 0.0
 	return g
 
 static func _wetter(r: Raid) -> void:
@@ -148,6 +151,8 @@ static func weiter(r: Raid, c: Charakter) -> void:
 	var typ := str(r.rng.pick_weighted(gewichte(r, c)))
 	var friedlich := r.nach_kampf
 	r.nach_kampf = false
+	# Nach einem Fund kommt im naechsten Schritt keiner: so haeufen sich Funde nicht.
+	r.fund_ruhe = FUND_RUHE if typ == "fund" else maxi(r.fund_ruhe - 1, 0)
 	if typ == "nichts" or typ == "<null>":
 		_nichts(r, c)
 		return

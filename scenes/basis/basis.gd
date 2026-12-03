@@ -96,7 +96,7 @@ func _oeffne_lager() -> void:
 func _zeige_schlafen() -> void:
 	UI.schliesse(self, "Schlafen")
 	var v := UI.ueberlagerung(self, "Schlafen")
-	v.add_child(UI.label("Schlafen heilt dich und füllt die Energie. Hunger und Durst sinken dabei langsam."))
+	v.add_child(UI.label("Schlafen heilt dich, füllt die Energie und lässt Blutungen abklingen. Hunger und Durst sinken dabei langsam."))
 	for e in [["morgen", "Bis zum Morgen (06:00)"], ["abend", "Bis zum Abend (20:00)"]]:
 		var b := UI.knopf(e[1], "bis_%s" % e[0])
 		var bis: String = e[0]

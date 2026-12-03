@@ -224,3 +224,49 @@ func test_roundtrip() -> void:
 	var back := Werte.from_dict(JSON.parse_string(JSON.stringify(w.to_dict())))
 	assert_eq(JSON.stringify(back.to_dict(), "", true), JSON.stringify(w.to_dict(), "", true))
 	assert_true(back.hat("vergiftet"))
+
+# --- Starke Blutung laesst sich auch ohne Druckverband in den Griff bekommen ---
+
+func test_plain_bandage_turns_heavy_bleeding_into_light() -> void:
+	var w := _w()
+	w.setze("blutung_schwer")
+	var verband: Dictionary = Daten.item("verband").wirkung
+	assert_true(w.wirkung(verband))
+	assert_false(w.hat("blutung_schwer"))
+	assert_true(w.hat("blutung_leicht"))
+	assert_true(w.wirkung(verband))
+	assert_false(w.blutet())
+
+func test_plain_bandage_on_both_bleedings_leaves_the_light_one() -> void:
+	var w := _w()
+	w.setze("blutung_schwer")
+	w.setze("blutung_leicht")
+	assert_true(w.wirkung(Daten.item("verband").wirkung))
+	assert_false(w.hat("blutung_schwer"))
+	assert_true(w.hat("blutung_leicht"))
+
+func test_pressure_bandage_still_heals_everything_at_once() -> void:
+	var w := _w()
+	w.setze("blutung_schwer")
+	w.setze("blutung_leicht")
+	assert_true(w.wirkung(Daten.item("druckverband").wirkung))
+	assert_false(w.blutet())
+
+func test_sleep_eases_heavy_bleeding() -> void:
+	var c := Charakter.neu("T", "streuner", false)
+	c.werte.setze("blutung_schwer")
+	LagerAktionen.schlafen(c, "morgen")
+	assert_false(c.werte.hat("blutung_schwer"))
+	assert_true(c.werte.hat("blutung_leicht"))
+	LagerAktionen.schlafen(c, "abend")
+	assert_false(c.werte.blutet())
+
+func test_dogs_never_cause_heavy_bleeding() -> void:
+	assert_almost_eq(float(Daten.gegner("hund").schwer_anteil), 0.0)
+
+func test_doctor_sells_pressure_bandages_from_the_start() -> void:
+	var c := Charakter.neu("T", "streuner", false)
+	var ids := []
+	for a in Handel.angebot(c, "arzt"):
+		ids.append(str(a.id))
+	assert_true(ids.has("druckverband"))
